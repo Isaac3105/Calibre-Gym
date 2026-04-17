@@ -1,0 +1,136 @@
+@startuml
+
+class Member {
+    Integer ID
+    String name
+    String password
+    String email
+    String phone
+    Image photo
+    
+    Plan
+}
+
+class Plan {
+    String type Cabo|Sargento|Almirante
+    Integer Bookings 1|5|*
+    Integer MaxClasses 
+    Integer Fee
+}
+
+class Trainer {
+    Integer ID
+    String name
+    String password
+    String email
+    String phone
+    Image photo
+    String bio
+    String specializations
+    String certifications
+     
+}
+
+class Lesson {
+    Integer ID
+    String type
+    String bio
+    Date startDate
+    Date endDate
+}
+
+class PrivateLesson {
+    Member
+    Trainer
+}
+
+class GroupLesson {
+    
+}
+
+class GroupMember {
+    Member
+    GroupLesson
+    Integer rating
+    String Text
+}
+
+class Review {
+    GroupMember
+    Integer rating
+    String Text
+}
+
+class Equipment {
+    String type
+    String Description
+    Integer quantity
+    Integer available
+}
+
+class LessonEquipment {
+    Lesson
+    Equipment
+    Integer duration
+}
+
+class Item {
+    Integer ID
+    Bool available
+    
+    Equipment
+    Member
+}
+
+class GroupTrainer {
+    GroupLesson
+    Trainer
+}
+
+class Article {
+    String Title
+    String Text
+    Date date
+}
+
+class Comment {
+    Member
+    String Text
+}
+
+
+
+Equipment "1" -- "0..*" Item
+
+Member "0..1" -- "0..*" Item
+
+Plan "1" -- "0..*" Member
+
+Lesson "0..1" -- "0..*" LessonEquipment
+
+Equipment "0..1" -- "0..*" LessonEquipment
+
+Lesson <|-- GroupLesson
+
+Lesson <|-- PrivateLesson
+
+PrivateLesson "0..*" -- "1" Member
+
+PrivateLesson "0..*" -- "1" Trainer
+
+GroupTrainer "0..*" -- "1" Trainer
+
+GroupTrainer "0..*" -- "1" GroupLesson
+
+GroupMember "0..*" -- "1" Member
+
+Comment "0..*" -- "1" Member
+
+GroupMember "0..*" -- "1" GroupLesson
+
+GroupMember "1" -- "0..*" Review
+
+
+
+@enduml
+
