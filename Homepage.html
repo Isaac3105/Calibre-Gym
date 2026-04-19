@@ -13,51 +13,95 @@
 
     <header>
         <a href="./Homepage.html"><img src="./images/SimpleLogo.svg" width="70"></a>
-        <span>Plans</span> <span>Classes</span> <span>Train</span> <span>About Us</span> <img src="./images/profilePlaceholder.png" width="50">
+        <a href="./Homepage.html"><span id="plans">Plans</span></a> <a href="./Homepage.html"><span id="classes">Classes</span></a> <a href="./Homepage.html"><span id="train">Train</span></a> <a href="./Homepage.html"><span id="about-us">About Us</span></a> <a href="./Homepage.html"><img src="./images/profilePlaceholder.png" width="50"></a>
     </header>
 
     <main>
 
-        
-        
-        <section id="about-us">
-            <h1 class="section-title">Aumenta o teu</h1>
-            <img src="./images/gymImagePlaceholder.jpeg" alt="">
-            <button>About Us</button>
-            <h1 class="section-title-bottom">Calibre</h1>
+        <section id="intro">
+
+            <section id="intro-text">
+                <section id="slogan">
+                    A gymnasium you can Trust
+                </section>
+
+                <section id="intro-desc">
+                    Welcome to the world's greatest gym, home to the best equipment and training environment.
+                </section>
+            </section>
+            
+            <section id="expo-image">
+                <img src="./images/gymImagePlaceholder3.jpeg">
+            </section>
+
         </section>
 
-        <div>
-            <h2>It's About Power</h2>
+        <section id="show-statistics">
+            <span>Proof of Merit</span>
+            <section id="stats">
+                <section class="stat">
+                    <span class="stat-text">
+                    Rating: 5.0</span>
+                </section>
+                <section class="stat">
+                    <span class="stat-text">Subscribers: 100,000</span>
+                </section>
+                <section class="stat">
+                    <span class="stat-text">Locations: 500+</span>
+                </section>
+            </section>
+        </section>
+
+        <div class="quote mid-topic">
+            <span>It's About Power</span>
         </div>
-
-        <section id="join-classes">
-            <h1 class="section-title">Join Classes</h1>
-            <img src="./images/gymImagePlaceholder2.jpeg" alt="">
-            <button>Classes</button>
-        </section>
-
-        <div>
-            <div class="carousel">
-                [[Implement carousel]]
+        
+        <section id="about-us"  class="topic">
+            <div class="content-left">
+                <h1 class="section-title">Checkout our gyms</h1>
+                <p id="desc">We have all equipment you might need</p>
+                <button>About Us</button>
             </div>
-        </div>
-
-        <section id="train">
-            <h1 class="section-title">Start Training</h1>
-            <img src="./images/gymImagePlaceholder3.jpeg" alt="">
-            <button>Train</button>
+            
+            <img src="./images/gymImagePlaceholder.jpeg" alt="Gym Interior">
         </section>
 
-        <div>
-            <h2>It's About Power</h2>
+        <div class="quote mid-topic">
+            <span>It's About Power</span>
+        </div>
+
+        <section id="join-classes" class="topic">
+            <div class="content-right">
+                <h1 class="section-title">Join Classes</h1>
+                <p id="desc">Get together with like-minded people</p>
+                <button>Classes</button>
+            </div>
+            <img src="./images/gymImagePlaceholder2.jpeg" alt="">
+        </section>
+
+        <div class="quote mid-topic">
+            <span>It's About Power</span>
+        </div>
+
+        <section id="train" class="topic">
+            <div class="content-left">
+                <h1 class="section-title">Start Training</h1>
+                <p id="desc">Ready to pump some iron?</p>
+                <button>Train</button>
+            </div>
+            <img src="./images/gymImagePlaceholder3.jpeg" alt="">
+            
+        </section>
+
+        <div class="quote  mid-topic">
+            <span>It's About Power</span>
         </div>
 
         <section id="plans">
-            <h1>Choose your Plan</h1>
+            <span>Choose your Plan</span>
             
             <div id="pricing">
-                <div class="price-card">
+                <div id="silver" class="price-card">
                     <h3 class="pricing-title">Silver</h3>
                     <ul>
                         <li>Access to facility</li>
@@ -66,7 +110,7 @@
                     </ul>
                     <button>XX/mo</button>
                 </div>
-                <div class="price-card">
+                <div id="gold" class="price-card">
                     <h3 class="pricing-title">Gold</h3>
                     <ul>
                         <li>Access to facility</li>
@@ -75,12 +119,12 @@
                     </ul>
                     <button>XX/mo</button>
                 </div>
-                <div class="price-card">
+                <div id="platinum" class="price-card featured">
                     <h3 class="pricing-title">Platinum</h3>
                     <ul>
                         <li>Access to facility</li>
-                        <li>unlimited free classes per week</li>
-                        <li>unlimited equipment resevations at a time</li>
+                        <li>Unlimited free classes per week</li>
+                        <li>Unlimited equipment resevations at a time</li>
                     </ul>
                     <button>XX/mo</button>
                 </div>
@@ -90,7 +134,7 @@
     </main>
 
     <footer>
-        <span>Calibre © Limited</span> <span><a href="./Homepage.html">Contact us</a></span>
+        <span id="trademark">Calibre © Limited</span> <span id="contact"><a href="./Homepage.html">Contact us</a></span>
     </footer>
 
     
