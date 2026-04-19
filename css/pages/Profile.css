@@ -1,0 +1,26 @@
+body {
+  background-color: #111111;
+  color: #e0e0e0;
+  margin: 0;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 100vh;
+}
+
+body h1 {
+  margin-left: 1em;
+}
+
+#profile-card {
+  background-color: #1e1e1e;
+  border-radius: 1em;
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.1), 0 8px 24px rgba(0, 0, 0, 0.6);
+  margin: 1em;
+  padding: 1em;
+  box-sizing: border-box;
+}
+
+#profile-card h2 {
+
+}
