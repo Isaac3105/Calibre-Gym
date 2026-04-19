@@ -12,6 +12,10 @@
     --shadow-accent: 0 10px 40px rgba(212, 175, 55, 0.15);
 }
 
+header img {
+  border-radius: 50%;
+}
+
 body {
   background-color: var(--bg-dark);
   color: var(--text-main);
