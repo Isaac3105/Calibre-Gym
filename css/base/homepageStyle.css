@@ -34,9 +34,13 @@ header {
     align-items: center;
     justify-content: space-between;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    position: sticky;
-    top: 0;
+    position: fixed;
+    top: 20px;
     z-index: 1000;
+
+    border-radius: 22px;
+    width: 80%;
+    margin: 0 5%;
 }
 
 header a {
@@ -53,6 +57,12 @@ header a:hover {
     color: var(--accent);
 }
 
+header #plan {
+    padding: 0.5em;
+    border-radius: 6px;
+    background: linear-gradient(120deg, var(--accent-dim), var(--border-accent), var(--accent-dim));
+}
+
 /* Intro */
 #intro {
     padding-top: 5%;
@@ -60,12 +70,13 @@ header a:hover {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7));
+    background: linear-gradient(170deg, rgba(233, 177, 22, 0.4), 0.6%, rgb(0, 0, 0) 50%);
     text-align: center;
 }
 
 #intro #intro-text {
     margin: 10% auto;
+    
 }
 
 #intro #slogan {
@@ -76,6 +87,11 @@ header a:hover {
     
 }
 
+#intro #trust {
+    border-bottom: solid;
+    border-bottom-color: var(--accent);
+}
+
 #intro #intro-desc {
     font-size: 1.5rem;
     font-weight: 400;
@@ -83,9 +99,9 @@ header a:hover {
 }
 
 #intro #expo-image {
-    background-color: var(--card-bg);
+    background-color: var(rgb(0,0,0));
     margin: 3rem 15%;
-    padding: 4rem;
+    padding: 0;
     border-radius: 12px;
     box-shadow: var(--shadow-card);
     
@@ -98,7 +114,7 @@ header a:hover {
     width: 100%;
     height: auto;
     display: block;
-    border-radius: 4px;
+    border-radius: 8px;
 }
 
 /* Statistics */
