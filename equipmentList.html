@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/pages/equipment.css" />
+    <link rel="stylesheet" href="css/components/equipamentCard.css" />
+    <link rel="stylesheet" href="css/components/infoCard.css" />
+    <title>Equipment List</title>
+</head>
+
+<body>
+    <main>
+        <h1 class="page-title">Equipment List</h1>
+        <h3 class="page-description">Encontre todos os nossos equipamentos aqui.</h3>
+        <section class="section-status">
+            <p>Status: </p>
+            <p class="status status--available">Available</p>
+            <p class="status status--broken">Broken</p>
+            <p class="status status--reserved">Reserved</p>
+        </section>
+        <section class="section-zone">
+            <h2>Cardio Zone</h2>
+            <div class="section-cards">
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <img src="images/treadmill.png" alt="treadmill" />
+                            <p class="title">Treadmill</p>
+                            <p class="status status--available">Available</p>
+                            <!-- status--<?=$status?> -->
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="title">Treadmill</p>
+                            <p class="description">
+                                Commercial treadmill for cardio training with adjustable speed and
+                                incline.
+                            </p>
+                            <p class="purchase-date"><strong>Purchased:</strong> 2023-05-12</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="section-zone">
+            <h2>Free Weights Zone</h2>
+            <div class="section-cards">
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <img src="images/dumbbell.png" alt="Dumbbell" />
+                            <p class="title">Dumbbell</p>
+                            <p class="status status--broken">Broken</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="title">Dumbbell</p>
+                            <p class="description">
+                                Adjustable dumbbell set for strength training (handle + plates).
+                            </p>
+                            <p class="purchase-date"><strong>Purchased:</strong> 2022-09-03</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="section-zone">
+            <h2>Machine Weights Zone</h2>
+            <div class="section-cards"></div>
+        </section>
+        <section class="section-zone">
+            <h2>Stretching Zone</h2>
+            <div class="section-cards">
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <img src="images/gym-ball.png" alt="elasticBall" />
+                            <p class="title">Elastic Ball</p>
+                            <p class="status status--reserved">Reserved</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="title">Elastic Ball</p>
+                            <p class="description">
+                                Stability ball used for core training, stretching, and balance
+                                exercises.
+                            </p>
+                            <p class="purchase-date"><strong>Purchased:</strong> 2024-01-28</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="section-zone">
+            <h2>Bodyweight Zone</h2>
+            <div class="section-cards"></div>
+        </section>
+    </main>
+</body>
+
+</html>

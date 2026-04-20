@@ -1,0 +1,70 @@
+body {
+  color: white;
+  background-color: #0b0f14;
+  padding-left: 20em;
+  padding-right: 20em;
+}
+
+.section-status {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.3rem 1.25rem;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(
+    180deg,
+    rgba(26, 34, 46, 0.88) 0%,
+    rgba(18, 24, 34, 0.92) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.section-zone {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(24, 30, 41, 0.92) 0%, rgba(18, 23, 32, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  border-radius: 16px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.section-cards {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+
+.page-title {
+  margin-bottom: 0.25rem;
+}
+
+.page-description {
+  margin: 0 0 1.25rem 0;
+  max-width: 42rem;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: rgba(231, 233, 238, 0.68);
+  letter-spacing: 0.01em;
+}
+
+
+.section-status > p:first-child {
+  color: rgba(231, 233, 238, 0.72);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+section>h2 {
+  color: white;
+  margin: 0 0 1rem 0;
+  border-bottom: 0.1em rgba(255, 255, 255, 0.35) solid;
+  padding-bottom: 0.35rem;
+}
