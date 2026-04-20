@@ -38,3 +38,21 @@ header #plan {
 header img {
     border-radius: 50%;
 }
+
+
+@media (max-width: 60em){
+    header a {
+        color: var(--text-main);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.6rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        transition: color 0.3s;
+    }
+    
+    header img {
+        width: 4em;
+        border-radius: 50%;
+    }
+}
