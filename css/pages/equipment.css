@@ -1,8 +1,12 @@
-body {
-  color: white;
-  background-color: #0b0f14;
+main {
+  margin-top: 8rem;
   padding-left: 20em;
   padding-right: 20em;
+}
+
+body{
+  color: white;
+  background-color: #0b0f14;
 }
 
 .section-status {

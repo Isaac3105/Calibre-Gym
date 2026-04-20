@@ -85,7 +85,7 @@
   color: rgba(231, 233, 238, 0.75);
 }
 
-img {
+.flip-card img {
   width: 80%;
   display: block;
   margin-left: auto;

@@ -5,9 +5,13 @@ header {
     align-items: center;
     justify-content: space-between;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    position: sticky;
-    top: 0;
+    position: fixed;
+    top: 20px;
     z-index: 1000;
+
+    border-radius: 22px;
+    width: 80%;
+    margin: 0 5%;
 }
 
 header a {
@@ -22,4 +26,14 @@ header a {
 
 header a:hover {
     color: var(--accent);
+}
+
+header #plan {
+    padding: 0.5em;
+    border-radius: 6px;
+    background: linear-gradient(120deg, var(--accent-dim), var(--border-accent), var(--accent-dim));
+}
+
+header img {
+    border-radius: 50%;
 }
