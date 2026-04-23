@@ -1,10 +1,10 @@
 header {
-    background-color: rgba(0, 0, 0, 0.9);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--card-bg) 92%, transparent) 0%, color-mix(in srgb, var(--card-bg-dim) 92%, transparent) 100%);
     padding: 1rem 5%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
     position: fixed;
     top: 20px;
     z-index: 1000;
@@ -12,6 +12,7 @@ header {
     border-radius: 22px;
     width: 80%;
     margin: 0 5%;
+    box-shadow: var(--shadow-card);
 }
 
 header a {
@@ -36,4 +37,22 @@ header #plan {
 
 header img {
     border-radius: 50%;
+}
+
+
+@media (max-width: 60em){
+    header a {
+        color: var(--text-main);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.6rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        transition: color 0.3s;
+    }
+    
+    header img {
+        width: 4em;
+        border-radius: 50%;
+    }
 }
