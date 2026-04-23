@@ -1,0 +1,59 @@
+@media (min-width: 30em) {
+    /* Profile Responsive */
+    #profile-info h2,
+    #profile-details h2 {
+        font-size: 1.5em;
+    }
+
+    #profile-info h3 {
+        font-size: 1.17em;
+    }
+
+
+    #user-photo {
+        width: 18em;
+    }
+    
+    /* Header Component Responsive */
+
+    header a {
+        color: var(--text-main);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        transition: color 0.3s;
+    }
+    
+    header img {
+        border-radius: 50%;
+    }
+}
+
+@media (min-width: 60em) {
+    /* Profile Responsive */
+
+    #profile-content {
+        display: flex;
+        flex-direction: row;
+        align-items: start;
+    }
+
+    #profile-info {
+        padding: 0 1em;
+        margin: 0 0 0 5em;
+    }
+
+    #user-photo {
+        width: 16em;
+    }
+
+    /* Equipment Responsive */
+
+    #equip-main {
+        margin-top: 8rem;
+        padding-left: 17em;
+        padding-right: 17em;
+    }
+}

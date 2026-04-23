@@ -17,16 +17,6 @@ header {
     box-shadow: var(--shadow-card);
 }
 
-header a {
-    color: var(--text-main);
-    text-decoration: none;
-    font-weight: 500;
-    font-size: 0.9rem;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    transition: color 0.3s;
-}
-
 header a:hover {
     color: var(--accent);
 }
@@ -37,26 +27,19 @@ header #plan {
     background: linear-gradient(120deg, var(--accent-dim), var(--border-accent), var(--accent-dim));
 }
 
-header img {
-    border-radius: 50%;
+header a {
+    color: var(--text-main);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.3s;
 }
 
-
-@media (max-width: 60em){
-    header a {
-        color: var(--text-main);
-        text-decoration: none;
-        font-weight: 500;
-        font-size: 0.6rem;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-        transition: color 0.3s;
-    }
-    
-    header img {
-        width: 4em;
-        border-radius: 50%;
-    }
+header img {
+    width: 4em;
+    border-radius: 50%;
 }
 
 
