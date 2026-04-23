@@ -19,12 +19,12 @@
   <main>
     <h1>Profile</h1>
     <section id="profile-card">
-      <div id="profile-content">
-        <div id="photo-container">
+      <article id="profile-content">
+        <figure id="photo-container">
           <img id="user-photo" src="./images/image.png" alt="user photo">
-        </div>
-        <div id="profile-info">
-          <h2>Lucas Jacinto Mitt</h2>
+        </figure>
+        <section id="profile-info" aria-labelledby="profile-name">
+          <h2 id="profile-name">Lucas Jacinto Mitt</h2>
           <h3>Trainer</h3>
           <p id="bio">
             <q>Fitness isn't about perfection; it's about building a body that supports the life you want to live.</q>
@@ -35,29 +35,35 @@
             Their approach is built on the belief that a great workout should be challenging, educational, and tailored
             to your unique biomechanics and lifestyle.
           </p>
-        </div>
-      </div>
-      <div id="profile-stats">
-        <ul id="specializations">
-          <h4>Here are some of my specializations:</h4>
-          <li>Hypertrophy & Muscle Building</li>
-          <li>Functional Mobility & Injury Prevention</li>
-          <li>Sustainable Fat Loss & Nutrition Coaching</li>
-        </ul>
-        <ul id="certifications">
-          <h4>Here are some of my certifications:</h4>
-          <li>NASM Certified Personal Trainer (CPT)</li>
-          <li>Precision Nutrition Level 1</li>
-          <li>Crossfit Level 1</li>
-        </ul>
-      </div>
-      <div id="profile-details">
-        <h2>Get in contact</h2>
-        <h3>Email</h3>
-        <h4>jacintos@gmail.com</h4>
-        <h3>Number</h3>
-        <h4>932928111</h4>
-      </div>
+        </section>
+      </article>
+      <section id="profile-stats" aria-label="Professional details">
+        <section id="specializations">
+          <h4 id="specializations-title">Specializations:</h4>
+          <ul>
+            <li>Hypertrophy & Muscle Building</li>
+            <li>Functional Mobility & Injury Prevention</li>
+            <li>Sustainable Fat Loss & Nutrition Coaching</li>
+          </ul>
+        </section>
+        <section id="certifications">
+          <h4 id="certifications-title">Certifications:</h4>
+          <ul>
+            <li>NASM Certified Personal Trainer (CPT)</li>
+            <li>Precision Nutrition Level 1</li>
+            <li>Crossfit Level 1</li>
+          </ul>
+        </section>
+      </section>
+      <section id="profile-details" aria-labelledby="contact-title">
+        <h2 id="contact-title">Get in contact</h2>
+        <dl>
+          <dt>Email</dt>
+          <dd>jacintos@gmail.com</dd>
+          <dt>Number</dt>
+          <dd>932928111</dd>
+        </dl>
+      </section>
       <div id="edit-profile">
         <button>Edit</button>
         <button>Submit</button>

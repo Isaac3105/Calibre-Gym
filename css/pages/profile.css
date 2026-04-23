@@ -155,25 +155,28 @@ main h1 {
 #profile-details {
   border-top: 1px solid var(--border-subtle);
   padding-top: 2rem;
+}
+
+#profile-details dl {
   display: grid;
   grid-template-columns: auto auto;
   gap: 1rem;
   align-items: center;
+  margin: 0;
 }
 
 #profile-details h2 {
-  grid-column: 1 / -1;
   margin-bottom: 1rem;
 }
 
-#profile-details h3 {
+#profile-details dt {
   color: var(--text-dim);
   font-size: 0.9em;
   text-transform: uppercase;
   margin: 0;
 }
 
-#profile-details h4 {
+#profile-details dd {
   color: var(--text-main);
   font-size: 1.1em;
   margin: 0;
@@ -244,6 +247,7 @@ button:hover {
 #photo-container {
   display: flex;
   justify-content: center;
+  margin: 0;
 }
 
 #profile-content {
