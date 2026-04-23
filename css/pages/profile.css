@@ -35,22 +35,6 @@ main h1 {
   box-shadow: var(--shadow-card);
 }
 
-#profile-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  transform: translateX(-100%);
-  transition: transform 0.6s ease;
-}
-
-#profile-card:hover::before {
-  transform: translateX(100%);
-}
-
 #profile-card h2 {
   font-size: 1.5em;
   font-family: 'Times New Roman', Times, serif;
@@ -257,39 +241,47 @@ button:hover {
   box-shadow: var(--shadow-card);
 }
 
-@media (max-width: 30em) {
-  #user-photo {
-    width: 16em;
-  }
+#photo-container {
+  display: flex;
+  justify-content: center;
+}
 
-  #photo-container {
-    display: flex;
-    justify-content: center;
-  }
+#profile-content {
+  display: flex;
+  flex-direction: column;
+}
 
-  #profile-info h2 {
-    font-size: large;
-  }
+#profile-info {
+  padding: 0;
+  margin: 0;
+}
 
-  #profile-info h3 {
-    font-size: medium;
-  }
+#user-photo {
+  width: 16em;
+}
 
-  #profile-details h2 {
-    font-size: large;
-  }
+#profile-info h2 {
+  font-size: large;
+}
+
+#profile-info h3 {
+  font-size: medium;
+}
+
+#profile-details h2 {
+  font-size: large;
 }
 
 @media (min-width: 30em) {
-  #profile-info {
-    padding: 0;
-    margin: 0;
+  #profile-info h2,
+  #profile-details h2 {
+    font-size: 1.5em;
   }
-  
-  #profile-content {
-    display: flex;
-    flex-direction: column;
+
+  #profile-info h3 {
+    font-size: 1.17em;
   }
+
 
   #user-photo {
     width: 18em;
@@ -300,10 +292,12 @@ button:hover {
   #profile-content {
     display: flex;
     flex-direction: row;
+    align-items: start;
   }
+
   #profile-info {
     padding: 0 1em;
-    margin: 1em 0 0 5em;
+    margin: 0 0 0 5em;
   }
 
   #user-photo {
