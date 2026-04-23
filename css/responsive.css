@@ -1,4 +1,68 @@
+@media (max-width: 30em){
+    /* Homepage Responsive */
+    .unessential {
+        display: none !important;
+    }
+}
+
 @media (min-width: 30em) {
+    /* Homepage Responsive */
+    #intro #slogan {
+        font-size: 3.5rem; 
+    }
+
+    #intro #intro-desc {
+        font-size: 1.5em;
+    }
+
+    #intro #expo-image-frame {
+        margin: 3rem 15%;
+    }
+
+    .topic {
+        flex-direction: column-reverse; 
+        padding: 2rem 5%;
+        gap: 2rem;
+        text-align: center;
+    }
+
+    .topic img {
+        width: 100%; 
+        max-width: 600px;
+        border-radius: 8px;
+    }
+
+    .topic .content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+
+    #desc {
+        color: var(--text-dim);
+        margin-bottom: 2rem;
+        font-size: 1.1rem;
+    }    
+    
+    .quote {
+        padding: 4rem 0;
+        font-size: 2.5em;
+    }
+
+    .quote::before
+    .quote::after {
+        margin: 0 1rem;
+    }
+
+    #plans {
+        margin: 5%;
+    }
+    
     /* Profile Responsive */
     #profile-info h2,
     #profile-details h2 {
@@ -32,6 +96,60 @@
 }
 
 @media (min-width: 60em) {
+    /* Homepage Responsive */
+    #intro #slogan {
+        font-size: 3.5rem; 
+    }
+
+    #intro #expo-image-frame {
+        margin: 3rem 15%;
+    }
+
+    #intro #intro-desc {
+        font-size: 1.5em;
+    }
+
+    .topic {
+        flex-direction: row;
+        padding: 5rem 5%;
+        gap: 4rem;
+    }
+
+    .topic:nth-of-type(even) {
+        flex-direction: row-reverse;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+
+    #desc {
+        color: var(--text-dim);
+        margin-bottom: 2rem;
+        font-size: 1.1rem;
+    }
+
+    .topic img {
+        width: 50%;
+        border-radius: 8px;
+
+    }    
+    
+    .quote {
+        padding: 4rem 0;
+        font-size: 2.5em;
+    }
+
+    .quote::before
+    .quote::after {
+        margin: 0 1rem;
+    }
+
+    #plans {
+        margin: 5%;
+    }
+
     /* Profile Responsive */
 
     #profile-content {
