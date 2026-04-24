@@ -54,7 +54,7 @@
         font-size: 2.5em;
     }
 
-    .quote::before
+    .quote::before,
     .quote::after {
         margin: 0 1rem;
     }
@@ -92,6 +92,13 @@
     
     header img {
         border-radius: 50%;
+    }
+
+    /* Equipment Responsive */
+
+    .section-status {
+        gap: 0.6rem 1rem;
+
     }
 }
 
@@ -141,7 +148,7 @@
         font-size: 2.5em;
     }
 
-    .quote::before
+    .quote::before,
     .quote::after {
         margin: 0 1rem;
     }
