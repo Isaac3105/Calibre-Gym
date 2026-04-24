@@ -348,6 +348,7 @@
 .section-status {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.6rem 1rem;
     padding: 0.3rem 1.25rem;
@@ -372,6 +373,7 @@
 .section-cards {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     gap: 1rem;
 }
 
@@ -390,14 +392,14 @@
 }
 
 
-.section-status>p:first-child {
+.section-status>h3:first-child {
     color: var(--text-dim);
     font-size: 0.9rem;
     font-weight: 500;
     letter-spacing: 0.01em;
 }
 
-#section-zone>h2 {
+.section-zone>h2 {
     color: var(--text-main);
     margin: 0 0 1rem 0;
     border-bottom: 0.1em solid var(--border-accent);
