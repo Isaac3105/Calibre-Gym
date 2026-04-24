@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="stylesheet" href="./css/base.css">
     <link rel="stylesheet" href="./css/reset.css">
-    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/base.css">
     <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/layout.css">
     <link rel="stylesheet" href="./css/responsive.css">
     
     
@@ -16,8 +16,8 @@
 <body>
 
     <header>
-        <a href="./index.html"><img src="./images/SimpleLogo.svg" width="70"></a>
-        <a href="./index.html"><span id="plan">Plans</span></a> <a href="./index.html"><span id="classes">Classes</span></a> <a href="./equipmentList.html"><span id="train">Train</span></a> <a href="./index.html"><span id="about-us">About Us</span></a> <a href="./profile.html"><img src="./images/profilePlaceholder.png" width="50"></a>
+        <a href="./index.html"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
+        <a href="./index.html"><span id="plan">Plans</span></a> <a href="./index.html"><span id="classes">Classes</span></a> <a href="./equipmentList.html"><span id="train">Train</span></a> <a href="#about-us"><span class="about-us">About Us</span></a> <a href="./profile.html"><img src="./images/profilePlaceholder.png" width="50" alt="Profile"></a>
     </header>
 
     <main id="homepage-main">
@@ -63,11 +63,11 @@
             <h2>It's About Power</h2>
         </article>
         
-        <section id="about-us"  class="topic">
+        <section id="about-us" class="topic">
             <div class="content">
                 <h2 class="section-title">Check out our gyms</h2>
                 <p id="desc">We have all equipment you might need</p>
-                <button id="homepage-button">About Us</button>
+                <button class="homepage-button">About Us</button>
             </div>
             
             <img src="./images/gymPhoto.png" alt="Gym Interior">
@@ -81,7 +81,7 @@
             <div class="content">
                 <h2 class="section-title">Join Classes</h2>
                 <p id="desc">Get together with like-minded people</p>
-                <button id="homepage-button">Classes</button>
+                <button class="homepage-button">Classes</button>
             </div>
             <img src="./images/gymPhoto.png" alt="Group of people on treadmills">
         </section>
@@ -94,7 +94,7 @@
             <div class="content">
                 <h2 class="section-title">Start Training</h2>
                 <p id="desc">Ready to pump some iron?</p>
-                <button id="homepage-button" onclick="window.location.href='equipmentList.html';">Train</button>
+                <button class="homepage-button" onclick="window.location.href='equipmentList.html';">Train</button>
             </div>
             <img src="./images/gymPhoto.png" alt="Exercise machines section">
             
@@ -115,7 +115,7 @@
                         <li>1 free class per week</li>
                         <li>1 equipment resevation at a time</li>
                     </ul>
-                    <button id="homepage-button">XX/mo</button>
+                    <button class="homepage-button">XX/mo</button>
                 </article>
                 <article id="gold" class="price-card">
                     <h4 class="pricing-title">Gold</h4>
@@ -124,7 +124,7 @@
                         <li>3 free classes per week</li>
                         <li>5 equipment resevations at a time</li>
                     </ul>
-                    <button id="homepage-button">XX/mo</button>
+                    <button class="homepage-button">XX/mo</button>
                 </article>
                 <article id="platinum" class="price-card featured">
                     <h4 class="pricing-title">Platinum</h4>
@@ -133,7 +133,7 @@
                         <li>Unlimited free classes per week</li>
                         <li>Unlimited equipment resevations at a time</li>
                     </ul>
-                    <button id="homepage-button">XX/mo</button>
+                    <button class="homepage-button">XX/mo</button>
                 </article>
             </div>
         </section>

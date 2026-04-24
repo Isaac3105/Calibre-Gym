@@ -1,5 +1,17 @@
 # ltw13g06
 
+## Pages and proposed navigation process
+
+**Pages:**
+- [Homepage](/index.html)
+- [Profile](/profile.html)
+- [Equipment](/equipmentList.html)
+
+**Proposed navigation:**
+1. Start at Homepage and click "Train" at the page header to go to **Equipment** page
+2. At **Equipment** page click the user photo at the page header to go to **Profile** page
+3. **Profile**
+
 ## Features
 
 **All users:**
