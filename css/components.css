@@ -12,7 +12,7 @@ header {
     z-index: 1000;
 
     border-radius: 22px;
-    width: 80%;
+    width: 90%;
     margin: 0 5%;
     box-shadow: var(--shadow-card);
 }
