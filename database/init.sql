@@ -1,0 +1,182 @@
+PRAGMA foreign_keys = ON;
+
+-- USERS / AUTH ---------------------------------------------------------------
+
+CREATE TABLE users (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  role          TEXT NOT NULL CHECK (role IN ('member','trainer','admin')),
+  name          TEXT NOT NULL,
+  username      TEXT NOT NULL UNIQUE,
+  email         TEXT NOT NULL UNIQUE,
+  phone         TEXT,
+  password_hash TEXT NOT NULL,
+  photo_path    TEXT,
+  active        INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1)),
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at    TEXT
+);
+
+CREATE TABLE trainers (
+  user_id         INTEGER PRIMARY KEY,
+  bio             TEXT,
+  specializations TEXT,   -- (se quiserem normalizar, criar tabela trainer_specializations)
+  certifications  TEXT,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- MEMBERSHIP PLANS -----------------------------------------------------------
+
+CREATE TABLE plans (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  code            TEXT NOT NULL UNIQUE,          -- 'cabo' | 'sargento' | 'almirante'
+  name            TEXT NOT NULL,
+  monthly_fee_cents INTEGER NOT NULL CHECK (monthly_fee_cents >= 0),
+  max_active_bookings INTEGER NOT NULL,          -- 1 | 5 | -1 (ou use NULL) para ilimitado
+  max_classes_per_week INTEGER,                  -- NULL = ilimitado (ou definam)
+  created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE members (
+  user_id   INTEGER PRIMARY KEY,
+  plan_id   INTEGER NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (plan_id) REFERENCES plans(id)
+);
+
+-- LESSONS (Group + Private) --------------------------------------------------
+
+CREATE TABLE lessons (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind          TEXT NOT NULL CHECK (kind IN ('group','private')),
+  title         TEXT NOT NULL,
+  description   TEXT,
+  type          TEXT NOT NULL,                   -- yoga/spinning/hiit/...
+  trainer_id    INTEGER NOT NULL,                -- dono/atribuído
+  starts_at     TEXT NOT NULL,                   -- ISO datetime
+  ends_at       TEXT NOT NULL,
+  capacity      INTEGER,                         -- obrigatório para group; NULL para private
+  location      TEXT,
+  status        TEXT NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled','cancelled','completed')),
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+
+  FOREIGN KEY (trainer_id) REFERENCES users(id),
+
+  CHECK (ends_at > starts_at),
+  CHECK (
+    (kind = 'group' AND capacity IS NOT NULL AND capacity > 0)
+    OR
+    (kind = 'private' AND capacity IS NULL)
+  )
+);
+
+-- Enrollments em aulas de grupo
+CREATE TABLE class_enrollments (
+  lesson_id     INTEGER NOT NULL,
+  member_id     INTEGER NOT NULL,
+  enrolled_at   TEXT NOT NULL DEFAULT (datetime('now')),
+  cancelled_at  TEXT,
+
+  PRIMARY KEY (lesson_id, member_id),
+  FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE,
+  FOREIGN KEY (member_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Reviews (apenas para aulas de grupo, após "completed")
+CREATE TABLE reviews (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  lesson_id   INTEGER NOT NULL,
+  member_id   INTEGER NOT NULL,
+  rating      INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  text        TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+
+  FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE,
+  FOREIGN KEY (member_id) REFERENCES users(id) ON DELETE CASCADE,
+
+  UNIQUE (lesson_id, member_id)
+);
+
+-- Personal training bookings (aulas privadas)
+CREATE TABLE pt_bookings (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  lesson_id   INTEGER NOT NULL UNIQUE,          -- cada private lesson gera no máximo 1 booking
+  member_id   INTEGER NOT NULL,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  cancelled_at TEXT,
+
+  FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE,
+  FOREIGN KEY (member_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- EQUIPMENT ------------------------------------------------------------------
+
+CREATE TABLE equipment_types (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  name        TEXT NOT NULL UNIQUE,             -- "Treadmill"
+  description TEXT
+);
+
+CREATE TABLE equipment_items (
+  id               INTEGER PRIMARY KEY AUTOINCREMENT,
+  equipment_type_id INTEGER NOT NULL,
+  status           TEXT NOT NULL CHECK (status IN ('available','reserved','broken','maintenance')),
+  purchased_at      TEXT,
+  FOREIGN KEY (equipment_type_id) REFERENCES equipment_types(id) ON DELETE CASCADE
+);
+
+-- (Opcional extra) reserva de equipamento por slot
+CREATE TABLE equipment_reservations (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  item_id    INTEGER NOT NULL,
+  member_id  INTEGER NOT NULL,
+  starts_at  TEXT NOT NULL,
+  ends_at    TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  cancelled_at TEXT,
+
+  FOREIGN KEY (item_id) REFERENCES equipment_items(id) ON DELETE CASCADE,
+  FOREIGN KEY (member_id) REFERENCES users(id) ON DELETE CASCADE,
+  CHECK (ends_at > starts_at)
+);
+
+-- Equipamento necessário/recomendado para uma aula (o vosso LessonEquipment)
+CREATE TABLE lesson_equipment (
+  lesson_id        INTEGER NOT NULL,
+  equipment_type_id INTEGER NOT NULL,
+  duration_minutes INTEGER,
+  quantity_needed  INTEGER NOT NULL DEFAULT 1 CHECK (quantity_needed > 0),
+
+  PRIMARY KEY (lesson_id, equipment_type_id),
+  FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE,
+  FOREIGN KEY (equipment_type_id) REFERENCES equipment_types(id) ON DELETE CASCADE
+);
+
+-- CONTENT (Articles/Comments) ------------------------------------------------
+
+CREATE TABLE articles (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  title      TEXT NOT NULL,
+  text       TEXT NOT NULL,
+  author_id  INTEGER NOT NULL, -- admin (ou trainer) se quiserem
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (author_id) REFERENCES users(id)
+);
+
+CREATE TABLE comments (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  article_id INTEGER NOT NULL,
+  member_id  INTEGER NOT NULL,
+  text       TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+
+  FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
+  FOREIGN KEY (member_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Índices úteis (search/filter) ----------------------------------------------
+
+CREATE INDEX idx_lessons_kind_time ON lessons(kind, starts_at);
+CREATE INDEX idx_lessons_type_time ON lessons(type, starts_at);
+CREATE INDEX idx_lessons_trainer_time ON lessons(trainer_id, starts_at);
+CREATE INDEX idx_equipment_items_type_status ON equipment_items(equipment_type_id, status);
+CREATE INDEX idx_reviews_lesson ON reviews(lesson_id);
