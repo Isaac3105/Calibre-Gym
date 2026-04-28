@@ -330,6 +330,23 @@ BEGIN
     END;
 END;
 
+-- PT bookings: only allowed for PRIVATE lessons in SCHEDULED status
+CREATE TRIGGER trg_pt_booking_only_for_private_lessons
+BEFORE INSERT ON pt_bookings
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM lessons l
+        WHERE l.id = NEW.lesson_id
+          AND l.kind = 'private'
+          AND l.status = 'scheduled'
+      )
+      THEN RAISE(ABORT, 'pt booking only allowed for scheduled private lessons')
+    END;
+END;
+
 -- Equipment reservations: member_id can be an ACTIVE member OR trainer
 CREATE TRIGGER trg_equipment_reservation_member_must_be_member
 BEFORE INSERT ON equipment_reservations
@@ -344,6 +361,36 @@ BEGIN
           AND u.role IN ('member','trainer')
       )
       THEN RAISE(ABORT, 'equipment_reservations.member_id must be an active member/trainer')
+    END;
+END;
+
+-- Equipment reservations: cannot create reservations in the past
+CREATE TRIGGER trg_equipment_reservation_no_past
+BEFORE INSERT ON equipment_reservations
+BEGIN
+  SELECT
+    CASE
+      WHEN datetime(NEW.starts_at) < datetime('now')
+      THEN RAISE(ABORT, 'equipment reservation starts_at cannot be in the past')
+    END;
+END;
+
+-- Equipment reservations: prevent overlapping active reservations for same item
+CREATE TRIGGER trg_equipment_reservation_no_overlap
+BEFORE INSERT ON equipment_reservations
+BEGIN
+  SELECT
+    CASE
+      WHEN EXISTS (
+        SELECT 1
+        FROM equipment_reservations er
+        WHERE er.item_id = NEW.item_id
+          AND er.cancelled_at IS NULL
+          AND NEW.cancelled_at IS NULL
+          AND datetime(NEW.starts_at) < datetime(er.ends_at)
+          AND datetime(NEW.ends_at) > datetime(er.starts_at)
+      )
+      THEN RAISE(ABORT, 'equipment reservation overlaps existing reservation')
     END;
 END;
 
