@@ -18,3 +18,19 @@ class Header extends HTMLElement {
 }
 
 customElements.define("c-header", Header);
+
+class Footer extends HTMLElement {
+  constructor() {
+    super();
+  }
+
+  connectedCallback() {
+    this.innerHTML = `
+      <footer>
+        <span id="trademark">Calibre © Limited</span> <span id="contact"><a href="./index.html">Contact us</a></span>
+      </footer>
+    `;
+  }
+}
+
+customElements.define("c-footer", Footer);
