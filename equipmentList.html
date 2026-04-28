@@ -15,7 +15,7 @@
 </head>
 
 <body id="equip-body">
-    <c-header/>
+    <c-header> </c-header>
     
     <main id="equip-main">
         <h1 class="page-title">Equipment List</h1>
@@ -29,45 +29,13 @@
         <section class="section-zone">
             <h2>Cardio Zone</h2>
             <section class="section-cards">
-                <article class="flip-card">
-                    <div class="flip-card-inner">
-                        <div class="flip-card-front">
-                            <img src="images/treadmill.png" alt="treadmill" />
-                            <p class="title">Treadmill</p>
-                            <p class="status status--available">Available</p>
-                            <!-- status--<?=$status?> -->
-                        </div>
-                        <div class="flip-card-back">
-                            <p class="title">Treadmill</p>
-                            <p class="description">
-                                Commercial treadmill for cardio training with adjustable speed and
-                                incline.
-                            </p>
-                            <p class="purchase-date"><strong>Purchased:</strong> 2023-05-12</p>
-                        </div>
-                    </div>
-                </article>
+                <c-info-card img="images/treadmill.png" alt="treadmill" title="Treadmill" status="Available" description="Commercial treadmill for cardio training with adjustable speed and incline." purchasedDate="2023-05-12"></c-info-card>
             </section>
         </section>
         <section class="section-zone">
             <h2>Free Weights Zone</h2>
             <section class="section-cards">
-                <article class="flip-card">
-                    <div class="flip-card-inner">
-                        <div class="flip-card-front">
-                            <img src="images/dumbbell.png" alt="Dumbbell" />
-                            <p class="title">Dumbbell</p>
-                            <p class="status status--broken">Broken</p>
-                        </div>
-                        <div class="flip-card-back">
-                            <p class="title">Dumbbell</p>
-                            <p class="description">
-                                Adjustable dumbbell set for strength training (handle + plates).
-                            </p>
-                            <p class="purchase-date"><strong>Purchased:</strong> 2022-09-03</p>
-                        </div>
-                    </div>
-                </article>
+                <c-info-card img="images/dumbbell.png" alt="Dumbbell" title="Dumbbell" status="Broken" description="Adjustable dumbbell set for strength training (handle + plates)." purchasedDate="2022-09-03"></c-info-card>
             </section>
         </section>
         <section class="section-zone">
@@ -77,23 +45,7 @@
         <section class="section-zone">
             <h2>Stretching Zone</h2>
             <section class="section-cards">
-                <article class="flip-card">
-                    <div class="flip-card-inner">
-                        <div class="flip-card-front">
-                            <img src="images/gym-ball.png" alt="elasticBall" />
-                            <p class="title">Elastic Ball</p>
-                            <p class="status status--reserved">Reserved</p>
-                        </div>
-                        <div class="flip-card-back">
-                            <p class="title">Elastic Ball</p>
-                            <p class="description">
-                                Stability ball used for core training, stretching, and balance
-                                exercises.
-                            </p>
-                            <p class="purchase-date"><strong>Purchased:</strong> 2024-01-28</p>
-                        </div>
-                    </div>
-                </article>
+                <c-info-card img="images/gym-ball.png" alt="elasticBall" title="Elastic Ball" status="Reserved" description="Stability ball used for core training, stretching, and balance exercises." purchasedDate="2024-01-28"></c-info-card>
             </section>
         </section>
         <section class="section-zone">
@@ -102,7 +54,7 @@
         </section>
     </main>
     
-    <c-footer/>
+    <c-footer> </c-footer>
 </body>
 
 </html>

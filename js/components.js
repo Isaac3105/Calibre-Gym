@@ -34,3 +34,78 @@ class Footer extends HTMLElement {
 }
 
 customElements.define("c-footer", Footer);
+
+class InfoCard extends HTMLElement {
+  constructor() {
+    super();
+    this.customProperty = {
+      img: "./images/imagePath.png",
+      alt: "image description",
+      title: "Title",
+      status: "Reserved",
+      description: "description description description",
+      purchasedDate: "2030/05/31"
+    }
+  }
+
+  static get observedAttributes() {
+    return ['img', 'alt', 'title', 'status', 'description', 'purchasedDate'];
+  }
+
+  connectedCallback() {
+    this.innerHTML = `
+      <article class="flip-card">
+          <div class="flip-card-inner">
+              <div class="flip-card-front">
+                  <img src="${this.customProperty.img}" alt="${this.customProperty.alt}" />
+                  <p class="title">${this.customProperty.title}</p>
+                  <p class="status status--reserved">${this.customProperty.status}</p>
+              </div>
+              <div class="flip-card-back">
+                  <p class="title">${this.customProperty.title}</p>
+                  <p class="description">
+                      ${this.customProperty.description}
+                  </p>
+                  <p class="purchase-date"><strong>Purchased:</strong> ${this.customProperty.purchasedDate}</p>
+              </div>
+          </div>
+      </article>
+    `;
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (name === "img") {
+      this.customProperty.img = newValue;
+    } else if (name === "alt") {
+      this.customProperty.alt = newValue;
+    } else if (name === "title") {
+      this.customProperty.title = newValue;
+    } else if (name === "status") {
+      this.customProperty.status = newValue;
+    } else if (name === "description") {
+      this.customProperty.description = newValue;
+    } else if (name === "purchasedDate") {
+      this.customProperty.purchasedDate = newValue;
+    }
+    this.innerHTML = `
+      <article class="flip-card">
+          <div class="flip-card-inner">
+              <div class="flip-card-front">
+                  <img src="${this.customProperty.img}" alt="${this.customProperty.alt}" />
+                  <p class="title">${this.customProperty.title}</p>
+                  <p class="status status--reserved">${this.customProperty.status}</p>
+              </div>
+              <div class="flip-card-back">
+                  <p class="title">${this.customProperty.title}</p>
+                  <p class="description">
+                      ${this.customProperty.description}
+                  </p>
+                  <p class="purchase-date"><strong>Purchased:</strong> ${this.customProperty.purchasedDate}</p>
+              </div>
+          </div>
+      </article>
+    `;
+  }
+}
+
+customElements.define("c-info-card", InfoCard);
