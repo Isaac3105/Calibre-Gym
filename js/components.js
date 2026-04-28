@@ -83,6 +83,35 @@ class Footer extends HTMLElement {
 
 
 
+
+class Status extends HTMLElement {
+  constructor() {
+    super();
+    this.customProperty = {
+      status: "available",
+    }
+  }
+  static observedAttributes = ['status'];
+
+  connectedCallback() {
+    this.innerHTML = `
+        <p class="status status--${this.customProperty.status}">${this.customProperty.status}</p>
+      `;
+  }
+
+  attributeChangedCallback(name, oldValue, newValue){
+    if(name === "status"){
+      this.customProperty.status = newValue;
+    }
+    this.innerHTML = `
+        <p class="status status--${this.customProperty.status}">${this.customProperty.status}</p>
+      `;
+  }
+}
+
+
+
+
 class InfoCard extends HTMLElement {
   constructor() {
     super();
@@ -107,7 +136,7 @@ class InfoCard extends HTMLElement {
               <div class="flip-card-front">
                   <img src="${this.customProperty.img}" alt="${this.customProperty.alt}" />
                   <p class="title">${this.customProperty.title}</p>
-                  <p class="status status--reserved">${this.customProperty.status}</p>
+                  <c-status status="${this.customProperty.status}"></c-status>
               </div>
               <div class="flip-card-back">
                   <p class="title">${this.customProperty.title}</p>
@@ -141,7 +170,7 @@ class InfoCard extends HTMLElement {
               <div class="flip-card-front">
                   <img src="${this.customProperty.img}" alt="${this.customProperty.alt}" />
                   <p class="title">${this.customProperty.title}</p>
-                  <p class="status status--reserved">${this.customProperty.status}</p>
+                  <c-status status="${this.customProperty.status}"></c-status>
               </div>
               <div class="flip-card-back">
                   <p class="title">${this.customProperty.title}</p>
@@ -162,4 +191,5 @@ class InfoCard extends HTMLElement {
 customElements.define("c-button1", BotaoBonitao);
 customElements.define("c-header", Header);
 customElements.define("c-footer", Footer);
+customElements.define("c-status", Status);
 customElements.define("c-info-card", InfoCard);
