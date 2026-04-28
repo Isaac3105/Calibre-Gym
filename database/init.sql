@@ -225,6 +225,43 @@ BEGIN
     END;
 END;
 
+-- Enrollments: only allowed for GROUP lessons in SCHEDULED status
+CREATE TRIGGER trg_enrollment_only_for_group_lessons
+BEFORE INSERT ON class_enrollments
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM lessons l
+        WHERE l.id = NEW.lesson_id
+          AND l.kind = 'group'
+          AND l.status = 'scheduled'
+      )
+      THEN RAISE(ABORT, 'enrollment only allowed for scheduled group lessons')
+    END;
+END;
+
+-- Enrollments: enforce lesson capacity (counts only active enrollments)
+CREATE TRIGGER trg_enrollment_respects_capacity
+BEFORE INSERT ON class_enrollments
+BEGIN
+  SELECT
+    CASE
+      WHEN (
+        SELECT COUNT(*)
+        FROM class_enrollments ce
+        WHERE ce.lesson_id = NEW.lesson_id
+          AND ce.cancelled_at IS NULL
+      ) >= (
+        SELECT l.capacity
+        FROM lessons l
+        WHERE l.id = NEW.lesson_id
+      )
+      THEN RAISE(ABORT, 'class is full')
+    END;
+END;
+
 -- Reviews: member_id must point to an ACTIVE member account
 CREATE TRIGGER trg_review_member_must_be_member
 BEFORE INSERT ON reviews
