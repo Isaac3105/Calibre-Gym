@@ -34,3 +34,31 @@ class Footer extends HTMLElement {
 }
 
 customElements.define("c-footer", Footer);
+
+
+class Status extends HTMLElement {
+  constructor() {
+    super();
+    this.customProperty = {
+      status: "available",
+    }
+  }
+  static observedAttributes = ['status'];
+
+  connectedCallback() {
+    this.innerHTML = `
+        <p class="status status--${this.customProperty.status}">${this.customProperty.status}</p>
+      `;
+  }
+
+  attributeChangedCallback(name, oldValue, newValue){
+    if(name === "status"){
+      this.customProperty.status = newValue;
+    }
+    this.innerHTML = `
+        <p class="status status--${this.customProperty.status}">${this.customProperty.status}</p>
+      `;
+  }
+}
+
+customElements.define("c-status", Status);
