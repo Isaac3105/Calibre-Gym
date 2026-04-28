@@ -173,6 +173,109 @@ CREATE TABLE comments (
   FOREIGN KEY (member_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- TRIGGERS (Business rules / role restrictions) ------------------------------
+
+-- Lessons: trainer_id must point to an ACTIVE trainer/admin account
+CREATE TRIGGER trg_lessons_trainer_must_be_trainer
+BEFORE INSERT ON lessons
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM users u
+        WHERE u.id = NEW.trainer_id
+          AND u.active = 1
+          AND u.role IN ('trainer','admin')
+      )
+      THEN RAISE(ABORT, 'lessons.trainer_id must be an active trainer/admin')
+    END;
+END;
+
+CREATE TRIGGER trg_lessons_trainer_must_be_trainer_update
+BEFORE UPDATE OF trainer_id ON lessons
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM users u
+        WHERE u.id = NEW.trainer_id
+          AND u.active = 1
+          AND u.role IN ('trainer','admin')
+      )
+      THEN RAISE(ABORT, 'lessons.trainer_id must be an active trainer/admin')
+    END;
+END;
+
+-- Enrollments: member_id must point to an ACTIVE member account
+CREATE TRIGGER trg_enrollment_member_must_be_member
+BEFORE INSERT ON class_enrollments
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM users u
+        WHERE u.id = NEW.member_id
+          AND u.active = 1
+          AND u.role = 'member'
+      )
+      THEN RAISE(ABORT, 'class_enrollments.member_id must be an active member')
+    END;
+END;
+
+-- Reviews: member_id must point to an ACTIVE member account
+CREATE TRIGGER trg_review_member_must_be_member
+BEFORE INSERT ON reviews
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM users u
+        WHERE u.id = NEW.member_id
+          AND u.active = 1
+          AND u.role = 'member'
+      )
+      THEN RAISE(ABORT, 'reviews.member_id must be an active member')
+    END;
+END;
+
+-- PT bookings: member_id must point to an ACTIVE member account
+CREATE TRIGGER trg_pt_booking_member_must_be_member
+BEFORE INSERT ON pt_bookings
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM users u
+        WHERE u.id = NEW.member_id
+          AND u.active = 1
+          AND u.role = 'member'
+      )
+      THEN RAISE(ABORT, 'pt_bookings.member_id must be an active member')
+    END;
+END;
+
+-- Equipment reservations: member_id can be an ACTIVE member OR trainer
+CREATE TRIGGER trg_equipment_reservation_member_must_be_member
+BEFORE INSERT ON equipment_reservations
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM users u
+        WHERE u.id = NEW.member_id
+          AND u.active = 1
+          AND u.role IN ('member','trainer')
+      )
+      THEN RAISE(ABORT, 'equipment_reservations.member_id must be an active member/trainer')
+    END;
+END;
+
 -- Índices úteis (search/filter) ----------------------------------------------
 
 CREATE INDEX idx_lessons_kind_time ON lessons(kind, starts_at);
