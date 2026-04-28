@@ -394,6 +394,17 @@ BEGIN
     END;
 END;
 
+-- Users: automatically maintain updated_at (avoid recursion)
+CREATE TRIGGER trg_users_updated_at
+AFTER UPDATE ON users
+FOR EACH ROW
+WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE users
+  SET updated_at = datetime('now')
+  WHERE id = NEW.id;
+END;
+
 -- Índices úteis (search/filter) ----------------------------------------------
 
 CREATE INDEX idx_lessons_kind_time ON lessons(kind, starts_at);
