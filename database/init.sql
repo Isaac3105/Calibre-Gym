@@ -375,6 +375,18 @@ BEGIN
     END;
 END;
 
+CREATE TRIGGER trg_equipment_reservation_no_past_update
+BEFORE UPDATE OF starts_at ON equipment_reservations
+FOR EACH ROW
+WHEN NEW.cancelled_at IS NULL
+BEGIN
+  SELECT
+    CASE
+      WHEN datetime(NEW.starts_at) < datetime('now')
+      THEN RAISE(ABORT, 'equipment reservation starts_at cannot be in the past')
+    END;
+END;
+
 -- Equipment reservations: prevent overlapping active reservations for same item
 CREATE TRIGGER trg_equipment_reservation_no_overlap
 BEFORE INSERT ON equipment_reservations
@@ -387,6 +399,26 @@ BEGIN
         WHERE er.item_id = NEW.item_id
           AND er.cancelled_at IS NULL
           AND NEW.cancelled_at IS NULL
+          AND datetime(NEW.starts_at) < datetime(er.ends_at)
+          AND datetime(NEW.ends_at) > datetime(er.starts_at)
+      )
+      THEN RAISE(ABORT, 'equipment reservation overlaps existing reservation')
+    END;
+END;
+
+CREATE TRIGGER trg_equipment_reservation_no_overlap_update
+BEFORE UPDATE OF item_id, starts_at, ends_at, cancelled_at ON equipment_reservations
+FOR EACH ROW
+WHEN NEW.cancelled_at IS NULL
+BEGIN
+  SELECT
+    CASE
+      WHEN EXISTS (
+        SELECT 1
+        FROM equipment_reservations er
+        WHERE er.id != NEW.id
+          AND er.item_id = NEW.item_id
+          AND er.cancelled_at IS NULL
           AND datetime(NEW.starts_at) < datetime(er.ends_at)
           AND datetime(NEW.ends_at) > datetime(er.starts_at)
       )
