@@ -279,6 +279,40 @@ BEGIN
     END;
 END;
 
+-- Reviews: only allowed for COMPLETED GROUP lessons
+CREATE TRIGGER trg_review_only_for_completed_group_lessons
+BEFORE INSERT ON reviews
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM lessons l
+        WHERE l.id = NEW.lesson_id
+          AND l.kind = 'group'
+          AND l.status = 'completed'
+      )
+      THEN RAISE(ABORT, 'reviews only allowed for completed group lessons')
+    END;
+END;
+
+-- Reviews: member must have attended (active enrollment)
+CREATE TRIGGER trg_review_requires_attendance
+BEFORE INSERT ON reviews
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM class_enrollments ce
+        WHERE ce.lesson_id = NEW.lesson_id
+          AND ce.member_id = NEW.member_id
+          AND ce.cancelled_at IS NULL
+      )
+      THEN RAISE(ABORT, 'review requires active enrollment')
+    END;
+END;
+
 -- PT bookings: member_id must point to an ACTIVE member account
 CREATE TRIGGER trg_pt_booking_member_must_be_member
 BEFORE INSERT ON pt_bookings
