@@ -83,7 +83,6 @@ class Footer extends HTMLElement {
 
 
 
-
 class Status extends HTMLElement {
   constructor() {
     super();
