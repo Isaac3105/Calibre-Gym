@@ -173,6 +173,270 @@ CREATE TABLE comments (
   FOREIGN KEY (member_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- TRIGGERS (Business rules / role restrictions) ------------------------------
+
+-- Lessons: trainer_id must point to an ACTIVE trainer/admin account
+CREATE TRIGGER trg_lessons_trainer_must_be_trainer
+BEFORE INSERT ON lessons
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM users u
+        WHERE u.id = NEW.trainer_id
+          AND u.active = 1
+          AND u.role IN ('trainer','admin')
+      )
+      THEN RAISE(ABORT, 'lessons.trainer_id must be an active trainer/admin')
+    END;
+END;
+
+CREATE TRIGGER trg_lessons_trainer_must_be_trainer_update
+BEFORE UPDATE OF trainer_id ON lessons
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM users u
+        WHERE u.id = NEW.trainer_id
+          AND u.active = 1
+          AND u.role IN ('trainer','admin')
+      )
+      THEN RAISE(ABORT, 'lessons.trainer_id must be an active trainer/admin')
+    END;
+END;
+
+-- Enrollments: member_id must point to an ACTIVE member account
+CREATE TRIGGER trg_enrollment_member_must_be_member
+BEFORE INSERT ON class_enrollments
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM users u
+        WHERE u.id = NEW.member_id
+          AND u.active = 1
+          AND u.role = 'member'
+      )
+      THEN RAISE(ABORT, 'class_enrollments.member_id must be an active member')
+    END;
+END;
+
+-- Enrollments: only allowed for GROUP lessons in SCHEDULED status
+CREATE TRIGGER trg_enrollment_only_for_group_lessons
+BEFORE INSERT ON class_enrollments
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM lessons l
+        WHERE l.id = NEW.lesson_id
+          AND l.kind = 'group'
+          AND l.status = 'scheduled'
+      )
+      THEN RAISE(ABORT, 'enrollment only allowed for scheduled group lessons')
+    END;
+END;
+
+-- Enrollments: enforce lesson capacity (counts only active enrollments)
+CREATE TRIGGER trg_enrollment_respects_capacity
+BEFORE INSERT ON class_enrollments
+BEGIN
+  SELECT
+    CASE
+      WHEN (
+        SELECT COUNT(*)
+        FROM class_enrollments ce
+        WHERE ce.lesson_id = NEW.lesson_id
+          AND ce.cancelled_at IS NULL
+      ) >= (
+        SELECT l.capacity
+        FROM lessons l
+        WHERE l.id = NEW.lesson_id
+      )
+      THEN RAISE(ABORT, 'class is full')
+    END;
+END;
+
+-- Reviews: member_id must point to an ACTIVE member account
+CREATE TRIGGER trg_review_member_must_be_member
+BEFORE INSERT ON reviews
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM users u
+        WHERE u.id = NEW.member_id
+          AND u.active = 1
+          AND u.role = 'member'
+      )
+      THEN RAISE(ABORT, 'reviews.member_id must be an active member')
+    END;
+END;
+
+-- Reviews: only allowed for COMPLETED GROUP lessons
+CREATE TRIGGER trg_review_only_for_completed_group_lessons
+BEFORE INSERT ON reviews
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM lessons l
+        WHERE l.id = NEW.lesson_id
+          AND l.kind = 'group'
+          AND l.status = 'completed'
+      )
+      THEN RAISE(ABORT, 'reviews only allowed for completed group lessons')
+    END;
+END;
+
+-- Reviews: member must have attended (active enrollment)
+CREATE TRIGGER trg_review_requires_attendance
+BEFORE INSERT ON reviews
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM class_enrollments ce
+        WHERE ce.lesson_id = NEW.lesson_id
+          AND ce.member_id = NEW.member_id
+          AND ce.cancelled_at IS NULL
+      )
+      THEN RAISE(ABORT, 'review requires active enrollment')
+    END;
+END;
+
+-- PT bookings: member_id must point to an ACTIVE member account
+CREATE TRIGGER trg_pt_booking_member_must_be_member
+BEFORE INSERT ON pt_bookings
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM users u
+        WHERE u.id = NEW.member_id
+          AND u.active = 1
+          AND u.role = 'member'
+      )
+      THEN RAISE(ABORT, 'pt_bookings.member_id must be an active member')
+    END;
+END;
+
+-- PT bookings: only allowed for PRIVATE lessons in SCHEDULED status
+CREATE TRIGGER trg_pt_booking_only_for_private_lessons
+BEFORE INSERT ON pt_bookings
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM lessons l
+        WHERE l.id = NEW.lesson_id
+          AND l.kind = 'private'
+          AND l.status = 'scheduled'
+      )
+      THEN RAISE(ABORT, 'pt booking only allowed for scheduled private lessons')
+    END;
+END;
+
+-- Equipment reservations: member_id can be an ACTIVE member OR trainer
+CREATE TRIGGER trg_equipment_reservation_member_must_be_member
+BEFORE INSERT ON equipment_reservations
+BEGIN
+  SELECT
+    CASE
+      WHEN NOT EXISTS (
+        SELECT 1
+        FROM users u
+        WHERE u.id = NEW.member_id
+          AND u.active = 1
+          AND u.role IN ('member','trainer')
+      )
+      THEN RAISE(ABORT, 'equipment_reservations.member_id must be an active member/trainer')
+    END;
+END;
+
+-- Equipment reservations: cannot create reservations in the past
+CREATE TRIGGER trg_equipment_reservation_no_past
+BEFORE INSERT ON equipment_reservations
+BEGIN
+  SELECT
+    CASE
+      WHEN datetime(NEW.starts_at) < datetime('now')
+      THEN RAISE(ABORT, 'equipment reservation starts_at cannot be in the past')
+    END;
+END;
+
+CREATE TRIGGER trg_equipment_reservation_no_past_update
+BEFORE UPDATE OF starts_at ON equipment_reservations
+FOR EACH ROW
+WHEN NEW.cancelled_at IS NULL
+BEGIN
+  SELECT
+    CASE
+      WHEN datetime(NEW.starts_at) < datetime('now')
+      THEN RAISE(ABORT, 'equipment reservation starts_at cannot be in the past')
+    END;
+END;
+
+-- Equipment reservations: prevent overlapping active reservations for same item
+CREATE TRIGGER trg_equipment_reservation_no_overlap
+BEFORE INSERT ON equipment_reservations
+BEGIN
+  SELECT
+    CASE
+      WHEN EXISTS (
+        SELECT 1
+        FROM equipment_reservations er
+        WHERE er.item_id = NEW.item_id
+          AND er.cancelled_at IS NULL
+          AND NEW.cancelled_at IS NULL
+          AND datetime(NEW.starts_at) < datetime(er.ends_at)
+          AND datetime(NEW.ends_at) > datetime(er.starts_at)
+      )
+      THEN RAISE(ABORT, 'equipment reservation overlaps existing reservation')
+    END;
+END;
+
+CREATE TRIGGER trg_equipment_reservation_no_overlap_update
+BEFORE UPDATE OF item_id, starts_at, ends_at, cancelled_at ON equipment_reservations
+FOR EACH ROW
+WHEN NEW.cancelled_at IS NULL
+BEGIN
+  SELECT
+    CASE
+      WHEN EXISTS (
+        SELECT 1
+        FROM equipment_reservations er
+        WHERE er.id != NEW.id
+          AND er.item_id = NEW.item_id
+          AND er.cancelled_at IS NULL
+          AND datetime(NEW.starts_at) < datetime(er.ends_at)
+          AND datetime(NEW.ends_at) > datetime(er.starts_at)
+      )
+      THEN RAISE(ABORT, 'equipment reservation overlaps existing reservation')
+    END;
+END;
+
+-- Users: automatically maintain updated_at (avoid recursion)
+CREATE TRIGGER trg_users_updated_at
+AFTER UPDATE ON users
+FOR EACH ROW
+WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE users
+  SET updated_at = datetime('now')
+  WHERE id = NEW.id;
+END;
+
 -- Índices úteis (search/filter) ----------------------------------------------
 
 CREATE INDEX idx_lessons_kind_time ON lessons(kind, starts_at);
