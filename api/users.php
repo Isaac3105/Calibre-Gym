@@ -47,7 +47,9 @@ function updateUserPassword($db, $id, $password_hash) {
 }
 
 function deleteUser($db, $id) {
-  $stmt = $db->prepare('DELETE FROM users WHERE id = ?');
+  $stmt = $db->prepare('UPDATE users
+                        SET active = 0, updated_at = datetime("now")
+                        WHERE id = ?');
   return $stmt->execute(array($id));
 }
 
