@@ -8,22 +8,20 @@
     <link rel="stylesheet" href="./css/components.css">
     <link rel="stylesheet" href="./css/pages/homepage.css">
     <link rel="stylesheet" href="./css/responsive.css">
+
+    <script src="./js/components.js" defer></script>
     
     
     <title>Calibre Gymnasium</title>
 </head>
 
 <body>
-
-    <header>
-        <a href="./index.html"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
-        <a href="./index.html"><span id="plan">Plans</span></a> <a href="./index.html"><span id="classes">Classes</span></a> <a href="./equipmentList.html"><span id="train">Train</span></a> <a href="#about-us"><span class="about-us">About Us</span></a> <a href="./profile.html"><img src="./images/profilePlaceholder.png" width="50" alt="Profile"></a>
-    </header>
+    <c-header></c-header>
 
     <main id="homepage-main">
 
         <section id="intro">
-
+            
             <section id="intro-text">
                 <h1 id="slogan">
                     A gymnasium you can <span id="trust">Trust</span>
@@ -67,7 +65,7 @@
             <div class="content">
                 <h2 class="section-title">Check out our gyms</h2>
                 <p id="desc">We have all equipment you might need</p>
-                <button class="homepage-button">About Us</button>
+                <c-button1 textvalue="About Us"/>
             </div>
             
             <img src="./images/gymPhoto.png" alt="Gym Interior">
@@ -81,7 +79,7 @@
             <div class="content">
                 <h2 class="section-title">Join Classes</h2>
                 <p id="desc">Get together with like-minded people</p>
-                <button class="homepage-button">Classes</button>
+                <c-button1 textvalue="Classes"/>
             </div>
             <img src="./images/gymPhoto.png" alt="Group of people on treadmills">
         </section>
@@ -94,7 +92,8 @@
             <div class="content">
                 <h2 class="section-title">Start Training</h2>
                 <p id="desc">Ready to pump some iron?</p>
-                <button class="homepage-button" onclick="window.location.href='equipmentList.html';">Train</button>
+                <c-button1 textvalue="Train" onclick="window.location.href='equipmentList.html';"/>
+                
             </div>
             <img src="./images/gymPhoto.png" alt="Exercise machines section">
             
@@ -115,7 +114,7 @@
                         <li>1 free class per week</li>
                         <li>1 equipment resevation at a time</li>
                     </ul>
-                    <button class="homepage-button">XX/mo</button>
+                    <c-button1 textvalue="XX/mo"/>
                 </article>
                 <article id="gold" class="price-card">
                     <h4 class="pricing-title">Gold</h4>
@@ -124,7 +123,7 @@
                         <li>3 free classes per week</li>
                         <li>5 equipment resevations at a time</li>
                     </ul>
-                    <button class="homepage-button">XX/mo</button>
+                    <c-button1 textvalue="XX/mo"/>
                 </article>
                 <article id="platinum" class="price-card featured">
                     <h4 class="pricing-title">Platinum</h4>
@@ -133,18 +132,13 @@
                         <li>Unlimited free classes per week</li>
                         <li>Unlimited equipment resevations at a time</li>
                     </ul>
-                    <button class="homepage-button">XX/mo</button>
+                    <c-button1 textvalue="XX/mo"/>
                 </article>
             </div>
         </section>
         
     </main>
 
-    <footer>
-        <span id="trademark">Calibre © Limited</span> <span id="contact"><a href="./index.html">Contact us</a></span>
-    </footer>
-
-    
-
+    <c-footer> </c-footer>
 </body>
 </html>
