@@ -32,4 +32,22 @@ function createUser($db, $role, $name, $username, $email, $password_hash, $phone
 }
 
 
+function updateUser($db, $id, $name, $email, $phone) {
+  $stmt = $db->prepare('UPDATE users
+                        SET name = ?, email = ?, phone = ?, updated_at = datetime("now")
+                        WHERE id = ?');
+  return $stmt->execute(array($name, $email, $phone, $id));
+}
+
+function updateUserPassword($db, $id, $password_hash) {
+  $stmt = $db->prepare('UPDATE users
+                        SET password_hash = ?, updated_at = datetime("now")
+                        WHERE id = ?');
+  return $stmt->execute(array($password_hash, $id));
+}
+
+function deleteUser($db, $id) {
+  $stmt = $db->prepare('DELETE FROM users WHERE id = ?');
+  return $stmt->execute(array($id));
+}
 ?>
