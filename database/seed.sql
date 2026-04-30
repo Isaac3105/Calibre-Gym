@@ -128,19 +128,27 @@ VALUES
 -- EQUIPMENT (types + items)
 -- ---------------------------------------------------------------------------
 
+INSERT INTO zones (code, name, description)
+VALUES
+  ('cardio',         'Cardio Zone',          'Treadmills, bikes and other cardio machines'),
+  ('free_weights',   'Free Weights Zone',    'Dumbbells, benches and free weight equipment'),
+  ('machine_weights','Machine Weights Zone', 'Fixed resistance machines'),
+  ('stretching',     'Stretching Zone',      'Mobility and stretching equipment'),
+  ('bodyweight',     'Bodyweight Zone',      'Pull-up bars, rings and bodyweight stations');
+
 INSERT INTO equipment_types (name, description)
 VALUES
   ('Treadmill',     'Cardio running machine'),
   ('Exercise Bike', 'Stationary bike'),
   ('Bench',         'Weight bench');
 
-INSERT INTO equipment_items (equipment_type_id, status, purchased_at)
+INSERT INTO equipment_items (equipment_type_id, zone_id, status, purchased_at)
 VALUES
-  ((SELECT id FROM equipment_types WHERE name='Treadmill'),     'available',  datetime('now','-200 day')),
-  ((SELECT id FROM equipment_types WHERE name='Treadmill'),     'maintenance',datetime('now','-180 day')),
-  ((SELECT id FROM equipment_types WHERE name='Exercise Bike'), 'available',  datetime('now','-150 day')),
-  ((SELECT id FROM equipment_types WHERE name='Bench'),         'available',  datetime('now','-100 day')),
-  ((SELECT id FROM equipment_types WHERE name='Bench'),         'broken',     datetime('now','-90 day'));
+  ((SELECT id FROM equipment_types WHERE name='Treadmill'),     (SELECT id FROM zones WHERE code='cardio'),       'available',   datetime('now','-200 day')),
+  ((SELECT id FROM equipment_types WHERE name='Treadmill'),     (SELECT id FROM zones WHERE code='cardio'),       'maintenance', datetime('now','-180 day')),
+  ((SELECT id FROM equipment_types WHERE name='Exercise Bike'), (SELECT id FROM zones WHERE code='cardio'),       'available',   datetime('now','-150 day')),
+  ((SELECT id FROM equipment_types WHERE name='Bench'),         (SELECT id FROM zones WHERE code='free_weights'), 'available',   datetime('now','-100 day')),
+  ((SELECT id FROM equipment_types WHERE name='Bench'),         (SELECT id FROM zones WHERE code='free_weights'), 'broken',      datetime('now','-90 day'));
 
 -- Link equipment types needed for a lesson (example)
 INSERT INTO lesson_equipment (lesson_id, equipment_type_id, duration_minutes, quantity_needed)
