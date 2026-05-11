@@ -1,11 +1,10 @@
 <?php
-  session_start();                                         // starts the session
+  session_start();
 
-  require_once('database/connection.php');                 // database connection
-  require_once('database/users.php');                      // user table queries
+  require_once('./api/dbConnection.php');
+  require_once('./api/user.php');
 
-  if (userExists($_POST['username'], $_POST['password']))  // test if user exists
-    $_SESSION['username'] = $_POST['username'];            // store the username
-
-  header('Location: ' . $_SERVER['HTTP_REFERER']);         // redirect to the page we came from
+  $db = getDatabaseConnection();
+  if (authenticateUser($db, $_POST['username'], $_POST['password']) !== null)
+    $_SESSION['username'] = $_POST['username'];
 ?>
