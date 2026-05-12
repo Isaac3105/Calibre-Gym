@@ -444,3 +444,5 @@ CREATE INDEX idx_lessons_type_time ON lessons(type, starts_at);
 CREATE INDEX idx_lessons_trainer_time ON lessons(trainer_id, starts_at);
 CREATE INDEX idx_equipment_items_type_status ON equipment_items(equipment_type_id, status);
 CREATE INDEX idx_reviews_lesson ON reviews(lesson_id);
+
+
