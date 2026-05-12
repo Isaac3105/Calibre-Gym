@@ -1,6 +1,7 @@
 <?php
 function getDatabaseConnection(){
-  $db = new PDO('sqlite:' . './database/gym.sqlite');
+  $dbPath = __DIR__ . '/../database/gym.sqlite';
+  $db = new PDO('sqlite:' . $dbPath);
   return $db;
 }
 ?>

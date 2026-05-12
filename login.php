@@ -1,3 +1,18 @@
+<?php
+session_start();
+$loggedIn = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
+$username = $loggedIn ? $_SESSION['username'] : null;
+$alert = null;
+if (isset($_GET['error'])) {
+    $alert = 'Invalid username or password.';
+} elseif (isset($_GET['success'])) {
+    $alert = 'You are now logged in.';
+} elseif (isset($_GET['logout'])) {
+    $alert = 'You have been logged out.';
+}
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
