@@ -110,18 +110,29 @@ CREATE TABLE pt_bookings (
 
 -- EQUIPMENT ------------------------------------------------------------------
 
+CREATE TABLE zones (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  code        TEXT NOT NULL UNIQUE,              -- 'cardio', 'free_weights', ...
+  name        TEXT NOT NULL UNIQUE,
+  description TEXT
+);
+
 CREATE TABLE equipment_types (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   name        TEXT NOT NULL UNIQUE,             -- "Treadmill"
-  description TEXT
+  description TEXT,
+  image_path  TEXT,                            -- e.g. 'images/treadmill.png'
+  image_alt   TEXT                             -- e.g. 'treadmill'
 );
 
 CREATE TABLE equipment_items (
   id               INTEGER PRIMARY KEY AUTOINCREMENT,
   equipment_type_id INTEGER NOT NULL,
+  zone_id           INTEGER,                    -- NULL = unknown/unassigned
   status           TEXT NOT NULL CHECK (status IN ('available','reserved','broken','maintenance')),
   purchased_at      TEXT,
-  FOREIGN KEY (equipment_type_id) REFERENCES equipment_types(id) ON DELETE CASCADE
+  FOREIGN KEY (equipment_type_id) REFERENCES equipment_types(id) ON DELETE CASCADE,
+  FOREIGN KEY (zone_id) REFERENCES zones(id) ON DELETE SET NULL
 );
 
 -- (Opcional extra) reserva de equipamento por slot
@@ -176,7 +187,7 @@ CREATE TABLE comments (
 -- TRIGGERS (Business rules / role restrictions) ------------------------------
 
 -- Lessons: trainer_id must point to an ACTIVE trainer/admin account
-CREATE TRIGGER trg_lessons_trainer_must_be_trainer
+CREATE TRIGGER trg_lessons_trainer_must_be_trainerFeq
 BEFORE INSERT ON lessons
 BEGIN
   SELECT
@@ -443,4 +454,5 @@ CREATE INDEX idx_lessons_kind_time ON lessons(kind, starts_at);
 CREATE INDEX idx_lessons_type_time ON lessons(type, starts_at);
 CREATE INDEX idx_lessons_trainer_time ON lessons(trainer_id, starts_at);
 CREATE INDEX idx_equipment_items_type_status ON equipment_items(equipment_type_id, status);
+CREATE INDEX idx_equipment_items_zone ON equipment_items(zone_id);
 CREATE INDEX idx_reviews_lesson ON reviews(lesson_id);
