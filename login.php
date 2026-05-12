@@ -1,15 +1,12 @@
 <?php
 session_start();
-$loggedIn = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
-$username = $loggedIn ? $_SESSION['username'] : null;
-$alert = null;
-if (isset($_GET['error'])) {
-    $alert = 'Invalid username or password.';
-} elseif (isset($_GET['success'])) {    
-    $alert = 'You are now logged in.';
-} elseif (isset($_GET['logout'])) {
-    $alert = 'You have been logged out.';
+
+if (isset($_SESSION["user_id"])) {    
+    header('Location: ./index.php');
+    exit();
 }
+
+$profilePicture = "";
 
 ?>
 
@@ -31,126 +28,14 @@ if (isset($_GET['error'])) {
 </head>
 
 <body>
-    <c-header></c-header>
+    <c-header profilePhoto="<?=$profilePicture?>"></c-header>
 
-    <main id="homepage-main">
-
-        <section id="intro">
-            
-            <section id="intro-text">
-                <h1 id="slogan">
-                    A gymnasium you can <span id="trust">Trust</span>
-                </h1>
-
-                <p id="intro-desc">
-                    Welcome to the world's greatest gym, home to the best equipment and training environment.
-                </p>
-            </section>
-            
-            <section id="expo-image-frame">
-                <img id="expo-image" src="./images/MainPhoto.png" alt="Calibre Gymnasium Logo">
-            </section>
-
-        </section>
-
-        <section id="show-statistics" class="unessential">
-            <h2>Proof of Merit</h2>
-            <section id="stats">
-                <article class="stat">
-                    <span class="stat-value">5.0</span>
-                    <span class="stat-text">
-                    Rating</span>
-                </article>
-                <article class="stat">
-                    <span class="stat-value"> 100,000+</span>
-                    <span class="stat-text">Subscribers</span>
-                </article>
-                <article class="stat">
-                    <span class="stat-value"> 500+</span>
-                    <span class="stat-text">Locations</span>
-                </article>
-            </section>
-        </section>
-
-        <article class="quote mid-topic ">
-            <h2>It's About Power</h2>
-        </article>
-        
-        <section id="about-us" class="topic">
-            <div class="content">
-                <h2 class="section-title">Check out our gyms</h2>
-                <p id="desc">We have all equipment you might need</p>
-                <c-button1 textvalue="About Us" onclick="window.location.href='trainersList.php';"/>
-            </div>
-            
-            <img src="./images/gymPhoto.png" alt="Gym Interior">
-        </section>
-
-        <article class="quote mid-topic unessential">
-            <h2>Discipline is the Best Teacher</h2>
-        </article>
-
-        <section id="join-classes" class="topic">
-            <div class="content">
-                <h2 class="section-title">Join Classes</h2>
-                <p id="desc">Get together with like-minded people</p>
-                <c-button1 textvalue="Classes"/>
-            </div>
-            <img src="./images/gymPhoto.png" alt="Group of people on treadmills">
-        </section>
-
-        <article class="quote mid-topic unessential">
-            <h2>Rome wasn't Built in a Day</h2>
-        </article>
-
-        <section id="train" class="topic">
-            <div class="content">
-                <h2 class="section-title">Start Training</h2>
-                <p id="desc">Ready to pump some iron?</p>
-                <c-button1 textvalue="Train" onclick="window.location.href='equipmentList.html';"/>
-                
-            </div>
-            <img src="./images/gymPhoto.png" alt="Exercise machines section">
-            
-        </section>
-
-        <article class="quote  mid-topic unessential">
-            <h2>Fight Today, Win Tomorrow</h2>
-        </article>
-
-        <section id="plans">
-            <h3>Choose your Plan</h3>
-            
-            <div id="pricing">
-                <article id="silver" class="price-card">
-                    <h4 class="pricing-title">Silver</h4>
-                    <ul>
-                        <li>Access to facility</li>
-                        <li>1 free class per week</li>
-                        <li>1 equipment resevation at a time</li>
-                    </ul>
-                    <c-button1 textvalue="XX/mo"/>
-                </article>
-                <article id="gold" class="price-card">
-                    <h4 class="pricing-title">Gold</h4>
-                    <ul>
-                        <li>Access to facility</li>
-                        <li>3 free classes per week</li>
-                        <li>5 equipment resevations at a time</li>
-                    </ul>
-                    <c-button1 textvalue="XX/mo"/>
-                </article>
-                <article id="platinum" class="price-card featured">
-                    <h4 class="pricing-title">Platinum</h4>
-                    <ul>
-                        <li>Access to facility</li>
-                        <li>Unlimited free classes per week</li>
-                        <li>Unlimited equipment resevations at a time</li>
-                    </ul>
-                    <c-button1 textvalue="XX/mo"/>
-                </article>
-            </div>
-        </section>
+    <main>
+        <form action="./php/login_action.php" method="POST">
+            <input type="text" name="username">
+            <input type="password" name="password">
+            <button type="submit">Submit</button>
+        </form>
         
     </main>
 

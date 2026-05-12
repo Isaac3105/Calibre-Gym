@@ -53,13 +53,23 @@ function deleteUser($db, $id) {
   return $stmt->execute(array($id));
 }
 
-function authenticateUser($db, $username, $password_hash) {
+function authenticateUser($db, $username, $password) {
   $stmt = $db->prepare('SELECT * FROM users WHERE (username = ? OR email = ?) AND active = 1');
   $stmt->execute(array($username, $username));
   $user = $stmt->fetch();
   
-  if ($user && password_verify($password_hash, $user['password_hash'])) {
-    return $user;
+  if ($user) {
+    // For development: support plain text passwords (starting with 'dev_hash_')
+    // For production: use password_verify($password, $user['password_hash'])
+    if (strpos($user['password_hash'], 'dev_hash_') === 0) {
+      if ($password === $user['password_hash']) {
+        return $user;
+      }
+    } else {
+      if (password_verify($password, $user['password_hash'])) {
+        return $user;
+      }
+    }
   }
   return null;
 }

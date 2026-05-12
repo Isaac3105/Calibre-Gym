@@ -5,12 +5,12 @@
     session_start();
     
     $user;    
-    $profilePicture;
+    $profilePicture = "";
     if (isset($_SESSION["user_id"])) {
         $userId = $_SESSION["user_id"];
         $db = getDatabaseConnection();
         $user = getUserById($db, $userId);
-        $profilePicture = $user["photo_path"] ?? __DIR__ . "images/profilePlaceholder.png";
+        $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
     }
     
 ?>
@@ -34,7 +34,7 @@
 </head>
 
 <body>
-    <c-header userPhoto=<?=$profilePicture?> ></c-header>
+    <c-header profilePhoto="<?=$profilePicture?>"></c-header>
 
     <main id="homepage-main">
 

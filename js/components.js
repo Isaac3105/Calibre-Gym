@@ -52,24 +52,40 @@ class Header extends HTMLElement {
     };
   }
 
+  static get observedAttributes() {
+    return ['profilePhoto'];
+  }
+
   connectedCallback() {
-    if (profilePhoto !== "") {
+    this.properties.profilePhoto = this.getAttribute('profilePhoto') || "";
+    this.render();
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (name === 'profilePhoto') {
+      this.properties.profilePhoto = newValue || "";
+      this.render();
+    }
+  }
+
+  render() {
+    if (this.properties.profilePhoto !== "") {
       this.innerHTML = `
         <header>
-            <a href="./index.html"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
-            <a href="./index.html"><span id="plan">Plans</span></a> 
-            <a href="./index.html"><span id="classes">Classes</span></a> 
+            <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
+            <a href="./index.php"><span id="plan">Plans</span></a> 
+            <a href="./index.php"><span id="classes">Classes</span></a> 
             <a href="./equipmentList.php"><span id="train">Train</span></a> 
             <a href="#about-us"><span class="about-us">About Us</span></a> 
-            <a href="./profile.html"><img src="${profilePhoto}" width="50" alt="Profile"></a>
+            <a href="./profile.php"><img src="${this.properties.profilePhoto}" width="50" alt="Profile"></a>
         </header>
       `;
     } else {
       this.innerHTML = `
         <header>
-            <a href="./index.html"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
-            <a href="./index.html"><span id="plan">Plans</span></a> 
-            <a href="./index.html"><span id="classes">Classes</span></a> 
+            <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
+            <a href="./index.php"><span id="plan">Plans</span></a> 
+            <a href="./index.php"><span id="classes">Classes</span></a> 
             <a href="./equipmentList.php"><span id="train">Train</span></a> 
             <a href="#about-us"><span class="about-us">About Us</span></a> 
             <a href="./login.php"><span class="about-us">Login</span></a> 
