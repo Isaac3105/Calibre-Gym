@@ -10,6 +10,11 @@
         <link rel="stylesheet" href="./css/responsive.css">
 
         <script src="./js/components.js" defer></script>
+
+        <?php
+            require_once('./api/dbConnection.php');
+            require_once('./api/trainer.php');
+        ?>
         
         
         <title>Calibre Gymnasium - Trainers</title>
@@ -22,21 +27,8 @@
 
             <section id="trainers-list">
                 <?php
-                    $db = new PDO('sqlite:database/gym.sqlite');
-                    $stmt = $db->prepare('
-                    SELECT 
-                        u.id, 
-                        u.name, 
-                        u.email,
-                        u.photo_path, 
-                        t.specializations, 
-                        t.certifications,
-                        t.bio
-                    FROM users u
-                    JOIN trainers t ON u.id = t.user_id
-                    ');
-                    $stmt->execute();
-                    $trainers = $stmt->fetchAll();?>
+                    $db = getDatabaseConnection();
+                    $trainers = getTrainers($db);?>
 
                 <?php 
 
