@@ -79,6 +79,11 @@ footer a {
   font-weight: 900;
   text-align: left;
   margin: 0;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;  
+  overflow: hidden;
 }
 
 .title,
@@ -189,6 +194,10 @@ footer a {
   color: #ff6b6b;
   background: rgba(255, 107, 107, 0.10);
   border-color: rgba(255, 107, 107, 0.26);
+}
+
+.status--none {
+  display: none;
 }
 
 /* Button Component */

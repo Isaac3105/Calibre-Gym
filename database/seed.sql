@@ -194,3 +194,60 @@ VALUES
 
 COMMIT;
 
+
+BEGIN TRANSACTION;
+
+-- ---------------------------------------------------------------------------
+-- 20 NEW TRAINERS (USERS TABLE)
+-- ---------------------------------------------------------------------------
+INSERT INTO users (role, name, username, email, phone, password_hash, active)
+VALUES
+  ('trainer', 'Miguel Silva',      'miguel_s',    'miguel.s@gym.test',    '+351910000011', 'hash_t11', 1),
+  ('trainer', 'Beatriz Costa',     'beatriz_c',   'beatriz.c@gym.test',   '+351910000012', 'hash_t12', 1),
+  ('trainer', 'João Pereira',      'joao_p',      'joao.p@gym.test',      '+351910000013', 'hash_t13', 1),
+  ('trainer', 'Margarida Santos',  'margarida_s', 'margarida.s@gym.test', '+351910000014', 'hash_t14', 1),
+  ('trainer', 'Tiago Oliveira',    'tiago_o',     'tiago.o@gym.test',     '+351910000015', 'hash_t15', 1),
+  ('trainer', 'Inês Ferreira',     'ines_f',      'ines.f@gym.test',      '+351910000016', 'hash_t16', 1),
+  ('trainer', 'Ricardo Rocha',     'ricardo_r',   'ricardo.r@gym.test',   '+351910000017', 'hash_t17', 1),
+  ('trainer', 'Catarina Martins',  'catarina_m',  'catarina.m@gym.test',  '+351910000018', 'hash_t18', 1),
+  ('trainer', 'Pedro Gomes',       'pedro_g',     'pedro.g@gym.test',     '+351910000019', 'hash_t19', 1),
+  ('trainer', 'Sara Lopes',        'sara_l',      'sara.l@gym.test',      '+351910000020', 'hash_t20', 1),
+  ('trainer', 'André Sousa',       'andre_s',     'andre.s@gym.test',     '+351910000021', 'hash_t21', 1),
+  ('trainer', 'Daniela Carvalho',  'daniela_c',   'daniela.c@gym.test',   '+351910000022', 'hash_t22', 1),
+  ('trainer', 'Francisco Melo',    'francisco_m', 'francisco.m@gym.test', '+351910000023', 'hash_t23', 1),
+  ('trainer', 'Patrícia Ribeiro',  'patricia_r',  'patricia.r@gym.test',  '+351910000024', 'hash_t24', 1),
+  ('trainer', 'Gonçalo Cruz',      'goncalo_c',   'goncalo.c@gym.test',   '+351910000025', 'hash_t25', 1),
+  ('trainer', 'Helena Pinto',      'helena_p',    'helena.p@gym.test',    '+351910000026', 'hash_t26', 1),
+  ('trainer', 'Nuno Fonseca',      'nuno_f',      'nuno.f@gym.test',      '+351910000027', 'hash_t27', 1),
+  ('trainer', 'Rita Almeida',      'rita_a',      'rita.a@gym.test',      '+351910000028', 'hash_t28', 1),
+  ('trainer', 'Vasco Duarte',      'vasco_d',     'vasco.d@gym.test',     '+351910000029', 'hash_t29', 1),
+  ('trainer', 'Sofia Guerreiro',   'sofia_g',     'sofia.g@gym.test',     '+351910000030', 'hash_t30', 1);
+
+-- ---------------------------------------------------------------------------
+-- 20 NEW TRAINERS (TRAINERS TABLE)
+-- ---------------------------------------------------------------------------
+INSERT INTO trainers (user_id, bio, specializations, certifications)
+VALUES
+  ((SELECT id FROM users WHERE username = 'miguel_s'),    'Kettlebell enthusiast.', 'Functional, Strength', 'RKC Level 1'),
+  ((SELECT id FROM users WHERE username = 'beatriz_c'),   'Dance and rhythm expert.', 'Zumba, Cardio', 'ZIN Certified'),
+  ((SELECT id FROM users WHERE username = 'joao_p'),      'Focus on posture and recovery.', 'Pilates, Rehab', 'Stott Pilates'),
+  ((SELECT id FROM users WHERE username = 'margarida_s'), 'Yoga for mindfulness.', 'Yoga, Meditation', 'RYT-200'),
+  ((SELECT id FROM users WHERE username = 'tiago_o'),     'High performance coach.', 'Crossfit, HIIT', 'CF-L2'),
+  ((SELECT id FROM users WHERE username = 'ines_f'),      'Bodyweight training specialist.', 'Calisthenics', 'WCO Level 1'),
+  ((SELECT id FROM users WHERE username = 'ricardo_r'),   'Martial arts background.', 'Boxing, Kickboxing', 'WAKO Certified'),
+  ((SELECT id FROM users WHERE username = 'catarina_m'),  'Passionate about outdoor sports.', 'Running, Trail', 'Athletics Coach'),
+  ((SELECT id FROM users WHERE username = 'pedro_g'),     'Strength and conditioning.', 'Powerlifting', 'IPF Level 1'),
+  ((SELECT id FROM users WHERE username = 'sara_l'),      'Swimming and aqua-fitness.', 'Swimming, Aqua-gym', 'ASCA Level 2'),
+  ((SELECT id FROM users WHERE username = 'andre_s'),     'Senior fitness specialist.', 'Mobility, Longevity', 'NASM-SFS'),
+  ((SELECT id FROM users WHERE username = 'daniela_c'),   'Pre and postnatal fitness.', 'Prenatal, Postnatal', 'FitFor2 Certified'),
+  ((SELECT id FROM users WHERE username = 'francisco_m'), 'Indoor cycling pro.', 'Spinning', 'Schwinn Gold'),
+  ((SELECT id FROM users WHERE username = 'patricia_r'),  'Weight loss transformation.', 'Nutrition, Cardio', 'Precision Nutrition L1'),
+  ((SELECT id FROM users WHERE username = 'goncalo_c'),   'Basketball specialized coach.', 'Agility, Plyometrics', 'NSCA-CSCS'),
+  ((SELECT id FROM users WHERE username = 'helena_p'),    'Barre and flexibility.', 'Barre, Ballet', 'IBA Certified'),
+  ((SELECT id FROM users WHERE username = 'nuno_f'),      'Former professional rugby player.', 'Strength, Team Sports', 'World Rugby L2'),
+  ((SELECT id FROM users WHERE username = 'rita_a'),      'TRX and suspension expert.', 'Suspension Training', 'TRX Qualified'),
+  ((SELECT id FROM users WHERE username = 'vasco_d'),     'Rowing and endurance.', 'Rowing, Cardio', 'Concept2 Instructor'),
+  ((SELECT id FROM users WHERE username = 'sofia_g'),     'Holistic health coach.', 'Yoga, Wellness', 'Integrative Health Cert');
+
+COMMIT;
+

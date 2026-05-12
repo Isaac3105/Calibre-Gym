@@ -102,9 +102,11 @@ class Status extends HTMLElement {
     if(name === "status"){
       this.customProperty.status = newValue;
     }
+    
     this.innerHTML = `
         <p class="status status--${this.customProperty.status}">${this.customProperty.status}</p>
       `;
+    
   }
 }
 
