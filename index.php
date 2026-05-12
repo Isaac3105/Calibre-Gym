@@ -1,10 +1,18 @@
 <?php
-session_start();
-$loggedIn = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
-$profilePicture = $loggedIn ? $_SESSION['photo_path'] : null;
-$alert = null;
-
-
+    require_once(__DIR__ . '/api/dbConnection.php');
+    require_once(__DIR__ . '/api/user.php');
+    
+    session_start();
+    
+    $user;    
+    $profilePicture;
+    if (isset($_SESSION["user_id"])) {
+        $userId = $_SESSION["user_id"];
+        $db = getDatabaseConnection();
+        $user = getUserById($db, $userId);
+        $profilePicture = $user["photo_path"] ?? __DIR__ . "images/profilePlaceholder.png";
+    }
+    
 ?>
 
 
@@ -26,7 +34,7 @@ $alert = null;
 </head>
 
 <body>
-    <c-header></c-header>
+    <c-header userPhoto=<?=$profilePicture?> ></c-header>
 
     <main id="homepage-main">
 

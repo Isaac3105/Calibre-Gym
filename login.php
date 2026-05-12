@@ -5,7 +5,7 @@ $username = $loggedIn ? $_SESSION['username'] : null;
 $alert = null;
 if (isset($_GET['error'])) {
     $alert = 'Invalid username or password.';
-} elseif (isset($_GET['success'])) {
+} elseif (isset($_GET['success'])) {    
     $alert = 'You are now logged in.';
 } elseif (isset($_GET['logout'])) {
     $alert = 'You have been logged out.';
