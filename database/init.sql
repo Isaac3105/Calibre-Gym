@@ -120,7 +120,9 @@ CREATE TABLE zones (
 CREATE TABLE equipment_types (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   name        TEXT NOT NULL UNIQUE,             -- "Treadmill"
-  description TEXT
+  description TEXT,
+  image_path  TEXT,                            -- e.g. 'images/treadmill.png'
+  image_alt   TEXT                             -- e.g. 'treadmill'
 );
 
 CREATE TABLE equipment_items (
@@ -185,7 +187,7 @@ CREATE TABLE comments (
 -- TRIGGERS (Business rules / role restrictions) ------------------------------
 
 -- Lessons: trainer_id must point to an ACTIVE trainer/admin account
-CREATE TRIGGER trg_lessons_trainer_must_be_trainer
+CREATE TRIGGER trg_lessons_trainer_must_be_trainerFeq
 BEFORE INSERT ON lessons
 BEGIN
   SELECT

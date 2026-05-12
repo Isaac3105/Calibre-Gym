@@ -136,16 +136,16 @@ VALUES
   ('stretching',     'Stretching Zone',      'Mobility and stretching equipment'),
   ('bodyweight',     'Bodyweight Zone',      'Pull-up bars, rings and bodyweight stations');
 
-INSERT INTO equipment_types (name, description)
+INSERT INTO equipment_types (name, description, image_path, image_alt)
 VALUES
-  ('Treadmill',     'Cardio running machine'),
-  ('Exercise Bike', 'Stationary bike'),
-  ('Bench',         'Weight bench');
+  ('Treadmill',     'Cardio running machine', 'images/treadmill.png', 'treadmill'),
+  ('Exercise Bike', 'Stationary bike',        NULL,                   NULL),
+  ('Bench',         'Weight bench',           NULL,                   NULL);
 
 INSERT INTO equipment_items (equipment_type_id, zone_id, status, purchased_at)
 VALUES
   ((SELECT id FROM equipment_types WHERE name='Treadmill'),     (SELECT id FROM zones WHERE code='cardio'),       'available',   datetime('now','-200 day')),
-  ((SELECT id FROM equipment_types WHERE name='Treadmill'),     (SELECT id FROM zones WHERE code='cardio'),       'maintenance', datetime('now','-180 day')),
+  ((SELECT id FROM equipment_types WHERE name='Treadmill'),     (SELECT id FROM zones WHERE code='cardio'),       'reserved', datetime('now','-180 day')),
   ((SELECT id FROM equipment_types WHERE name='Exercise Bike'), (SELECT id FROM zones WHERE code='cardio'),       'available',   datetime('now','-150 day')),
   ((SELECT id FROM equipment_types WHERE name='Bench'),         (SELECT id FROM zones WHERE code='free_weights'), 'available',   datetime('now','-100 day')),
   ((SELECT id FROM equipment_types WHERE name='Bench'),         (SELECT id FROM zones WHERE code='free_weights'), 'broken',      datetime('now','-90 day'));
