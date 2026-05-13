@@ -16,11 +16,10 @@ if (isset($_SESSION["user_id"])) {
     <link rel="stylesheet" href="./css/reset.css">
     <link rel="stylesheet" href="./css/base.css">
     <link rel="stylesheet" href="./css/components.css">
-    <link rel="stylesheet" href="./css/pages/login.css">
+    <link rel="stylesheet" href="./css/pages/logIn.css">
     <link rel="stylesheet" href="./css/responsive.css">
 
     <script src="./js/components.js" defer></script>
-    
     
     <title>Calibre Gymnasium</title>
 </head>
@@ -32,7 +31,7 @@ if (isset($_SESSION["user_id"])) {
         <h1> Login </h1>
         <section id="login-card">
             <h2> Check out our gym! </h2>
-            <form id="login-forms" action="./php/login_action.php" method="POST">
+            <form id="login-forms" action="./php/signin_action.php" method="POST">
                 <?php if (isset($_GET['error'])): ?>
                     <div class="error-message">Invalid username or password. Please try again.</div>
                 <?php endif; ?>
