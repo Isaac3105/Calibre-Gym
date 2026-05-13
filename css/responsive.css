@@ -3,6 +3,16 @@
     .unessential {
         display: none !important;
     }
+
+    /* Login Responsive */
+    #login-card {
+        padding: 2rem 1.5rem;
+        gap: 2rem;
+    }
+    #login-main h1 {
+        font-size: 2rem;
+        margin-top: 2em;
+    }
 }
 
 @media (min-width: 30em) {
@@ -101,6 +111,11 @@
 
     }
 
+    /* Login Responsive */
+    #login-main h1 {
+        font-size: 2.5rem;
+    }
+
     /*Trainer List Responsive */
 
     #page-title {
@@ -196,6 +211,15 @@
         margin-top: 8rem;
         padding-left: 17em;
         padding-right: 17em;
+    }
+
+    /* Login Responsive */
+    #login-main h1 {
+        font-size: 3rem;
+    }
+    
+    #login-card {
+        padding: 4rem 3rem;
     }
 
     /* TrainerList Responsive */
