@@ -31,7 +31,7 @@ if (isset($_SESSION["user_id"])) {
     <main id="login-main">
         <h1> Login </h1>
         <section id="login-card">
-            <h2> Log In and check out our gym! </h2>
+            <h2> Check out our gym! </h2>
             <form id="login-forms" action="./php/login_action.php" method="POST">
                 <?php if (isset($_GET['error'])): ?>
                     <div class="error-message">Invalid username or password. Please try again.</div>
