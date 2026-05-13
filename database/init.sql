@@ -129,7 +129,7 @@ CREATE TABLE equipment_items (
   id               INTEGER PRIMARY KEY AUTOINCREMENT,
   equipment_type_id INTEGER NOT NULL,
   zone_id           INTEGER,                    -- NULL = unknown/unassigned
-  status           TEXT NOT NULL CHECK (status IN ('available','reserved','broken','maintenance')),
+  status           TEXT NOT NULL CHECK (status IN ('available','reserved','broken')),
   purchased_at      TEXT,
   FOREIGN KEY (equipment_type_id) REFERENCES equipment_types(id) ON DELETE CASCADE,
   FOREIGN KEY (zone_id) REFERENCES zones(id) ON DELETE SET NULL

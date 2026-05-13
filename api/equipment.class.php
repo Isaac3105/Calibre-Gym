@@ -2,6 +2,9 @@
 declare(strict_types=1);
 
 class EquipmentRepository {
+  /** @var list<string> */
+  private static array $itemStatuses = ['available', 'reserved', 'broken'];
+
   public static function getEquipmentByZone(PDO $db): array {
     $stmt = $db->prepare(
       'SELECT
@@ -50,6 +53,122 @@ class EquipmentRepository {
     }
 
     return array_values($zones);
+  }
+
+  /**
+   * @return list<array{id:int,name:string,description:?string,image_path:?string,image_alt:?string}>
+   */
+  public static function getEquipmentTypes(PDO $db): array {
+    $stmt = $db->query(
+      'SELECT id, name, description, image_path, image_alt
+       FROM equipment_types
+       ORDER BY name COLLATE NOCASE ASC'
+    );
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $out = [];
+    foreach ($rows as $row) {
+      $out[] = [
+        'id' => (int)$row['id'],
+        'name' => (string)$row['name'],
+        'description' => $row['description'] !== null ? (string)$row['description'] : null,
+        'image_path' => $row['image_path'] !== null ? (string)$row['image_path'] : null,
+        'image_alt' => $row['image_alt'] !== null ? (string)$row['image_alt'] : null,
+      ];
+    }
+    return $out;
+  }
+
+  public static function insertEquipmentItem(
+    PDO $db,
+    int $zoneId,
+    int $equipmentTypeId,
+    string $status,
+    ?string $purchasedAt = null
+  ): int {
+    $statusNorm = strtolower(trim($status));
+    if (!in_array($statusNorm, self::$itemStatuses, true)) {
+      throw new InvalidArgumentException(
+        'Invalid status; expected one of: ' . implode(', ', self::$itemStatuses)
+      );
+    }
+    $purchased = self::normalizeOptionalText($purchasedAt);
+
+    $stmt = $db->prepare(
+      'INSERT INTO equipment_items (equipment_type_id, zone_id, status, purchased_at)
+       VALUES (?, ?, ?, ?)'
+    );
+    $stmt->execute([$equipmentTypeId, $zoneId, $statusNorm, $purchased]);
+
+    return (int)$db->lastInsertId();
+  }
+
+  public static function insertEquipmentType(
+    PDO $db,
+    string $name,
+    ?string $description = null,
+    ?string $imagePath = null,
+    ?string $imageAlt = null
+  ): int {
+    $nameTrim = trim($name);
+    if ($nameTrim === '') {
+      throw new InvalidArgumentException('equipment_types.name cannot be empty');
+    }
+
+    $stmt = $db->prepare(
+      'INSERT INTO equipment_types (name, description, image_path, image_alt)
+       VALUES (?, ?, ?, ?)'
+    );
+    $stmt->execute([
+      $nameTrim,
+      self::normalizeOptionalText($description),
+      self::normalizeOptionalText($imagePath),
+      self::normalizeOptionalText($imageAlt),
+    ]);
+
+    return (int)$db->lastInsertId();
+  }
+
+  /**
+   * Creates a new equipment type and one item in the given zone (single transaction).
+   *
+   * @return array{type_id:int,item_id:int}
+   */
+  public static function insertEquipmentTypeAndItem(
+    PDO $db,
+    string $typeName,
+    int $zoneId,
+    string $status,
+    ?string $typeDescription = null,
+    ?string $imagePath = null,
+    ?string $imageAlt = null,
+    ?string $purchasedAt = null
+  ): array {
+    $db->beginTransaction();
+    try {
+      $typeId = self::insertEquipmentType(
+        $db,
+        $typeName,
+        $typeDescription,
+        $imagePath,
+        $imageAlt
+      );
+      $itemId = self::insertEquipmentItem($db, $zoneId, $typeId, $status, $purchasedAt);
+      $db->commit();
+      return ['type_id' => $typeId, 'item_id' => $itemId];
+    } catch (Throwable $e) {
+      if ($db->inTransaction()) {
+        $db->rollBack();
+      }
+      throw $e;
+    }
+  }
+
+  private static function normalizeOptionalText(?string $value): ?string {
+    if ($value === null) {
+      return null;
+    }
+    $t = trim($value);
+    return $t === '' ? null : $t;
   }
 }
 
