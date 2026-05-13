@@ -6,8 +6,6 @@ if (isset($_SESSION["user_id"])) {
     exit();
 }
 
-$profilePicture = "";
-
 ?>
 
 <!DOCTYPE html>
@@ -18,7 +16,7 @@ $profilePicture = "";
     <link rel="stylesheet" href="./css/reset.css">
     <link rel="stylesheet" href="./css/base.css">
     <link rel="stylesheet" href="./css/components.css">
-    <link rel="stylesheet" href="./css/pages/homepage.css">
+    <link rel="stylesheet" href="./css/pages/login.css">
     <link rel="stylesheet" href="./css/responsive.css">
 
     <script src="./js/components.js" defer></script>
@@ -28,14 +26,28 @@ $profilePicture = "";
 </head>
 
 <body>
-    <c-header profilePhoto="<?=$profilePicture?>"></c-header>
+    <c-header></c-header>
 
-    <main>
-        <form action="./php/login_action.php" method="POST">
-            <input type="text" name="username">
-            <input type="password" name="password">
-            <button type="submit">Submit</button>
-        </form>
+    <main id="login-main">
+        <h1> Login </h1>
+        <section id="login-card">
+            <h2> Log In and check out our gym! </h2>
+            <form id="login-forms" action="./php/login_action.php" method="POST">
+                <?php if (isset($_GET['error'])): ?>
+                    <div class="error-message">Invalid username or password. Please try again.</div>
+                <?php endif; ?>
+                
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="button1">Submit</button>
+            </form>
+        </section>
         
     </main>
 
