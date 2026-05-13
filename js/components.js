@@ -115,6 +115,14 @@ class Status extends HTMLElement {
 }
 
 
+class addEquipment extends HTMLElement{
+  constructor(){
+    super();
+    
+    
+  }
+}
+
 
 
 class InfoCard extends HTMLElement {
