@@ -1,7 +1,12 @@
 <?php
 declare(strict_types=1);
 
-function drawEquipmentList(array $zones): void { ?>
+function drawEquipmentList(array $zones, array $equipmentTypes): void {
+  $typesJson = json_encode(
+    $equipmentTypes,
+    JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+  );
+?>
 
     <main id="equip-main">
         <h1 class="page-title">Equipment List</h1>
@@ -13,16 +18,20 @@ function drawEquipmentList(array $zones): void { ?>
             <c-status status="reserved"></c-status>
         </section>
 
+        <script type="application/json" id="equipment-types-data"><?=$typesJson?></script>
+
         <?php foreach ($zones as $zone) {
+          $zoneId = (int)($zone['id'] ?? 0);
           $zoneName = (string)($zone['name'] ?? '');
           $items = is_array($zone['items'] ?? null) ? $zone['items'] : [];
         ?>
         <section class="section-zone">
             <h2><?=htmlspecialchars($zoneName)?></h2>
-            <?php if (count($items) === 0) { ?>
-              <div class="section-cards"></div>
-            <?php } else { ?>
-            <section class="section-cards">
+            <c-add-equipment
+              zone-id="<?=htmlspecialchars((string)$zoneId)?>"
+              zone-name="<?=htmlspecialchars($zoneName)?>"
+            ></c-add-equipment>
+            <div class="section-cards" data-zone-id="<?=htmlspecialchars((string)$zoneId)?>">
                 <?php foreach ($items as $item) {
                   $type = is_array($item['type'] ?? null) ? $item['type'] : [];
                   $img = $type['image_path'] ?? null;
@@ -42,11 +51,9 @@ function drawEquipmentList(array $zones): void { ?>
                   purchasedDate="<?=htmlspecialchars($purchasedDate)?>"
                 ></c-info-card>
                 <?php } ?>
-            </section>
-            <?php } ?>
+            </div>
         </section>
         <?php } ?>
     </main>
 
 <?php }
-
