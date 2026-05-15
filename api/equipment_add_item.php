@@ -1,0 +1,88 @@
+<?php
+
+header('Content-Type: application/json; charset=utf-8');
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+  http_response_code(405);
+  echo json_encode(['error' => 'Method not allowed']);
+  exit;
+}
+
+require_once __DIR__ . '/connection.db.php';
+require_once __DIR__ . '/equipment.class.php';
+
+$raw = file_get_contents('php://input');
+$data = json_decode(is_string($raw) && $raw !== '' ? $raw : '{}', true);
+if (!is_array($data)) {
+  http_response_code(400);
+  echo json_encode(['error' => 'Invalid JSON']);
+  exit;
+}
+
+$zoneId = $data['zone_id'];
+$equipmentTypeId = $data['equipment_type_id'];
+$status = $data['status'] ?? '';
+$purchasedAtRaw = $data['purchased_at'] ?? null;
+if (!is_string($purchasedAtRaw) || trim($purchasedAtRaw) === '') {
+  $purchasedAt = date('Y-m-d');
+} else {
+  $purchasedAt = trim($purchasedAtRaw);
+  $parsed = DateTimeImmutable::createFromFormat('Y-m-d', $purchasedAt);
+  if ($parsed === false || $parsed->format('Y-m-d') !== $purchasedAt) {
+    http_response_code(400);
+    echo json_encode(['error' => 'purchased_at must be a date in YYYY-MM-DD format']);
+    exit;
+  }
+}
+
+if ($zoneId === false || $zoneId < 1 || $equipmentTypeId === false || $equipmentTypeId < 1) {
+  http_response_code(400);
+  echo json_encode(['error' => 'zone_id and equipment_type_id must be positive integers']);
+  exit;
+}
+
+if (!is_string($status) || trim($status) === '') {
+  http_response_code(400);
+  echo json_encode(['error' => 'status is required']);
+  exit;
+}
+
+$db = getDatabaseConnection();
+
+$z = $db->prepare('SELECT 1 FROM zones WHERE id = ?');
+$z->execute([$zoneId]);
+$t = $db->prepare('SELECT 1 FROM equipment_types WHERE id = ?');
+$t->execute([$equipmentTypeId]);
+if ($z->fetchColumn() === false || $t->fetchColumn() === false) {
+  http_response_code(400);
+  echo json_encode(['error' => 'Unknown zone_id or equipment_type_id']);
+  exit;
+}
+
+try {
+  $itemId = EquipmentRepository::insertEquipmentItem(
+    $db,
+    $zoneId,
+    $equipmentTypeId,
+    $status,
+    $purchasedAt
+  );
+} catch (InvalidArgumentException $e) {
+  http_response_code(400);
+  echo json_encode(['error' => $e->getMessage()]);
+  exit;
+} catch (PDOException) {
+  http_response_code(400);
+  echo json_encode(['error' => 'Could not create item']);
+  exit;
+}
+
+$item = EquipmentRepository::getEquipmentItemById($db, $itemId);
+if ($item === null) {
+  http_response_code(500);
+  echo json_encode(['error' => 'Item created but could not be loaded']);
+  exit;
+}
+
+http_response_code(201);
+echo json_encode(['item' => $item]);

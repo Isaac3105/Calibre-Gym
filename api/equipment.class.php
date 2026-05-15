@@ -2,7 +2,6 @@
 declare(strict_types=1);
 
 class EquipmentRepository {
-  /** @var list<string> */
   private static array $itemStatuses = ['available', 'reserved', 'broken'];
 
   public static function getEquipmentByZone(PDO $db): array {
@@ -55,9 +54,6 @@ class EquipmentRepository {
     return array_values($zones);
   }
 
-  /**
-   * @return list<array{id:int,name:string,description:?string,image_path:?string,image_alt:?string}>
-   */
   public static function getEquipmentTypes(PDO $db): array {
     $stmt = $db->query(
       'SELECT id, name, description, image_path, image_alt
@@ -76,6 +72,42 @@ class EquipmentRepository {
       ];
     }
     return $out;
+  }
+
+  public static function getEquipmentItemById(PDO $db, int $itemId): ?array {
+    $stmt = $db->prepare(
+      'SELECT ei.id AS item_id,
+              ei.zone_id,
+              ei.status AS item_status,
+              ei.purchased_at AS item_purchased_at,
+              et.id AS type_id,
+              et.name AS type_name,
+              et.description AS type_description,
+              et.image_path AS type_image_path,
+              et.image_alt AS type_image_alt
+       FROM equipment_items ei
+       INNER JOIN equipment_types et ON et.id = ei.equipment_type_id
+       WHERE ei.id = ?'
+    );
+    $stmt->execute([$itemId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row === false) {
+      return null;
+    }
+
+    return [
+      'id' => (int)$row['item_id'],
+      'zone_id' => $row['zone_id'] !== null ? (int)$row['zone_id'] : null,
+      'status' => (string)$row['item_status'],
+      'purchased_at' => $row['item_purchased_at'] !== null ? (string)$row['item_purchased_at'] : null,
+      'type' => [
+        'id' => (int)$row['type_id'],
+        'name' => (string)$row['type_name'],
+        'description' => $row['type_description'] !== null ? (string)$row['type_description'] : '',
+        'image_path' => $row['type_image_path'] !== null ? (string)$row['type_image_path'] : null,
+        'image_alt' => $row['type_image_alt'] !== null ? (string)$row['type_image_alt'] : null,
+      ],
+    ];
   }
 
   public static function insertEquipmentItem(
@@ -128,11 +160,6 @@ class EquipmentRepository {
     return (int)$db->lastInsertId();
   }
 
-  /**
-   * Creates a new equipment type and one item in the given zone (single transaction).
-   *
-   * @return array{type_id:int,item_id:int}
-   */
   public static function insertEquipmentTypeAndItem(
     PDO $db,
     string $typeName,
