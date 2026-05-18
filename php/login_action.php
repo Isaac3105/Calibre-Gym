@@ -14,6 +14,6 @@ if ($user !== null) {
     exit();
 }
 
-header('Location: ../login.php?error=1');
+header('Location: ../logIn.php?error=1');
 exit();
 ?>
