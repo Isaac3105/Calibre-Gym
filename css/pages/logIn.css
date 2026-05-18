@@ -81,3 +81,14 @@
     border-color: var(--accent);
     box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
 }
+
+#link-sign-up {
+    color: var(--text-dim);
+    font-size: 1rem;
+}
+
+#link-sign-up a {
+    color: var(--text-dim);
+    font-size: 1rem;
+    color: var(--accent);
+}

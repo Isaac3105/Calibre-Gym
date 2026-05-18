@@ -30,7 +30,7 @@ if (isset($_SESSION["user_id"])) {
     <main id="signin-main">
         <h1> Sign Up </h1>
         <section id="signin-card">
-            <h2> Fill your credentials and enjoy the best gym in the world! </h2>
+            <h2> Fill your credentials! </h2>
             <form id="signin-forms" action="./php/signin_action.php" method="POST">
                 <?php if (isset($_GET['error']) && $_GET["error"] == 1): ?>
                     <div class="error-message">Username or email already in use. Please try again.</div>
@@ -65,6 +65,7 @@ if (isset($_SESSION["user_id"])) {
                 </div>
                 <button type="submit" class="button1">Submit</button>
             </form>
+            <p id="link-log-in">Already have an account? <a href="logIn.php">Log In!</a></p>
         </section>
         
     </main>
