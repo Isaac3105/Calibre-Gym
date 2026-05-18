@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function drawHtmlHead(string $title): void { ?>
+function drawHtmlHead(string $title, string $profilePicture = ""): void { ?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -17,8 +17,8 @@ function drawHtmlHead(string $title): void { ?>
 </head>
 <?php }
 
-function drawPageStart(string $bodyId): void { ?>
-    <c-header></c-header>
+function drawPageStart(string $bodyId, string $profilePicture = ""): void { ?>
+    <c-header profilePhoto="<?=$profilePicture?>"></c-header>
     <body id="<?=htmlspecialchars($bodyId)?>">
 <?php }
 

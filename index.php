@@ -1,3 +1,21 @@
+<?php
+    require_once(__DIR__ . '/api/dbConnection.php');
+    require_once(__DIR__ . '/api/user.php');
+    
+    session_start();
+    
+    $user;    
+    $profilePicture = "";
+    if (isset($_SESSION["user_id"])) {
+        $userId = $_SESSION["user_id"];
+        $db = getDatabaseConnection();
+        $user = getUserById($db, $userId);
+        $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
+    }
+    
+?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,7 +34,7 @@
 </head>
 
 <body>
-    <c-header></c-header>
+    <c-header profilePhoto="<?=$profilePicture?>"></c-header>
 
     <main id="homepage-main">
 
