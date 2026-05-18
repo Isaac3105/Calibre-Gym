@@ -19,6 +19,7 @@ if($_POST["role"] == "member") {
   createTrainer($db, $user["id"], $_POST["bio"], $_POST["specializations"], $_POST["certifications"]);
 } else if ($_POST["role"] != "admin") {
   header('Location: ../register.php?error=2'); //unknown role
+  exit();
 }
 
 header('Location: ../logIn.php?sucess=1');

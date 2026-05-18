@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-if (isset($_SESSION["user_id"])) {    
+if (isset($_SESSION["user_id"])) {
     header('Location: ./index.php');
     exit();
 }
@@ -16,7 +16,7 @@ if (isset($_SESSION["user_id"])) {
     <link rel="stylesheet" href="./css/reset.css">
     <link rel="stylesheet" href="./css/base.css">
     <link rel="stylesheet" href="./css/components.css">
-    <link rel="stylesheet" href="./css/pages/logIn.css">
+    <link rel="stylesheet" href="./css/pages/signIn.css">
     <link rel="stylesheet" href="./css/responsive.css">
 
     <script src="./js/components.js" defer></script>
@@ -27,13 +27,13 @@ if (isset($_SESSION["user_id"])) {
 <body>
     <c-header></c-header>
 
-    <main id="login-main">
-        <h1> Login </h1>
-        <section id="login-card">
-            <h2> Check out our gym! </h2>
-            <form id="login-forms" action="./php/signin_action.php" method="POST">
-                <?php if (isset($_GET['error'])): ?>
-                    <div class="error-message">Invalid username or password. Please try again.</div>
+    <main id="signin-main">
+        <h1> Sign Up </h1>
+        <section id="signin-card">
+            <h2> Fill your credentials and enjoy the best gym in the world! </h2>
+            <form id="signin-forms" action="./php/signin_action.php" method="POST">
+                <?php if (isset($_GET['error']) && $_GET["error"] == 1): ?>
+                    <div class="error-message">Username or email already in use. Please try again.</div>
                 <?php endif; ?>
                 
                 <div class="form-group">
@@ -41,8 +41,16 @@ if (isset($_SESSION["user_id"])) {
                     <input type="text" id="username" name="username" placeholder="Enter your username" required>
                 </div>
                 <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                    <label for="email">email</label>
+                    <input type="text" id="email" name="email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="role">Role</label>
+                    <select name="role" id="roles">
+                        <option value="membro">Membro</option>
+                        <option value="trainer">Trainer</option>
+                        <option value="admin">Admin</option>
+                    </select>
                 </div>
                 <button type="submit" class="button1">Submit</button>
             </form>

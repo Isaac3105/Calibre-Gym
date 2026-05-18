@@ -24,7 +24,7 @@
     box-sizing: border-box;
     transition: all 0.4s ease;
     width: 100%;
-    max-width: 500px;
+    max-width: 600px;
     display: flex;
     flex-direction: column;
     gap: 3rem;
