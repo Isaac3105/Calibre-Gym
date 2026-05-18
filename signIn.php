@@ -35,13 +35,16 @@ if (isset($_SESSION["user_id"])) {
                 <?php if (isset($_GET['error']) && $_GET["error"] == 1): ?>
                     <div class="error-message">Username or email already in use. Please try again.</div>
                 <?php endif; ?>
-                
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+                </div>
                 <div class="form-group">
                     <label for="username">Username</label>
                     <input type="text" id="username" name="username" placeholder="Enter your username" required>
                 </div>
                 <div class="form-group">
-                    <label for="email">email</label>
+                    <label for="email">Email</label>
                     <input type="text" id="email" name="email" placeholder="Enter your email" required>
                 </div>
                 <div class="form-group">
@@ -51,6 +54,14 @@ if (isset($_SESSION["user_id"])) {
                         <option value="trainer">Trainer</option>
                         <option value="admin">Admin</option>
                     </select>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
                 </div>
                 <button type="submit" class="button1">Submit</button>
             </form>

@@ -11,7 +11,7 @@ if (getUserByUsername($db, $_POST["username"]) != null || getUserByEmail($db, $_
 }
 createUser($db, $_POST["role"], $_POST["name"], $_POST["username"], $_POST["email"], $_POST["password"], $_POST["phone"]);
 
-$user = getUserByUsername($_POST["username"]);
+$user = getUserByUsername($db, $_POST["username"]);
 
 if($_POST["role"] == "member") {
   createMember($db, $user["id"], 0); //plano mais básico
