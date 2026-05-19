@@ -109,3 +109,24 @@
     box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
 }
 
+textarea {
+    background-color: var(--bg-dark);
+    color: var(--text-dim);
+    transition: all 0.3s ease;
+    padding: 1em;
+    font-size: 1rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+}
+
+#trainer-fields {
+    display: none;
+    flex-direction: column;
+    gap: 1.5em;
+}

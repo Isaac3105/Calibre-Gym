@@ -22,6 +22,23 @@ if (isset($_SESSION["user_id"])) {
     <script src="./js/components.js" defer></script>
     
     <title>Calibre Gymnasium</title>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const roleSelect = document.getElementById('roles');
+            const trainerFields = document.getElementById('trainer-fields');
+
+            roleSelect.addEventListener('change', function() {
+                if (this.value === 'trainer') {
+                    trainerFields.style.display = 'flex';
+                } else {
+                    trainerFields.style.display = 'none';
+                }
+            });
+            
+            roleSelect.dispatchEvent(new Event('change'));
+        });
+    </script>
 </head>
 
 <body>
@@ -57,6 +74,22 @@ if (isset($_SESSION["user_id"])) {
                         <option value="admin">Admin</option>
                     </select>
                 </div>
+                
+                <div id="trainer-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="bio">Bio</label>
+                        <textarea id="bio" name="bio" placeholder="Tell us a little bit about yourself"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="specializations">Specializations</label>
+                        <input type="text" id="specializations" name="specializations" placeholder="E.g. Yoga, HIIT, Powerlifting">
+                    </div>
+                    <div class="form-group">
+                        <label for="certifications">Certifications</label>
+                        <input type="text" id="certifications" name="certifications" placeholder="E.g. RKC Level 1, CPR">
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label for="phone">Phone Number</label>
                     <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
