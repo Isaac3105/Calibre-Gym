@@ -119,10 +119,12 @@ CREATE TABLE zones (
 
 CREATE TABLE equipment_types (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  zone_id     INTEGER NOT NULL,                 -- home zone for this type (Bench → free weights, etc.)
   name        TEXT NOT NULL UNIQUE,             -- "Treadmill"
   description TEXT,
   image_path  TEXT,                            -- e.g. 'images/treadmill.png'
-  image_alt   TEXT                             -- e.g. 'treadmill'
+  image_alt   TEXT,                             -- e.g. 'treadmill'
+  FOREIGN KEY (zone_id) REFERENCES zones(id) ON DELETE CASCADE
 );
 
 CREATE TABLE equipment_items (

@@ -136,11 +136,11 @@ VALUES
   ('stretching',     'Stretching Zone',      'Mobility and stretching equipment'),
   ('bodyweight',     'Bodyweight Zone',      'Pull-up bars, rings and bodyweight stations');
 
-INSERT INTO equipment_types (name, description, image_path, image_alt)
+INSERT INTO equipment_types (zone_id, name, description, image_path, image_alt)
 VALUES
-  ('Treadmill',     'Cardio running machine', 'images/treadmill.png', 'treadmill'),
-  ('Exercise Bike', 'Stationary bike',        NULL,                   NULL),
-  ('Bench',         'Weight bench',           NULL,                   NULL);
+  ((SELECT id FROM zones WHERE code='cardio'),       'Treadmill',     'Cardio running machine', 'images/treadmill.png', 'treadmill'),
+  ((SELECT id FROM zones WHERE code='cardio'),       'Exercise Bike', 'Stationary bike',        NULL,                   NULL),
+  ((SELECT id FROM zones WHERE code='free_weights'), 'Bench',         'Weight bench',           NULL,                   NULL);
 
 INSERT INTO equipment_items (equipment_type_id, zone_id, status, purchased_at)
 VALUES
