@@ -1,3 +1,20 @@
+<?php
+    require_once(__DIR__ . '/api/dbConnection.php');
+    require_once(__DIR__ . '/api/user.php');
+    require_once(__DIR__ . '/api/trainer.php');
+    
+    session_start();
+    
+    $user;    
+    $profilePicture = "";
+    if (isset($_SESSION["user_id"])) {
+        $userId = $_SESSION["user_id"];
+        $db = getDatabaseConnection();
+        $user = getUserById($db, $userId);
+        $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
+    }
+?>
+
 <!DOCTYPE html>
 <html>
     <head>
@@ -10,17 +27,11 @@
         <link rel="stylesheet" href="./css/responsive.css">
 
         <script src="./js/components.js" defer></script>
-
-        <?php
-            require_once('./api/dbConnection.php');
-            require_once('./api/trainer.php');
-        ?>
-        
         
         <title>Calibre Gymnasium - Trainers</title>
     </head>
     <body>
-        <c-header></c-header>
+        <c-header profilePhoto="<?=$profilePicture?>"></c-header>
         <main id="trainerlist-main">
             <h1 id="page-title">Trainers</h1>
             <p id="page-desc">Have a look at our experienced trainers</p>
@@ -34,7 +45,7 @@
 
                     foreach( $trainers as $trainer) {
                         echo '
-                        <a href="profile.html?id=' . $trainer['id'] . '" class="trainer-link">
+                        <a href="profile.php?id=' . $trainer['id'] . '" class="trainer-link">
                             <c-info-card class="trainer-card" 
                                 title="' . $trainer['name'] . '" 
                                 description="' . $trainer['bio'] . '" 
