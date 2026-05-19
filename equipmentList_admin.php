@@ -9,10 +9,13 @@ require_once(__DIR__ . '/templates/equipmentList_admin.tpl.php');
 
 $db = getDatabaseConnection();
 $zones = EquipmentRepository::getEquipmentByZone($db);
-$equipmentTypes = EquipmentRepository::getEquipmentTypes($db);
+
+foreach ($zones as $i => $zone) {
+  $zones[$i]['types'] = EquipmentRepository::getEquipmentTypes($db, (int)$zone['id']);
+}
 
 drawHtmlHead('Equipment List');
 drawPageStart('equip-body');
-drawEquipmentList($zones, $equipmentTypes);
+drawEquipmentList($zones);
 drawPageEnd();
 ?>

@@ -1,12 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function drawEquipmentList(array $zones, array $equipmentTypes): void {
-  $typesJson = json_encode(
-    $equipmentTypes,
-    JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-  );
-?>
+function drawEquipmentList(array $zones): void { ?>
 
     <main id="equip-main">
         <h1 class="page-title">Equipment List</h1>
@@ -18,18 +13,26 @@ function drawEquipmentList(array $zones, array $equipmentTypes): void {
             <c-status status="reserved"></c-status>
         </section>
 
-        <script type="application/json" id="equipment-types-data"><?=$typesJson?></script>
-
         <?php foreach ($zones as $zone) {
           $zoneId = (int)($zone['id'] ?? 0);
           $zoneName = (string)($zone['name'] ?? '');
           $items = is_array($zone['items'] ?? null) ? $zone['items'] : [];
+          $zoneTypes = is_array($zone['types'] ?? null) ? $zone['types'] : [];
+          $typesJson = htmlspecialchars(
+            json_encode(
+              $zoneTypes,
+              JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+            ),
+            ENT_QUOTES,
+            'UTF-8'
+          );
         ?>
         <section class="section-zone">
             <h2><?=htmlspecialchars($zoneName)?></h2>
             <c-add-equipment
               zone-id="<?=htmlspecialchars((string)$zoneId)?>"
               zone-name="<?=htmlspecialchars($zoneName)?>"
+              types-json="<?=$typesJson?>"
             ></c-add-equipment>
             <div class="section-cards" data-zone-id="<?=htmlspecialchars((string)$zoneId)?>">
                 <?php foreach ($items as $item) {
