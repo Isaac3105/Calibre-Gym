@@ -34,6 +34,8 @@ if (isset($_SESSION["user_id"])) {
             <form id="signin-forms" action="./php/signin_action.php" method="POST">
                 <?php if (isset($_GET['error']) && $_GET["error"] == 1): ?>
                     <div class="error-message">Username or email already in use. Please try again.</div>
+                <?php elseif (isset($_GET['error']) && $_GET["error"] == 2): ?>
+                    <div class="error-message">Invalid role selected. Please try again.</div>
                 <?php endif; ?>
                 <div class="form-group">
                     <label for="name">Name</label>
@@ -50,7 +52,7 @@ if (isset($_SESSION["user_id"])) {
                 <div class="form-group">
                     <label for="role">Role</label>
                     <select name="role" id="roles">
-                        <option value="membro">Membro</option>
+                        <option value="member">Membro</option>
                         <option value="trainer">Trainer</option>
                         <option value="admin">Admin</option>
                     </select>
