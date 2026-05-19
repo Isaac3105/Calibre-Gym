@@ -54,12 +54,14 @@ class EquipmentRepository {
     return array_values($zones);
   }
 
-  public static function getEquipmentTypes(PDO $db): array {
-    $stmt = $db->query(
+  public static function getEquipmentTypes(PDO $db, int $zoneId): array {
+    $stmt = $db->prepare(
       'SELECT id, name, description, image_path, image_alt
        FROM equipment_types
+       WHERE zone_id = ?
        ORDER BY name COLLATE NOCASE ASC'
     );
+    $stmt->execute([$zoneId]);
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
     $out = [];
     foreach ($rows as $row) {
@@ -72,6 +74,14 @@ class EquipmentRepository {
       ];
     }
     return $out;
+  }
+
+  public static function isEquipmentTypeInZone(PDO $db, int $zoneId, int $equipmentTypeId): bool {
+    $stmt = $db->prepare(
+      'SELECT 1 FROM equipment_types WHERE id = ? AND zone_id = ?'
+    );
+    $stmt->execute([$equipmentTypeId, $zoneId]);
+    return $stmt->fetchColumn() !== false;
   }
 
   public static function getEquipmentItemById(PDO $db, int $itemId): ?array {
@@ -136,6 +146,7 @@ class EquipmentRepository {
 
   public static function insertEquipmentType(
     PDO $db,
+    int $zoneId,
     string $name,
     ?string $description = null,
     ?string $imagePath = null,
@@ -147,10 +158,11 @@ class EquipmentRepository {
     }
 
     $stmt = $db->prepare(
-      'INSERT INTO equipment_types (name, description, image_path, image_alt)
-       VALUES (?, ?, ?, ?)'
+      'INSERT INTO equipment_types (zone_id, name, description, image_path, image_alt)
+       VALUES (?, ?, ?, ?, ?)'
     );
     $stmt->execute([
+      $zoneId,
       $nameTrim,
       self::normalizeOptionalText($description),
       self::normalizeOptionalText($imagePath),
@@ -174,6 +186,7 @@ class EquipmentRepository {
     try {
       $typeId = self::insertEquipmentType(
         $db,
+        $zoneId,
         $typeName,
         $typeDescription,
         $imagePath,
