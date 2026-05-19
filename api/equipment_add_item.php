@@ -19,8 +19,8 @@ if (!is_array($data)) {
   exit;
 }
 
-$zoneId = $data['zone_id'];
-$equipmentTypeId = $data['equipment_type_id'];
+$zoneId = filter_var($data['zone_id'] ?? null, FILTER_VALIDATE_INT);
+$equipmentTypeId = filter_var($data['equipment_type_id'] ?? null, FILTER_VALIDATE_INT);
 $status = $data['status'] ?? '';
 $purchasedAtRaw = $data['purchased_at'] ?? null;
 if (!is_string($purchasedAtRaw) || trim($purchasedAtRaw) === '') {
@@ -35,7 +35,7 @@ if (!is_string($purchasedAtRaw) || trim($purchasedAtRaw) === '') {
   }
 }
 
-if ($zoneId === false || $zoneId < 1 || $equipmentTypeId === false || $equipmentTypeId < 1) {
+if ($zoneId === false || $equipmentTypeId === false) {
   http_response_code(400);
   echo json_encode(['error' => 'zone_id and equipment_type_id must be positive integers']);
   exit;
@@ -56,6 +56,12 @@ $t->execute([$equipmentTypeId]);
 if ($z->fetchColumn() === false || $t->fetchColumn() === false) {
   http_response_code(400);
   echo json_encode(['error' => 'Unknown zone_id or equipment_type_id']);
+  exit;
+}
+
+if (!EquipmentRepository::isEquipmentTypeInZone($db, $zoneId, $equipmentTypeId)) {
+  http_response_code(400);
+  echo json_encode(['error' => 'This equipment type does not belong to the selected zone']);
   exit;
 }
 
