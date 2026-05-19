@@ -115,11 +115,181 @@ class Status extends HTMLElement {
 }
 
 
-class addEquipment extends HTMLElement{
-  constructor(){
+class addEquipment extends HTMLElement {
+  constructor() {
     super();
-    
-    
+    this.zoneId = '';
+    this.zoneName = '';
+  }
+
+  static get observedAttributes() {
+    return ['zone-id', 'zone-name', 'types-json'];
+  }
+
+  connectedCallback() {
+    if (this.dataset.initialized === 'true') return;
+    this.dataset.initialized = 'true';
+    this.zoneId = this.getAttribute('zone-id') || '';
+    this.zoneName = this.getAttribute('zone-name') || '';
+    this.render();
+    this.querySelector('.add-equipment__open')?.addEventListener('click', () => this.openDialog());
+    this.querySelector('.add-equipment__form')?.addEventListener('submit', (e) => this.onSubmit(e));
+    this.querySelector('.add-equipment__cancel')?.addEventListener('click', () => this.closeDialog());
+  }
+
+  attributeChangedCallback(name, _oldValue, newValue) {
+    if (name === 'zone-id') this.zoneId = newValue || '';
+    if (name === 'zone-name') this.zoneName = newValue || '';
+  }
+
+  getEquipmentTypes() {
+    const raw = this.getAttribute('types-json');
+    if (!raw) return [];
+    try {
+      const types = JSON.parse(raw);
+      return Array.isArray(types) ? types : [];
+    } catch {
+      return [];
+    }
+  }
+
+  todayIso() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  render() {
+    const types = this.getEquipmentTypes();
+    const today = this.todayIso();
+    const typeOptions = types.length === 0
+      ? '<option value="">No types for this zone</option>'
+      : types.map((t) => `<option value="${Number(t.id)}">${this.escapeHtml(t.name)}</option>`).join('');
+
+    this.innerHTML = `
+      <div class="add-equipment">
+        <button type="button" class="add-equipment__open button1">Add equipment</button>
+        <dialog class="add-equipment__dialog">
+          <form class="add-equipment__form" method="dialog">
+            <h3 class="add-equipment__title">Add equipment — ${this.escapeHtml(this.zoneName)}</h3>
+            <p class="add-equipment__error" hidden></p>
+            <label class="add-equipment__field">
+              <span>Type</span>
+              <select name="equipment_type_id" required ${types.length === 0 ? 'disabled' : ''}>
+                ${typeOptions}
+              </select>
+            </label>
+            <label class="add-equipment__field">
+              <span>Status</span>
+              <select name="status" required>
+                <option value="available">Available</option>
+                <option value="reserved">Reserved</option>
+                <option value="broken">Broken</option>
+              </select>
+            </label>
+            <label class="add-equipment__field">
+              <span>Purchased</span>
+              <input type="date" name="purchased_at" required value="${today}" />
+            </label>
+            <div class="add-equipment__actions">
+              <button type="button" class="add-equipment__cancel button1">Cancel</button>
+              <button type="submit" class="add-equipment__submit button1" ${types.length === 0 ? 'disabled' : ''}>Save</button>
+            </div>
+          </form>
+        </dialog>
+      </div>
+    `;
+  }
+
+  openDialog() {
+    const dialog = this.querySelector('.add-equipment__dialog');
+    const err = this.querySelector('.add-equipment__error');
+    if (err) {
+      err.hidden = true;
+      err.textContent = '';
+    }
+    dialog?.showModal();
+  }
+
+  closeDialog() {
+    this.querySelector('.add-equipment__dialog')?.close();
+  }
+
+  setError(message) {
+    const err = this.querySelector('.add-equipment__error');
+    if (!err) return;
+    err.textContent = message;
+    err.hidden = !message;
+  }
+
+  appendInfoCard(item) {
+    const container = document.querySelector(
+      `.section-cards[data-zone-id="${CSS.escape(this.zoneId)}"]`
+    );
+    if (!container) return;
+
+    const type = item.type || {};
+    const card = document.createElement('c-info-card');
+    const purchased = item.purchased_at ? String(item.purchased_at).slice(0, 10) : this.todayIso();
+
+    card.setAttribute('img', type.image_path || 'images/imagePath.png');
+    card.setAttribute('alt', type.image_alt || 'equipment');
+    card.setAttribute('title', type.name || '');
+    card.setAttribute('status', item.status || 'available');
+    card.setAttribute('description', type.description || '');
+    card.setAttribute('purchasedDate', purchased);
+    container.appendChild(card);
+  }
+
+  async onSubmit(e) {
+    e.preventDefault();
+    this.setError('');
+
+    const form = e.target;
+    const equipmentTypeId = Number(form.equipment_type_id.value);
+    const status = form.status.value;
+    const purchasedAt = form.purchased_at.value;
+
+    if (!equipmentTypeId || !this.zoneId) {
+      this.setError('Select a type and zone.');
+      return;
+    }
+
+    const submitBtn = form.querySelector('.add-equipment__submit');
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      const response = await fetch('./api/equipment_add_item.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          zone_id: Number(this.zoneId),
+          equipment_type_id: equipmentTypeId,
+          status,
+          purchased_at: purchasedAt,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        this.setError(data.error || 'Could not add equipment.');
+        return;
+      }
+
+      if (data.item) this.appendInfoCard(data.item);
+      this.closeDialog();
+    } catch {
+      this.setError('Network error. Try again.');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   }
 }
 
@@ -206,3 +376,4 @@ customElements.define("c-header", Header);
 customElements.define("c-footer", Footer);
 customElements.define("c-status", Status);
 customElements.define("c-info-card", InfoCard);
+customElements.define("c-add-equipment", addEquipment);
