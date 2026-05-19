@@ -114,9 +114,6 @@ class Status extends HTMLElement {
   }
 }
 
-
-
-
 class InfoCard extends HTMLElement {
   constructor() {
     super();
@@ -190,6 +187,64 @@ class InfoCard extends HTMLElement {
   }
 }
 
+class ClassSection extends HTMLElement {
+  constructor(){
+    super();
+    this.customProperty = {
+      img: "./images/imagePath.png",
+      alt: "this is an image",
+      title: "Lesson",
+      description: "description description description",
+      buttonText: "default",
+      onclick: null,
+    }
+  }
+
+  static get observedAttributes(){
+    return ['img', 'alt', 'title', 'description', 'buttonText', 'onclick'];
+  }
+
+  connectedCallback(){
+    this.render();
+  }
+
+  attributeChangedCallback(name, oldValue, newValue){
+    if(name === 'img'){
+      this.customProperty.img = newValue;
+    }
+    else if(name === 'alt'){
+      this.customProperty.alt = newValue;
+    }
+    else if(name === 'title'){
+      this.customProperty.title = newValue;
+    }
+    else if(name === 'description'){
+      this.customProperty.description = newValue;
+    }
+    else if(name === 'buttonText'){
+      this.customProperty.buttonText = newValue;
+    }
+    else if(name === 'onclick'){
+      this.customProperty.onclick = newValue;
+    }
+    this.render()
+  }
+
+  render(){
+    this.innerHTML = `<section class="class-section">
+            <div class="class-section-img-div">
+                <img src="${this.customProperty.img}" alt="${this.customProperty.alt}">
+            </div>
+            <div class="class-section-text">
+                <h1>${this.customProperty.title}</h1>
+                <p>${this.customProperty.description}</p>
+            </div>
+            <c-button1 class="class-section-button" textvalue="${this.customProperty.buttonText}" onclick="${this.customProperty.onclick}"></c-button1>
+        </section>`
+  }
+
+}
+
 
 
 
@@ -198,3 +253,4 @@ customElements.define("c-header", Header);
 customElements.define("c-footer", Footer);
 customElements.define("c-status", Status);
 customElements.define("c-info-card", InfoCard);
+customElements.define("c-class-section", ClassSection);
