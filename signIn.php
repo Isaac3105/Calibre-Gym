@@ -52,7 +52,7 @@ if (isset($_SESSION["user_id"])) {
                 <div class="form-group">
                     <label for="role">Role</label>
                     <select name="role" id="roles">
-                        <option value="member">Membro</option>
+                        <option value="member">Member</option>
                         <option value="trainer">Trainer</option>
                         <option value="admin">Admin</option>
                     </select>

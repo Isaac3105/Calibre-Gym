@@ -92,3 +92,20 @@
     font-size: 1rem;
     color: var(--accent);
 }
+
+#roles {
+    background-color: var(--bg-dark);
+    color: var(--text-dim);
+    transition: all 0.3s ease;
+    padding: 1em;
+    font-size: 1rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+}
+
+#roles:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+}
+
