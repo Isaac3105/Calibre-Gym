@@ -227,7 +227,7 @@ class addEquipment extends HTMLElement {
             </label>
             <label class="add-equipment__field">
               <span>Purchased</span>
-              <input type="date" name="purchased_at" required value="${today}" />
+              <input type="date" name="purchased_at" required value="${today}" max="${today}" />
             </label>
             <div class="add-equipment__actions">
               <button type="button" class="add-equipment__cancel button1">Cancel</button>
@@ -290,6 +290,12 @@ class addEquipment extends HTMLElement {
 
     if (!equipmentTypeId || !this.zoneId) {
       this.setError('Select a type and zone.');
+      return;
+    }
+
+    const today = this.todayIso();
+    if (purchasedAt && purchasedAt > today) {
+      this.setError('A data de compra não pode ser posterior à data atual.');
       return;
     }
 

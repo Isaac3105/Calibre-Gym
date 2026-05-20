@@ -134,6 +134,7 @@ class EquipmentRepository {
       );
     }
     $purchased = self::normalizeOptionalText($purchasedAt);
+    self::assertPurchasedNotInFuture($purchased);
 
     $stmt = $db->prepare(
       'INSERT INTO equipment_items (equipment_type_id, zone_id, status, purchased_at)
@@ -209,6 +210,26 @@ class EquipmentRepository {
     }
     $t = trim($value);
     return $t === '' ? null : $t;
+  }
+
+  /**
+   * Rejects purchase dates strictly after "today" in the server timezone.
+   */
+  private static function assertPurchasedNotInFuture(?string $purchasedAt): void {
+    if ($purchasedAt === null) {
+      return;
+    }
+    $datePart = strlen($purchasedAt) >= 10 ? substr($purchasedAt, 0, 10) : $purchasedAt;
+    $parsed = \DateTimeImmutable::createFromFormat('Y-m-d', $datePart);
+    if ($parsed === false) {
+      return;
+    }
+    $today = new \DateTimeImmutable('today');
+    if ($parsed > $today) {
+      throw new InvalidArgumentException(
+        'A data de compra não pode ser posterior à data atual.'
+      );
+    }
   }
 }
 
