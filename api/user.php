@@ -54,8 +54,8 @@ function deleteUser($db, $id) {
 }
 
 function authenticateUser($db, $username, $password) {
-  $stmt = $db->prepare('SELECT * FROM users WHERE (username = ? OR email = ?) AND active = 1');
-  $stmt->execute(array($username, $username));
+  $stmt = $db->prepare('SELECT * FROM users WHERE (username = ? ) AND active = 1');
+  $stmt->execute(array($username));
   $user = $stmt->fetch();
   
   if ($user && $password === $user['password_hash']) {

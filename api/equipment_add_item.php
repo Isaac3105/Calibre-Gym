@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   exit;
 }
 
-require_once __DIR__ . '/connection.db.php';
+require_once __DIR__ . '/dbConnection.php';
 require_once __DIR__ . '/equipment.class.php';
 
 $raw = file_get_contents('php://input');
