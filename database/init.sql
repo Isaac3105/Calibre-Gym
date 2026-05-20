@@ -134,7 +134,8 @@ CREATE TABLE equipment_items (
   status           TEXT NOT NULL CHECK (status IN ('available','reserved','broken')),
   purchased_at      TEXT,
   FOREIGN KEY (equipment_type_id) REFERENCES equipment_types(id) ON DELETE CASCADE,
-  FOREIGN KEY (zone_id) REFERENCES zones(id) ON DELETE SET NULL
+  FOREIGN KEY (zone_id) REFERENCES zones(id) ON DELETE SET NULL,
+  CHECK (purchased_at IS NULL OR date(purchased_at) <= date('now'))
 );
 
 -- (Opcional extra) reserva de equipamento por slot
