@@ -9,6 +9,5 @@
       );
   }
   session_destroy();
-  header('Location: /logIn.php?');
+  header('Location: ../logIn.php');
   exit();
-?>

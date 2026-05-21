@@ -94,7 +94,7 @@
         <?php endif; ?>
 
         <div id="dashboard-actions">
-            <a href="./profile.php" class="btn-back"><c-button1 textvalue="Back to Profile"></c-button1></a>
+            <c-button1 textvalue="Back to Profile" onclick="window.location.href='./profile.php';"></c-button1>
         </div>
     </section>
   </main>

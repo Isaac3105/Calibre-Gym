@@ -70,10 +70,11 @@
         </dl>
       </section>
       <div id="edit-profile">
+        <form action="php/logout_action.php"><button type="submit" class="button1">Logout</button></form>
         <c-button1 textvalue="Edit"></c-button1>
         <c-button1 textvalue="Submit"></c-button1>
         <?php if ($user['role'] === 'admin'): ?>
-          <a href="./adminDashboard.php" class="admin-link"><c-button1 textvalue="Account Requests"></c-button1></a>
+          <c-button1 textvalue="Account Requests" onclick="window.location.href='./adminDashboard.php';"></c-button1>
         <?php endif; ?>
       </div>
     </section>
