@@ -53,6 +53,13 @@ function deleteUser($db, $id) {
   return $stmt->execute(array($id));
 }
 
+function deactivateUser($db, $id) {
+  $stmt = $db->prepare('UPDATE users
+                        SET active = 0, updated_at = datetime("now")
+                        WHERE id = ?');
+  return $stmt->execute(array($id));
+}
+
 function authenticateUser($db, $username, $password) {
   $stmt = $db->prepare('SELECT * FROM users WHERE (username = ? ) AND active = 1');
   $stmt->execute(array($username));

@@ -27,13 +27,12 @@ if($_POST["role"] === "member") {
   createMember($db, $user["id"], 1); //plano mais básico
 } else if($_POST["role"] === "trainer") {
   createTrainer($db, $user["id"], $_POST["bio"] ?? null, $_POST["specializations"] ?? null, $_POST["certifications"] ?? null);
-  $user["active"] = 0;
+  deactivateUser($db, $user["id"]);
   sendRequest($db, "signUpTrainer", $user["id"]);
   header('Location: ../signIn.php?success=1');
   exit();
 } else if($_POST["role"] === "admin") {
-  $user["role"] = "admin";
-  $user["active"] = 0;
+  deactivateUser($db, $user["id"]);
   sendRequest($db, "signUpAdmin", $user["id"]);
   header('Location: ../signIn.php?success=1');
   exit();
