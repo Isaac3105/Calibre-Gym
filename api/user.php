@@ -13,6 +13,37 @@ function getUserById($db, $id) {
   return $stmt->fetch();
 }
 
+/** Relative path to the equipment list page for nav (admin vs everyone else). */
+function equipmentListHrefForUser($user): string {
+  if (is_array($user) && ($user['role'] ?? '') === 'admin') {
+    return 'equipmentList_admin.php';
+  }
+  return 'equipmentList_pov.php';
+}
+
+/**
+ * For JSON API scripts: require an authenticated admin (verified against the DB).
+ * Sends 403 JSON and exits otherwise. Starts the session if needed.
+ */
+function requireAdminJson(PDO $db): void {
+  if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+  }
+  if (!isset($_SESSION['user_id'])) {
+    http_response_code(403);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => 'Forbidden: sign in required']);
+    exit;
+  }
+  $user = getUserById($db, (int)$_SESSION['user_id']);
+  if (!is_array($user) || ($user['role'] ?? '') !== 'admin') {
+    http_response_code(403);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => 'Forbidden: admin access required']);
+    exit;
+  }
+}
+
 function getUserByUsername($db, $username) {
   $stmt = $db->prepare('SELECT * FROM users WHERE username = ?');
   $stmt->execute(array($username));
