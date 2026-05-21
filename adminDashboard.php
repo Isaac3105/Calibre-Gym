@@ -47,7 +47,7 @@
   <c-header profilePhoto="<?=$profilePicture?>"></c-header>
 
   <main id="admin-dashboard-main">
-    <h1>Admin Dashboard</h1>
+    <h1>Dashboard</h1>
     
     <section id="admin-dashboard-card">
         <h2>Account Requests</h2>
