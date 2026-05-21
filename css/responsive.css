@@ -25,6 +25,27 @@
         font-size: 2rem;
         margin-top: 2em;
     }
+
+    /* Admin Dashboard Responsive */
+    #admin-dashboard-main h1 {
+        font-size: 2rem;
+        margin-top: 2em;
+    }
+
+    #admin-dashboard-card {
+        padding: 2rem 1.5rem;
+    }
+
+    #requests-table th, 
+    #requests-table td {
+        padding: 8px 10px;
+        font-size: 0.9rem;
+    }
+
+    #requests-table .actions {
+        flex-direction: column;
+        gap: 8px;
+    }
 }
 
 @media (min-width: 30em) {
@@ -148,6 +169,16 @@
         padding-bottom: 5%;
     }
 
+    /* Admin Dashboard Responsive */
+    #admin-dashboard-main h1 {
+        font-size: 2.5rem;
+        margin-top: 2em;
+    }
+
+    #requests-table .actions {
+        flex-direction: row;
+    }
+
 }
 
 @media (min-width: 60em) {
@@ -253,6 +284,11 @@
     #trainerlist-main {
         padding-top: 9em;
         padding-bottom: 5%;
+    }
+
+    /* Admin Dashboard Responsive */
+    #admin-dashboard-card {
+        padding: 3rem 4rem;
     }
 
 }
