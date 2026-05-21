@@ -169,7 +169,7 @@ VALUES
     WHERE et.name='Bench' AND ei.status='available'
     LIMIT 1),
    (SELECT id FROM users WHERE username='carla_m'),
-   datetime('now','+1 day','12:00'), datetime('now','+1 day','12:30'));
+   datetime('now','+1 day','12:00:00'), datetime('now','+1 day','12:30:00'));
 
 -- Trainer can also reserve equipment (as per your rule)
 INSERT INTO equipment_reservations (item_id, member_id, starts_at, ends_at)
@@ -180,7 +180,7 @@ VALUES
     WHERE et.name='Treadmill' AND ei.status='available'
     LIMIT 1),
    (SELECT id FROM users WHERE username='ana_t'),
-   datetime('now','+1 day','13:00'), datetime('now','+1 day','13:30'));
+   datetime('now','+1 day','13:00:00'), datetime('now','+1 day','13:30:00'));
 
 -- ---------------------------------------------------------------------------
 -- ARTICLES + COMMENTS (optional content feature)

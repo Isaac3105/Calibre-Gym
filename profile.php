@@ -12,7 +12,7 @@
         $user = getUserById($db, $userId);
         $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
     } else {
-        header('Location: ./login.php');
+        header('Location: ./logIn.php');
         exit();
     }
     
