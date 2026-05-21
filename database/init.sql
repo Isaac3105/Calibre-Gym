@@ -119,20 +119,23 @@ CREATE TABLE zones (
 
 CREATE TABLE equipment_types (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  zone_id     INTEGER NOT NULL,                 -- home zone for this type (Bench → free weights, etc.)
   name        TEXT NOT NULL UNIQUE,             -- "Treadmill"
   description TEXT,
   image_path  TEXT,                            -- e.g. 'images/treadmill.png'
-  image_alt   TEXT                             -- e.g. 'treadmill'
+  image_alt   TEXT,                             -- e.g. 'treadmill'
+  FOREIGN KEY (zone_id) REFERENCES zones(id) ON DELETE CASCADE
 );
 
 CREATE TABLE equipment_items (
   id               INTEGER PRIMARY KEY AUTOINCREMENT,
   equipment_type_id INTEGER NOT NULL,
   zone_id           INTEGER,                    -- NULL = unknown/unassigned
-  status           TEXT NOT NULL CHECK (status IN ('available','reserved','broken','maintenance')),
+  status           TEXT NOT NULL CHECK (status IN ('available','reserved','broken')),
   purchased_at      TEXT,
   FOREIGN KEY (equipment_type_id) REFERENCES equipment_types(id) ON DELETE CASCADE,
-  FOREIGN KEY (zone_id) REFERENCES zones(id) ON DELETE SET NULL
+  FOREIGN KEY (zone_id) REFERENCES zones(id) ON DELETE SET NULL,
+  CHECK (purchased_at IS NULL OR date(purchased_at) <= date('now'))
 );
 
 -- (Opcional extra) reserva de equipamento por slot
