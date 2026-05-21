@@ -72,6 +72,9 @@
       <div id="edit-profile">
         <c-button1 textvalue="Edit"></c-button1>
         <c-button1 textvalue="Submit"></c-button1>
+        <?php if ($user['role'] === 'admin'): ?>
+          <a href="./adminDashboard.php" class="admin-link"><c-button1 textvalue="Account Requests"></c-button1></a>
+        <?php endif; ?>
       </div>
     </section>
   </main>
