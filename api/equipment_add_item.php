@@ -1,5 +1,9 @@
 <?php
 
+require_once __DIR__ . '/dbConnection.php';
+require_once __DIR__ . '/user.php';
+require_once __DIR__ . '/equipment.class.php';
+
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -8,8 +12,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   exit;
 }
 
-require_once __DIR__ . '/dbConnection.php';
-require_once __DIR__ . '/equipment.class.php';
+$db = getDatabaseConnection();
+requireAdminJson($db);
 
 $raw = file_get_contents('php://input');
 $data = json_decode(is_string($raw) && $raw !== '' ? $raw : '{}', true);
@@ -35,7 +39,7 @@ if (!is_string($purchasedAtRaw) || trim($purchasedAtRaw) === '') {
   }
 }
 
-if ($zoneId === false || $equipmentTypeId === false) {
+if ($zoneId === false || $zoneId < 1 || $equipmentTypeId === false || $equipmentTypeId < 1) {
   http_response_code(400);
   echo json_encode(['error' => 'zone_id and equipment_type_id must be positive integers']);
   exit;
@@ -46,8 +50,6 @@ if (!is_string($status) || trim($status) === '') {
   echo json_encode(['error' => 'status is required']);
   exit;
 }
-
-$db = getDatabaseConnection();
 
 $z = $db->prepare('SELECT 1 FROM zones WHERE id = ?');
 $z->execute([$zoneId]);

@@ -49,15 +49,17 @@ class Header extends HTMLElement {
     super();
     this.properties = {
       profilePhoto: "",
+      trainType: ""
     };
   }
 
   static get observedAttributes() {
-    return ['profilePhoto'];
+    return ['profilePhoto', 'trainType'];
   }
 
   connectedCallback() {
     this.properties.profilePhoto = this.getAttribute('profilePhoto') || "";
+    this.properties.trainType = this.getAttribute('trainType') || "";
     this.render();
   }
 
@@ -65,17 +67,21 @@ class Header extends HTMLElement {
     if (name === 'profilePhoto') {
       this.properties.profilePhoto = newValue || "";
       this.render();
+    } else if (name === 'trainType') {
+      this.properties.trainType = newValue || "";
+      this.render();
     }
   }
 
   render() {
+    const trainHref = this.properties.trainType || 'equipmentList_pov.php';
     if (this.properties.profilePhoto !== "") {
       this.innerHTML = `
         <header>
             <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
             <a href="./index.php"><span id="plan">Plans</span></a> 
             <a href="./index.php"><span id="classes">Classes</span></a> 
-            <a href="./equipmentList.php"><span id="train">Train</span></a> 
+            <a href="./${trainHref}"><span id="train">Train</span></a> 
             <a href="#about-us"><span class="about-us">About Us</span></a> 
             <a href="./profile.php"><img src="${this.properties.profilePhoto}" width="50" alt="Profile"></a>
         </header>
@@ -86,7 +92,7 @@ class Header extends HTMLElement {
             <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
             <a href="./index.php"><span id="plan">Plans</span></a> 
             <a href="./index.php"><span id="classes">Classes</span></a> 
-            <a href="./equipmentList.php"><span id="train">Train</span></a> 
+            <a href="./${trainHref}"><span id="train">Train</span></a> 
             <a href="#about-us"><span class="about-us">About Us</span></a> 
             <a href="./login.php"><span class="about-us">Login</span></a> 
         </header>
@@ -305,6 +311,7 @@ class addEquipment extends HTMLElement {
     try {
       const response = await fetch('./api/equipment_add_item.php', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           zone_id: Number(this.zoneId),
