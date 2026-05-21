@@ -60,14 +60,25 @@ function deactivateUser($db, $id) {
   return $stmt->execute(array($id));
 }
 
+function activateUser($db, $id) {
+  $stmt = $db->prepare('UPDATE users
+                        SET active = 1, updated_at = datetime("now")
+                        WHERE id = ?');
+  return $stmt->execute(array($id));
+}
+
 function authenticateUser($db, $username, $password) {
-  $stmt = $db->prepare('SELECT * FROM users WHERE (username = ? ) AND active = 1');
+  $stmt = $db->prepare('SELECT * FROM users WHERE (username = ? )');
   $stmt->execute(array($username));
   $user = $stmt->fetch();
-  
   if ($user && $password === $user['password_hash']) {
-    return $user;
+    if ($user["active"]) {
+      return $user;
+    } else {
+      return 2;
+    }
+    
   }
-  return null;
+  return 1;
 }
 ?>
