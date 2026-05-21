@@ -21,10 +21,12 @@ if (isset($_SESSION["user_id"])) {
     $db = getDatabaseConnection();
 }
 
+$trainPath = equipmentListHrefForUser(isset($user) && is_array($user) ? $user : null);
+
 $zones = EquipmentRepository::getEquipmentByZone($db);
 
 drawHtmlHead('Equipment List', $profilePicture);
-drawPageStart('equip-body', $profilePicture);
+drawPageStart('equip-body', $profilePicture, $trainPath);
 drawEquipmentList($zones);
 drawPageEnd();
 ?>

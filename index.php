@@ -13,6 +13,8 @@
         $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
     }
     
+    $trainPath = equipmentListHrefForUser(isset($user) && is_array($user) ? $user : null);
+    $trainClick = 'window.location.href=' . json_encode($trainPath) . ';';
 ?>
 
 
@@ -34,7 +36,7 @@
 </head>
 
 <body>
-    <c-header profilePhoto="<?=$profilePicture?>"></c-header>
+    <c-header profilePhoto="<?=$profilePicture?>" trainType="<?=$trainPath?>"></c-header>
 
     <main id="homepage-main">
 
@@ -110,7 +112,7 @@
             <div class="content">
                 <h2 class="section-title">Start Training</h2>
                 <p id="desc">Ready to pump some iron?</p>
-                <c-button1 textvalue="Train" onclick="window.location.href='equipmentList.html';"/>
+                <c-button1 textvalue="Train" onclick="<?=$trainClick?>"></c-button1>
                 
             </div>
             <img src="./images/gymPhoto.png" alt="Exercise machines section">
