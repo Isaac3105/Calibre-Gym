@@ -24,6 +24,21 @@ CREATE TABLE trainers (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- ADMIN REQUESTS (for approval of trainer/admin signups) --------------------
+
+CREATE TABLE requests (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id       INTEGER NOT NULL UNIQUE,
+  request_type  TEXT NOT NULL CHECK (request_type IN ('signUpTrainer','signUpAdmin')),
+  status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  rejection_reason TEXT,
+  requested_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  reviewed_at   TEXT,
+  reviewed_by   INTEGER,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (reviewed_by) REFERENCES users(id)
+);
+
 -- MEMBERSHIP PLANS -----------------------------------------------------------
 
 CREATE TABLE plans (
