@@ -53,6 +53,8 @@ if (isset($_SESSION["user_id"])) {
                     <div class="error-message">Username or email already in use. Please try again.</div>
                 <?php elseif (isset($_GET['error']) && $_GET["error"] == 2): ?>
                     <div class="error-message">Invalid role selected. Please try again.</div>
+                <?php elseif (isset($_GET['success']) && $_GET["success"] == 1): ?>
+                    <div class="error-message">We have sent a request for your registration. Please wait until an admin can accept your application.</div>
                 <?php endif; ?>
                 <div class="form-group">
                     <label for="name">Name</label>
