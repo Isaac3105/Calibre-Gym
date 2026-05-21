@@ -82,8 +82,8 @@
                                     <form method="POST" action="./php/request_action.php" style="display: inline;">
                                         <input type="hidden" name="request_id" value="<?= $request['id'] ?>">
                                         <input type="hidden" name="user_id" value="<?= $request['user_id'] ?>">
-                                        <button type="submit" name="action" value="approve" class="btn-approve">Approve</button>
-                                        <button type="submit" name="action" value="reject" class="btn-reject">Reject</button>
+                                        <button type="submit" name="action" value="approve" class="btn-approve">✔</button>
+                                        <button type="submit" name="action" value="reject" class="btn-reject">✗</button>
                                     </form>
                                 </td>
                             </tr>
