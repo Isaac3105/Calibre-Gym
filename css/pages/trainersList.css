@@ -18,6 +18,16 @@
 }
 
 #trainers-list {
+    background: linear-gradient(120deg, var(--card-bg), var(--card-bg-dim), var(--card-bg));
+    border: 2px solid var(--border-subtle);
+    border-radius: 1em;
+    box-shadow: var(--shadow-card);
+    padding: 3rem 2rem;
+    width: 80%;
+
+
+
+    justify-self: center;
     justify-content: center;
     display: flex;
     flex-wrap: wrap;
