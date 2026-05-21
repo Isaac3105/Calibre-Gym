@@ -24,21 +24,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? null;
 
     if (!$requestId || !$userId || !$action) {
-        header('Location: ../requests.php?error=1');
+        header('Location: ../adminDashboard.php?error=1');
         exit();
     }
 
     if ($action === 'approve') {
         approveRequest($db, $requestId, $userId);
-        header('Location: ../requests.php?success=1');
+        header('Location: ../adminDashboard.php?success=1');
         exit();
     } else if ($action === 'reject') {
         rejectRequest($db, $requestId, $userId);
-        header('Location: ../requests.php?success=2');
+        header('Location: ../adminDashboard.php?success=2');
         exit();
     }
 }
 
-header('Location: ../requests.php');
+header('Location: ../adminDashboard.php');
 exit();
 ?>
