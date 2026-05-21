@@ -94,7 +94,7 @@ class Header extends HTMLElement {
             <a href="./index.php"><span id="classes">Classes</span></a> 
             <a href="./${trainHref}"><span id="train">Train</span></a> 
             <a href="#about-us"><span class="about-us">About Us</span></a> 
-            <a href="./login.php"><span class="about-us">Login</span></a> 
+            <a href="./logIn.php"><span class="about-us">Login</span></a> 
         </header>
       `;
     }

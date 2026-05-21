@@ -1,6 +1,5 @@
 <?php
 session_start();
-
 if (isset($_SESSION["user_id"])) {    
     header('Location: ./index.php');
     exit();
@@ -16,11 +15,10 @@ if (isset($_SESSION["user_id"])) {
     <link rel="stylesheet" href="./css/reset.css">
     <link rel="stylesheet" href="./css/base.css">
     <link rel="stylesheet" href="./css/components.css">
-    <link rel="stylesheet" href="./css/pages/login.css">
+    <link rel="stylesheet" href="./css/pages/logIn.css">
     <link rel="stylesheet" href="./css/responsive.css">
 
     <script src="./js/components.js" defer></script>
-    
     
     <title>Calibre Gymnasium</title>
 </head>
@@ -47,6 +45,7 @@ if (isset($_SESSION["user_id"])) {
                 </div>
                 <button type="submit" class="button1">Submit</button>
             </form>
+            <p id="link-sign-up">Don't have an account yet? <a href="signIn.php">Sign Up!</a></p>
         </section>
         
     </main>
