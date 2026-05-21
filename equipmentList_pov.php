@@ -6,7 +6,7 @@ require_once(__DIR__ . '/api/user.php');
 require_once(__DIR__ . '/api/equipment.class.php');
 
 require_once(__DIR__ . '/templates/common.tpl.php');
-require_once(__DIR__ . '/templates/equipmentList.tpl.php');
+require_once(__DIR__ . '/templates/equipmentList_pov.tpl.php');
 
 session_start();
 

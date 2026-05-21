@@ -71,3 +71,70 @@
     border-bottom: 0.1em solid var(--border-accent);
     padding-bottom: 0.35rem;
 }
+
+.add-equipment {
+    margin-bottom: 1rem;
+}
+
+.add-equipment__dialog {
+    position: fixed;
+    inset: 0;
+    width: min(22rem, calc(100vw - 2rem));
+    max-width: 22rem;
+    height: fit-content;
+    max-height: calc(100vh - 2rem);
+    margin: auto;
+    padding: 1.25rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--card-bg);
+    color: var(--text-main);
+    overflow: auto;
+}
+
+.add-equipment__dialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.add-equipment__title {
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+}
+
+.add-equipment__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.85rem;
+}
+
+.add-equipment__field span {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+}
+
+.add-equipment__field select,
+.add-equipment__field input {
+    padding: 0.45rem 0.55rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-dark);
+    color: var(--text-main);
+}
+
+.add-equipment__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.add-equipment__error {
+    margin: 0 0 0.75rem 0;
+    color: #f87171;
+    font-size: 0.9rem;
+}
+
+.add-equipment__error[hidden] {
+    display: none;
+}
