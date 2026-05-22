@@ -13,14 +13,6 @@ function getUserById($db, $id) {
   return $stmt->fetch();
 }
 
-/** Relative path to the equipment list page for nav (admin vs everyone else). */
-function equipmentListHrefForUser($user): string {
-  if (is_array($user) && ($user['role'] ?? '') === 'admin') {
-    return 'equipmentList_admin.php';
-  }
-  return 'equipmentList_pov.php';
-}
-
 /**
  * For JSON API scripts: require an authenticated admin (verified against the DB).
  * Sends 403 JSON and exits otherwise. Starts the session if needed.
