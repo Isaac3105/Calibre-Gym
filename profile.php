@@ -15,7 +15,7 @@
         header('Location: ./logIn.php');
         exit();
     }
-    
+    $role = $user["role"];
 ?>
 
 <!DOCTYPE html>
@@ -101,8 +101,31 @@
           <form action="edit_profile_action.php" id="edit-profile-form" method="POST">
             <h2>Edit Profile</h2>
             <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" placeholder="Enter your username" required>
+                <label for="email">Email</label>
+                <input type="text" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+            <?php if($role === "trainer") : ?>
+              <div id="trainer-fields" style="display: flex">
+            <?php else : ?>
+              <div id="trainer-fields">
+            <?php endif ?>
+              <div class="form-group">
+                    <label for="bio">Bio</label>
+                    <textarea id="edit-bio" name="bio" placeholder="Tell us a little bit about yourself"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="specializations">Specializations</label>
+                    <input type="text" id="specializations" name="specializations" placeholder="E.g. Yoga, HIIT, Powerlifting">
+                </div>
+                <div class="form-group">
+                    <label for="certifications">Certifications</label>
+                    <input type="text" id="certifications" name="certifications" placeholder="E.g. RKC Level 1, CPR">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
             </div>
             <div class="form-group">
                 <label for="password">Password</label>
