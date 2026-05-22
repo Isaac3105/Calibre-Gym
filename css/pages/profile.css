@@ -279,7 +279,8 @@
     letter-spacing: 1px;
 }
 
-#edit-profile-form input {
+#edit-profile-form input,
+#edit-profile-form select {
     background-color: var(--bg-dark);
     color: var(--text-main);
     border: 1px solid var(--border-subtle);
@@ -289,7 +290,8 @@
     transition: all 0.3s ease;
 }
 
-#edit-profile-form input:focus {
+#edit-profile-form input:focus,
+#edit-profile-form select:focus {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);

@@ -21,6 +21,15 @@
         $stmt = $db->prepare('SELECT bio, specializations, certifications FROM trainers WHERE user_id = ?');
         $stmt->execute([$userId]);
         $trainerData = $stmt->fetch();
+    } else if ($role === "member") {
+        $stmt = $db->prepare('SELECT m.plan_id, p.name as plan_name FROM members m JOIN plans p ON m.plan_id = p.id WHERE m.user_id = ?');
+        $stmt->execute([$userId]);
+        $memberData = $stmt->fetch();
+        $planName = $memberData['plan_name'] ?? '';
+        
+        $plansStmt = $db->prepare('SELECT id, name FROM plans');
+        $plansStmt->execute();
+        $allPlans = $plansStmt->fetchAll();
     }
 ?>
 
@@ -85,6 +94,9 @@
           <ul>
             <li>Email: <?=htmlspecialchars($user['email'])?></li>
             <li>Phone: <?=htmlspecialchars($user['phone'] ?? 'N/A')?></li>
+            <?php if ($role === 'member' && !empty($planName)): ?>
+            <li>Plan: <?=htmlspecialchars($planName)?></li>
+            <?php endif; ?>
           </ul>
         </section>
       </section>
@@ -104,7 +116,7 @@
       <div id="edit-profile">
         <button id="edit-profile-button" class="button1">Edit</button>
         <dialog id="edit-pop-up">
-          <form action="edit_profile_action.php" id="edit-profile-form" method="POST">
+          <form action="php/edit_profile_action.php" id="edit-profile-form" method="POST">
             <h2>Edit Profile</h2>
             <div class="form-group">
                 <label for="email">Email</label>
@@ -128,6 +140,17 @@
                     <input type="text" id="certifications" name="certifications" placeholder="Edit your certifications" value="<?=htmlspecialchars($trainerData['certifications'] ?? '')?>">
                 </div>
             </div>
+            
+            <?php if ($role === "member") : ?>
+              <div id="member-fields" class="form-group">
+                  <label for="plan_id">Plan</label>
+                  <select name="plan_id" id="plan_id">
+                    <?php foreach ($allPlans as $plan): ?>
+                      <option value="<?=$plan['id']?>" <?= ($memberData['plan_id'] == $plan['id']) ? 'selected' : '' ?>><?=htmlspecialchars($plan['name'])?></option>
+                    <?php endforeach; ?>
+                  </select>
+              </div>
+            <?php endif ?>
 
             <div class="form-group">
                 <label for="phone">Phone Number</label>
