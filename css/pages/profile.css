@@ -47,12 +47,22 @@
     margin-top: 0;
 }
 
+#profile-info {
+    padding: 0;
+    margin: 0;
+}
+
+#profile-info h2 {
+    font-size: large;
+}
+
 #profile-info h3 {
     color: var(--text-dim);
     text-transform: uppercase;
     letter-spacing: 1.5px;
     margin-top: -10px;
     margin-bottom: 1.5rem;
+    font-size: medium;
 }
 
 #bio {
@@ -169,6 +179,7 @@
 
 #profile-details h2 {
     margin-bottom: 1rem;
+    font-size: large;
 }
 
 #profile-details dt {
@@ -200,6 +211,7 @@
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
     aspect-ratio: 1 / 1;
     object-fit: cover;
+    width: 16em;
 }
 
 #user-photo:hover {
@@ -218,27 +230,6 @@
 #profile-content {
     display: flex;
     flex-direction: column;
-}
-
-#profile-info {
-    padding: 0;
-    margin: 0;
-}
-
-#user-photo {
-    width: 16em;
-}
-
-#profile-info h2 {
-    font-size: large;
-}
-
-#profile-info h3 {
-    font-size: medium;
-}
-
-#profile-details h2 {
-    font-size: large;
 }
 
 #edit-pop-up {

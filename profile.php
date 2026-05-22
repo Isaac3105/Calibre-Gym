@@ -16,6 +16,12 @@
         exit();
     }
     $role = $user["role"];
+    $trainerData = null;
+    if ($role === "trainer") {
+        $stmt = $db->prepare('SELECT bio, specializations, certifications FROM trainers WHERE user_id = ?');
+        $stmt->execute([$userId]);
+        $trainerData = $stmt->fetch();
+    }
 ?>
 
 <!DOCTYPE html>
@@ -102,7 +108,7 @@
             <h2>Edit Profile</h2>
             <div class="form-group">
                 <label for="email">Email</label>
-                <input type="text" id="email" name="email" placeholder="Enter your email" required>
+                <input type="text" id="email" name="email" placeholder="Edit your email" value="<?=htmlspecialchars($user['email'] ?? '')?>" required>
             </div>
             <?php if($role === "trainer") : ?>
               <div id="trainer-fields" style="display: flex">
@@ -110,22 +116,22 @@
               <div id="trainer-fields">
             <?php endif ?>
               <div class="form-group">
-                    <label for="bio">Bio</label>
-                    <textarea id="edit-bio" name="bio" placeholder="Tell us a little bit about yourself"></textarea>
+                    <label for="edit-bio">Bio</label>
+                    <textarea id="edit-bio" name="bio" placeholder="Edit your bio"><?=htmlspecialchars($trainerData['bio'] ?? '')?></textarea>
                 </div>
                 <div class="form-group">
-                    <label for="specializations">Specializations</label>
-                    <input type="text" id="specializations" name="specializations" placeholder="E.g. Yoga, HIIT, Powerlifting">
+                    <label for="edit-specializations">Specializations</label>
+                    <input type="text" id="edit-specializations" name="specializations" placeholder="Edit your specializations" value="<?=htmlspecialchars($trainerData['specializations'] ?? '')?>">
                 </div>
                 <div class="form-group">
                     <label for="certifications">Certifications</label>
-                    <input type="text" id="certifications" name="certifications" placeholder="E.g. RKC Level 1, CPR">
+                    <input type="text" id="certifications" name="certifications" placeholder="Edit your certifications" value="<?=htmlspecialchars($trainerData['certifications'] ?? '')?>">
                 </div>
             </div>
 
             <div class="form-group">
                 <label for="phone">Phone Number</label>
-                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" value="<?=htmlspecialchars($user['phone'] ?? '')?>" required>
             </div>
             <div class="form-group">
                 <label for="password">Password</label>
