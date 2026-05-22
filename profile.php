@@ -71,7 +71,7 @@
 </head>
 
 <body>
-  <c-header profilePhoto="<?=$profilePicture?>"></c-header>
+  <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$role?>"></c-header>
 
   <main id="profile-main">
     <h1>Profile</h1>
@@ -110,10 +110,6 @@
         </dl>
       </section>
       <div id="edit-profile">
-        <?php if ($user['role'] === 'admin'): ?>
-          <c-button1 textvalue="Account Requests" onclick="window.location.href='./adminDashboard.php';"></c-button1>
-        <?php endif; ?>
-        <form action="php/logout_action.php"><button type="submit" class="button1">Logout</button></form>
         <button id="edit-profile-button" class="button1">Edit</button>
         <dialog id="edit-pop-up">
           <form action="php/edit_profile_action.php" id="edit-profile-form" method="POST">

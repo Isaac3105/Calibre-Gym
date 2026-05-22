@@ -49,15 +49,18 @@ class Header extends HTMLElement {
     super();
     this.properties = {
       profilePhoto: "",
+      userRole: "",
+      options: [],
     };
   }
 
   static get observedAttributes() {
-    return ['profilePhoto'];
+    return ['profilePhoto', 'userRole'];
   }
 
   connectedCallback() {
     this.properties.profilePhoto = this.getAttribute('profilePhoto') || "";
+    this.properties.userRole = this.getAttribute('userRole') || "";
     this.render();
   }
 
@@ -65,11 +68,18 @@ class Header extends HTMLElement {
     if (name === 'profilePhoto') {
       this.properties.profilePhoto = newValue || "";
       this.render();
+    } else if (name === 'userRole') {
+      this.properties.userRole = newValue || "";
+      this.render();
     }
   }
 
   render() {
     if (this.properties.profilePhoto !== "") {
+      const adminOption = this.properties.userRole === 'admin' 
+        ? `<a href="./adminDashboard.php" class="dropdown-item">View Account Requests</a>` 
+        : '';
+
       this.innerHTML = `
         <header>
             <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
@@ -77,9 +87,23 @@ class Header extends HTMLElement {
             <a href="./index.php"><span id="classes">Classes</span></a> 
             <a href="./equipmentList.php"><span id="train">Train</span></a> 
             <a href="#about-us"><span class="about-us">About Us</span></a> 
-            <a href="./profile.php"><img src="${this.properties.profilePhoto}" width="50" alt="Profile"></a>
+            <div class="user-menu-container">
+              <button id="user-menu-btn" class="hamburger-btn" aria-label="User menu">
+                <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="3" y1="12" x2="21" y2="12"></line>
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+              </button>
+              <div id="user-dropdown" class="user-dropdown hidden">
+                <a href="./profile.php" class="dropdown-item">View Profile</a>
+                ${adminOption}
+                <a href="./php/logout_action.php" class="dropdown-item">Logout</a>
+              </div>
+            </div>
         </header>
       `;
+      this.setupDropdown();
     } else {
       this.innerHTML = `
         <header>
@@ -91,6 +115,28 @@ class Header extends HTMLElement {
             <a href="./logIn.php"><span class="about-us">Login</span></a> 
         </header>
       `;
+    }
+  }
+
+  setupDropdown() {
+    const btn = this.querySelector('#user-menu-btn');
+    const dropdown = this.querySelector('#user-dropdown');
+    
+    if (btn && dropdown) {
+      btn.addEventListener('click', () => {
+        dropdown.classList.toggle('hidden');
+      });
+
+      if (!this._documentClickListener) {
+        this._documentClickListener = (e) => {
+          const currentDropdown = this.querySelector('#user-dropdown');
+          const currentBtn = this.querySelector('#user-menu-btn');
+          if (currentDropdown && currentBtn && !currentDropdown.contains(e.target) && !currentBtn.contains(e.target)) {
+            currentDropdown.classList.add('hidden');
+          }
+        };
+        document.addEventListener('click', this._documentClickListener);
+      }
     }
   }
 }

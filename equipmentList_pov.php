@@ -12,11 +12,13 @@ session_start();
 
 $user;    
 $profilePicture = "";
+$userRole = "";
 if (isset($_SESSION["user_id"])) {
     $userId = $_SESSION["user_id"];
     $db = getDatabaseConnection();
     $user = getUserById($db, $userId);
     $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
+    $userRole = $user["role"] ?? "";
 } else {
     $db = getDatabaseConnection();
 }
@@ -24,7 +26,7 @@ if (isset($_SESSION["user_id"])) {
 $zones = EquipmentRepository::getEquipmentByZone($db);
 
 drawHtmlHead('Equipment List', $profilePicture);
-drawPageStart('equip-body', $profilePicture);
+drawPageStart('equip-body', $profilePicture, $userRole);
 drawEquipmentList($zones);
 drawPageEnd();
 ?>
