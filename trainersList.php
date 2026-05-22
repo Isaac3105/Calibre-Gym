@@ -13,7 +13,6 @@
         $user = getUserById($db, $userId);
         $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
     }
-    $trainPath = equipmentListHrefForUser(isset($user) && is_array($user) ? $user : null);
 ?>
 
 <!DOCTYPE html>
@@ -32,7 +31,7 @@
         <title>Calibre Gymnasium - Trainers</title>
     </head>
     <body>
-        <c-header profilePhoto="<?=$profilePicture?>" trainType="<?=$trainPath?>"></c-header>
+        <c-header profilePhoto="<?=$profilePicture?>"></c-header>
         <main id="trainerlist-main">
             <h1 id="page-title">Trainers</h1>
             <p id="page-desc">Have a look at our experienced trainers</p>

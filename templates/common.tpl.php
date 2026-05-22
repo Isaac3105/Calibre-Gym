@@ -17,8 +17,8 @@ function drawHtmlHead(string $title, string $profilePicture = ""): void { ?>
 </head>
 <?php }
 
-function drawPageStart(string $bodyId, string $profilePicture = "", string $trainPath = "equipmentList_pov.php"): void { ?>
-    <c-header profilePhoto="<?=$profilePicture?>" trainType="<?=$trainPath?>"></c-header>
+function drawPageStart(string $bodyId, string $profilePicture = ""): void { ?>
+    <c-header profilePhoto="<?=$profilePicture?>"></c-header>
     <body id="<?=htmlspecialchars($bodyId)?>">
 <?php }
 

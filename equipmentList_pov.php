@@ -12,7 +12,11 @@ session_start();
 
 $user;    
 $profilePicture = "";
-if (isset($_SESSION["user_id"])) {
+if(isset($_SESSION["user_id"]) || !is_array($user) || (($user['role'] ?? '') !== 'admin')){
+    header('Location: equipmentList_admin.php', true, 302);
+    exit;
+}
+else if (isset($_SESSION["user_id"])) {
     $userId = $_SESSION["user_id"];
     $db = getDatabaseConnection();
     $user = getUserById($db, $userId);
@@ -21,12 +25,11 @@ if (isset($_SESSION["user_id"])) {
     $db = getDatabaseConnection();
 }
 
-$trainPath = equipmentListHrefForUser(isset($user) && is_array($user) ? $user : null);
 
 $zones = EquipmentRepository::getEquipmentByZone($db);
 
 drawHtmlHead('Equipment List', $profilePicture);
-drawPageStart('equip-body', $profilePicture, $trainPath);
+drawPageStart('equip-body', $profilePicture);
 drawEquipmentList($zones);
 drawPageEnd();
 ?>

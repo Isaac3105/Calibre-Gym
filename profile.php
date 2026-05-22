@@ -15,7 +15,6 @@
         header('Location: ./logIn.php');
         exit();
     }
-    $trainPath = equipmentListHrefForUser($user);
 ?>
 
 <!DOCTYPE html>
@@ -34,7 +33,7 @@
 </head>
 
 <body>
-  <c-header profilePhoto="<?=$profilePicture?>" trainType="<?=$trainPath?>"></c-header>
+  <c-header profilePhoto="<?=$profilePicture?>"></c-header>
 
   <main id="profile-main">
     <h1>Profile</h1>
