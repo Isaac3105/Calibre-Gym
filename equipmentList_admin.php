@@ -29,7 +29,6 @@ if (
   exit;
 }
 
-$trainPath = equipmentListHrefForUser(is_array($user) ? $user : null);
 
 $zones = EquipmentRepository::getEquipmentByZone($db);
 
@@ -38,7 +37,7 @@ foreach ($zones as $i => $zone) {
 }
 
 drawHtmlHead('Equipment List', $profilePicture);
-drawPageStart('equip-body', $profilePicture, $trainPath);
+drawPageStart('equip-body', $profilePicture);
 drawEquipmentList($zones);
 drawPageEnd();
 ?>
