@@ -31,6 +31,28 @@
   <link rel="stylesheet" href="./css/responsive.css" />
   <script src="./js/components.js" defer></script>
   <title>Profile</title>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const editButton = document.getElementById("edit-profile-button");
+        const cancelButton = document.getElementById("cancel-pop-up");
+        const popUp = document.getElementById("edit-pop-up");
+      
+        editButton.addEventListener('click', () => {
+          popUp.showModal();
+        });
+
+        cancelButton.addEventListener('click', () => {
+          popUp.close();
+        });
+
+        popUp.addEventListener('click', (event) => {
+          if(event.target === popUp) {
+            popUp.close();
+          }
+        });
+      });
+    </script>
 </head>
 
 <body>
@@ -69,13 +91,30 @@
           <dd><?=htmlspecialchars($user['phone'] ?? 'N/A')?></dd>
         </dl>
       </section>
+      <form action="php/logout_action.php"><button type="submit" class="button1">Logout</button></form>
+      <?php if ($user['role'] === 'admin'): ?>
+        <c-button1 textvalue="Account Requests" onclick="window.location.href='./adminDashboard.php';"></c-button1>
+      <?php endif; ?>
       <div id="edit-profile">
-        <form action="php/logout_action.php"><button type="submit" class="button1">Logout</button></form>
-        <c-button1 textvalue="Edit"></c-button1>
-        <c-button1 textvalue="Submit"></c-button1>
-        <?php if ($user['role'] === 'admin'): ?>
-          <c-button1 textvalue="Account Requests" onclick="window.location.href='./adminDashboard.php';"></c-button1>
-        <?php endif; ?>
+        <button id="edit-profile-button" class="button1">Edit</button>
+        <dialog id="edit-pop-up">
+          <form action="edit_profile_action.php" id="edit-profile-form" method="POST">
+            <h2>Edit Profile</h2>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter your username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            </div>
+            
+            <div class="dialog-actions">
+              <button type="button" id="cancel-pop-up" class="button1">Cancel</button>
+              <button type="submit" class="button1">Submit</button>
+            </div>
+          </form>
+        </dialog>
       </div>
     </section>
   </main>
