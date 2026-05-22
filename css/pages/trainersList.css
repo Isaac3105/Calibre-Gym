@@ -3,14 +3,14 @@
     padding-bottom: 5%;
 }
 
-#page-title {
+#trainerlist-main #page-title {
     font-size: 2rem;
     font-weight: 600;
     color: var(--accent);
     text-align: center;
 }
 
-#page-desc {
+#trainerlist-main #page-desc {
     font-size: 1.2rem;
     color: var(--text-main);
     text-align: center;

@@ -11,23 +11,33 @@ function getLessons($db) {
 }
 
 function getGroupLessons($db) {
-  $stmt = $db->prepare('SELECT l.*, t.name AS trainer_name
+  $stmt = $db->prepare('SELECT l.*
                         FROM lessons l
-                        JOIN trainers t ON l.trainer_id = t.id
-                        WHERE l.active = 1 AND l.kind = "group"
+                        WHERE l.kind = "group"
                         ORDER BY l.name ASC');
   $stmt->execute();
   return $stmt;
 }
 
-function getGroupLessonsByType($db){
-  $stmt = $db->prepare('SELECT l.*
-                        FROM lessons l
-                        GROUP BY l.type
-                        ORDER BY l.name ASC');
-  
+function getLessonsInWeek($db, $date){
+  $startDate = date('Y-m-d', strtotime($date));
+  $endDate = date('Y-m-d', strtotime($date . ' +6 days'));
+
+  $stmt = $db->prepare('SELECT title, starts_at, ends_at 
+                        FROM lessons 
+                        WHERE starts_at >= ? AND starts_at <= ? AND kind = "group"
+                        ORDER BY starts_at ASC');
+  $stmt->execute(array($startDate . ' 00:00:00', $endDate . ' 23:59:59'));
+  return $stmt;
 }
 
+function getTypesOfLessons($db){
+  $stmt = $db->prepare('SELECT lt.*
+                        FROM lesson_types lt
+                        ORDER BY lt.type ASC');
+  $stmt->execute();
+  return $stmt;
+}
 function getLessonByKind($db, $kind) {
   $stmt = $db->prepare('SELECT l.*, t.name AS trainer_name
                         FROM lessons l
@@ -55,6 +65,15 @@ function getLessonById($db, $id) {
                         WHERE l.id = ? AND l.active = 1');
   $stmt->execute(array($id));
   return $stmt->fetch();
+}
+
+function getGroupLessonByDate($db, $date){
+  $stmt = $db->prepare('SELECT title, starts_at, ends_at 
+                        FROM lessons l
+                        WHERE date(starts_at) = date(?) AND l.kind = "group"
+                        ORDER BY starts_at ASC');
+  $stmt->execute([$date]);
+  return $stmt->fetchAll();
 }
 
 function createLesson($db, $name, $description, $kind, $trainer_id) {

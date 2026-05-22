@@ -195,13 +195,13 @@ class ClassSection extends HTMLElement {
       alt: "this is an image",
       title: "Lesson",
       description: "description description description",
-      buttonText: "default",
+      buttontext: "default",
       onclick: null,
     }
   }
 
   static get observedAttributes(){
-    return ['img', 'alt', 'title', 'description', 'buttonText', 'onclick'];
+    return ['img', 'alt', 'title', 'description', 'buttontext', 'onclick'];
   }
 
   connectedCallback(){
@@ -221,8 +221,8 @@ class ClassSection extends HTMLElement {
     else if(name === 'description'){
       this.customProperty.description = newValue;
     }
-    else if(name === 'buttonText'){
-      this.customProperty.buttonText = newValue;
+    else if(name === 'buttontext'){
+      this.customProperty.buttontext = newValue;
     }
     else if(name === 'onclick'){
       this.customProperty.onclick = newValue;
@@ -239,14 +239,150 @@ class ClassSection extends HTMLElement {
                 <h1>${this.customProperty.title}</h1>
                 <p>${this.customProperty.description}</p>
             </div>
-            <c-button1 class="class-section-button" textvalue="${this.customProperty.buttonText}" onclick="${this.customProperty.onclick}"></c-button1>
+            <c-button1 class="class-section-button" textvalue="${this.customProperty.buttontext}" onclick="${this.customProperty.onclick}"></c-button1>
         </section>`
   }
 
 }
 
+class DayTimeline extends HTMLElement {
+  constructor() {
+    super();
+    this.customProperty = {
+      lessonsdata: "[]",
+      starthour: "8",
+      endhour: "22",
+      startdate: ""
+    };
+  }
 
+  static get observedAttributes() {
+    return ['lessonsdata', 'starthour', 'endhour', 'startdate'];
+  }
 
+  connectedCallback() {
+    this.render();
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (name === 'lessonsdata') {
+      this.customProperty.lessonsdata = newValue;
+    } 
+    else if (name === 'starthour') {
+      this.customProperty.starthour = newValue;
+    } 
+    else if (name === 'endhour') {
+      this.customProperty.endhour = newValue;
+    }
+    else if (name === 'startdate') {
+      this.customProperty.startdate = newValue;
+    }
+    this.render();
+  }
+
+  timeToFraction(timeString) {
+    const parts = timeString.split(':');
+    const hours = parseInt(parts[0], 10);
+    const minutes = parseInt(parts[1], 10);
+    return hours + (minutes / 60);
+  }
+
+  render() {
+    let lessons = [];
+    try {
+      lessons = JSON.parse(this.customProperty.lessonsdata || "[]");
+    } catch(e) {
+      console.error("Invalid JSON string passed to lessonsdata attribute:", e);
+    }
+
+    const startH = parseInt(this.customProperty.starthour, 10) || 8;
+    const endH = parseInt(this.customProperty.endhour, 10) || 22;
+    const totalHours = endH - startH;
+    const totalColumns = totalHours * 4;
+
+    const baseDateStr = this.customProperty.startdate || new Date().toISOString().split('T')[0];
+    const baseDate = new Date(baseDateStr.replace(/-/g, '/'));
+    
+    const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const daysOfWeek = [];
+    for (let i = 0; i < 7; i++) {
+      const nextDate = new Date(baseDate);
+      nextDate.setDate(baseDate.getDate() + i);
+      daysOfWeek.push(weekdayNames[nextDate.getDay()]);
+    }
+
+    let innerHtml = `
+      <div class="timeline-wrapper">
+        <div class="timeline-header-row">
+          <div class="timeline-legend-space"></div>
+          <div class="timeline-axis">
+    `;
+    
+    for (let h = startH; h <= endH; h++) {
+      innerHtml += `<span>${h.toString().padStart(2, '0')}:00</span>`;
+    }
+    
+    innerHtml += `
+          </div>
+        </div>
+        <div class="timeline-main-grid">
+          <div class="timeline-sidebar">
+    `;
+
+    daysOfWeek.forEach(day => {
+      innerHtml += `<div class="timeline-day-label">${day}</div>`;
+    });
+
+    innerHtml += `
+          </div>
+          <div class="timeline-container" style="grid-template-columns: repeat(${totalColumns}, 1fr);">
+    `;
+
+    for (let h = startH; h < endH; h++) {
+      const colStart = ((h - startH) * 4) + 1;
+      innerHtml += `
+        <div class="timeline-hour-line" style="grid-column: ${colStart}; grid-row: 1 / span 7;"></div>
+      `;
+    }
+
+    lessons.forEach(lesson => {
+      const parts = lesson.starts_at.split(' ');
+      const datePart = parts[0];
+      const timePart = parts[1] || lesson.starts_at;
+      const endPart = lesson.ends_at.split(' ')[1] || lesson.ends_at;
+
+      const startFrac = this.timeToFraction(timePart);
+      const endFrac = this.timeToFraction(endPart);
+
+      if (startFrac >= startH && endFrac <= endH) {
+        const startColumn = Math.round((startFrac - startH) * 4) + 1;
+        const columnSpan = Math.round((endFrac - startFrac) * 4);
+
+        const currentLessonDate = new Date(datePart.replace(/-/g, '/'));
+        const diffTime = currentLessonDate - baseDate;
+        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+        const gridRow = diffDays + 1;
+
+        if (gridRow >= 1 && gridRow <= 7) {
+          innerHtml += `
+            <div class="lesson-node" style="grid-column: ${startColumn} / span ${columnSpan}; grid-row: ${gridRow};">
+              <strong>${lesson.title}</strong>
+              <span>${timePart.substring(0, 5)} - ${endPart.substring(0, 5)}</span>
+            </div>
+          `;
+        }
+      }
+    });
+
+    innerHtml += `
+          </div>
+        </div>
+      </div>
+    `;
+
+    this.innerHTML = innerHtml;
+  }
+}
 
 customElements.define("c-button1", BotaoBonitao);
 customElements.define("c-header", Header);
@@ -254,3 +390,5 @@ customElements.define("c-footer", Footer);
 customElements.define("c-status", Status);
 customElements.define("c-info-card", InfoCard);
 customElements.define("c-class-section", ClassSection);
+customElements.define('c-day-timeline', DayTimeline);
+
