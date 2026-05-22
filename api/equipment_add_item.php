@@ -10,6 +10,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 require_once __DIR__ . '/dbConnection.php';
 require_once __DIR__ . '/equipment.class.php';
+require_once __DIR__ . '/user.php';
+
+session_start();
+
+if (!isset($_SESSION['user_id'])) {
+  http_response_code(401);
+  echo json_encode(['error' => 'Unauthorized']);
+  exit;
+}
+
+$db = getDatabaseConnection();
+$user = getUserById($db, $_SESSION['user_id']);
+if (!$user || $user['role'] !== 'admin') {
+  http_response_code(403);
+  echo json_encode(['error' => 'Forbidden']);
+  exit;
+}
 
 $raw = file_get_contents('php://input');
 $data = json_decode(is_string($raw) && $raw !== '' ? $raw : '{}', true);
@@ -46,8 +63,6 @@ if (!is_string($status) || trim($status) === '') {
   echo json_encode(['error' => 'status is required']);
   exit;
 }
-
-$db = getDatabaseConnection();
 
 $z = $db->prepare('SELECT 1 FROM zones WHERE id = ?');
 $z->execute([$zoneId]);
