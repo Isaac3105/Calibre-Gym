@@ -13,10 +13,6 @@ function getUserById($db, $id) {
   return $stmt->fetch();
 }
 
-/**
- * For JSON API scripts: require an authenticated admin (verified against the DB).
- * Sends 403 JSON and exits otherwise. Starts the session if needed.
- */
 function requireAdminJson(PDO $db): void {
   if (session_status() === PHP_SESSION_NONE) {
     session_start();
