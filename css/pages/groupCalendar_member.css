@@ -1,0 +1,25 @@
+#groupcalendar-main {
+    padding-top: 7em;
+    padding-bottom: 5%;
+}
+
+#groupcalendar-main #page-title {
+    font-size: 7vw;
+    font-weight: 600;
+    color: var(--accent);
+    text-align: center;
+}
+
+#calendar c-day-timeline {
+    max-width: 90%;
+    margin-left: auto;
+    margin-right: auto;
+    display: none;
+}
+
+#calendar c-week-calendar {
+    max-width: 90%;
+    margin-left: auto;
+    margin-right: auto;
+    display: block;
+}

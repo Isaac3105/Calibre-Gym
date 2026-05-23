@@ -235,7 +235,15 @@
         font-size: 3vw;
     }
 
-    
+    /* GroupCalendar_member Responsive */
+
+    #calendar c-day-timeline{
+        display: block;
+    }
+
+    #calendar c-week-calendar {
+        display: none;
+    }
 
 
 }

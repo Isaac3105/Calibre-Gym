@@ -48,6 +48,7 @@ CREATE TABLE members (
 CREATE TABLE lesson_types (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
   type            TEXT NOT NULL UNIQUE, -- yoga/spinning/hiit/...
+  short           TEXT NOT NULL UNIQUE,
   description     TEXT,
   created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );

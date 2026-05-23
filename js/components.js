@@ -366,7 +366,7 @@ class DayTimeline extends HTMLElement {
         if (gridRow >= 1 && gridRow <= 7) {
           innerHtml += `
             <div class="lesson-node" style="grid-column: ${startColumn} / span ${columnSpan}; grid-row: ${gridRow};">
-              <strong>${lesson.title}</strong>
+              <strong>${lesson.type}</strong>
               <span>${timePart.substring(0, 5)} - ${endPart.substring(0, 5)}</span>
             </div>
           `;
@@ -384,6 +384,123 @@ class DayTimeline extends HTMLElement {
   }
 }
 
+class WeekCalendar extends HTMLElement {
+  constructor() {
+    super();
+    this.customProperty = {
+      lessonsdata: "[]",
+      starthour: "8",
+      endhour: "22",
+      startdate: ""
+    };
+  }
+
+  static get observedAttributes() {
+    return ['lessonsdata', 'starthour', 'endhour', 'startdate'];
+  }
+
+  connectedCallback() {
+    this.render();
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (name in this.customProperty) {
+      this.customProperty[name] = newValue;
+    }
+    this.render();
+  }
+
+  render() {
+    let lessons = [];
+    try {
+      lessons = JSON.parse(this.customProperty.lessonsdata || "[]");
+    } catch (e) {
+      console.error("Invalid JSON for lessonsdata:", e);
+    }
+
+    const startH    = parseInt(this.customProperty.starthour, 10) || 8;
+    const endH      = parseInt(this.customProperty.endhour, 10)   || 22;
+    const totalRows = endH - startH;
+
+    const baseDateStr = this.customProperty.startdate || new Date().toISOString().split('T')[0];
+    const baseDate    = new Date(baseDateStr.replace(/-/g, '/'));
+
+    const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(baseDate);
+      d.setDate(baseDate.getDate() + i);
+      days.push({ short: WEEKDAY_SHORT[d.getDay()] });
+    }
+
+    let headerHtml = `<div class="wc-header"><div class="wc-header-corner"></div>`;
+    days.forEach(d => {
+      headerHtml += `<div class="wc-day-header"><span class="wc-day-num">${d.short}</span></div>`;
+    });
+    headerHtml += `</div>`;
+
+    let timeAxisHtml = `<div class="wc-time-axis" style="grid-template-rows: repeat(${totalRows}, 48px);">`;
+    for (let h = startH; h < endH; h++) {
+      timeAxisHtml += `<div class="wc-time-label">${String(h).padStart(2, '0')}:00</div>`;
+    }
+    timeAxisHtml += `</div>`;
+
+    let gridHtml = `<div class="wc-grid" style="grid-template-rows: repeat(${totalRows}, 48px);">`;
+
+    for (let h = startH; h < endH; h++) {
+      gridHtml += `<div class="wc-hour-line" style="grid-row: ${(h - startH) + 1};"></div>`;
+    }
+
+    for (let col = 2; col <= 7; col++) {
+      gridHtml += `<div class="wc-col-line" style="grid-column: ${col}; grid-row: 1 / span ${totalRows};"></div>`;
+    }
+
+    lessons.forEach(lesson => {
+      const startParts = lesson.starts_at.split(' ');
+      const endParts   = lesson.ends_at.split(' ');
+      const datePart   = startParts[0];
+      const startHour  = parseInt((startParts[1] || '').split(':')[0], 10);
+      const endHour    = parseInt((endParts[1]   || '').split(':')[0], 10);
+
+      if (isNaN(startHour) || isNaN(endHour)) return;
+      if (startHour < startH || endHour > endH) return;
+
+      const diffDays = Math.round((new Date(datePart.replace(/-/g, '/')) - baseDate) / 86400000);
+      if (diffDays < 0 || diffDays > 6) return;
+
+      const statusClass = lesson.status !== 'scheduled' ? ` wc-lesson--${lesson.status}` : '';
+
+      const meta = [
+        lesson.title,
+        lesson.kind === 'group' && lesson.capacity ? `cap. ${lesson.capacity}` : null,
+        lesson.location || null
+      ].filter(Boolean).join(' · ');
+
+      gridHtml += `
+        <div class="wc-lesson${statusClass}"
+          style="grid-column: ${diffDays + 1}; grid-row: ${(startHour - startH) + 1} / span ${Math.max(1, endHour - startHour)};"
+          title="${lesson.title}${meta ? ' — ' + meta : ''}">
+          <strong>${lesson.short}</strong>
+          ${meta ? `<span>${meta}</span>` : ''}
+        </div>`;
+    });
+
+    gridHtml += `</div>`;
+
+    this.innerHTML = `
+      <div class="wc-wrapper">
+        ${headerHtml}
+        <div class="wc-body">
+          ${timeAxisHtml}
+          ${gridHtml}
+        </div>
+      </div>`;
+  }
+}
+
+
+
 customElements.define("c-button1", BotaoBonitao);
 customElements.define("c-header", Header);
 customElements.define("c-footer", Footer);
@@ -391,4 +508,5 @@ customElements.define("c-status", Status);
 customElements.define("c-info-card", InfoCard);
 customElements.define("c-class-section", ClassSection);
 customElements.define('c-day-timeline', DayTimeline);
+customElements.define('c-week-calendar', WeekCalendar);
 

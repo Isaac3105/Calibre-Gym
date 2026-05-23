@@ -33,7 +33,7 @@
                     title="All" 
                     description="A collection of all types of classes we have available at the moment." 
                     img="./images/group_lessons/lesson1.png"
-                    onclick="window.location.href='groupCalendar_member.php?zone=' + encodeURIComponent('All Classes')">
+                    onclick="window.location.href='groupCalendar_member.php'">
                 </c-class-section>
                 <?php
                     $db = getDatabaseConnection();
@@ -46,7 +46,7 @@
                             title="<?= htmlspecialchars($lessonType['type']) ?>" 
                             description="<?= htmlspecialchars($lessonType['description']) ?>" 
                             img="./images/group_lessons/lesson1.png"
-                            onclick="window.location.href='groupCalendar_member.php?zone=' + encodeURIComponent('<?= htmlspecialchars($lessonType['type'], ENT_QUOTES, 'UTF-8') ?>')">
+                            onclick="window.location.href='groupCalendar_member.php?type=' + encodeURIComponent('<?= htmlspecialchars($lessonType['type'], ENT_QUOTES, 'UTF-8') ?>')">
                         </c-class-section>
                 <?php 
                     } 

@@ -91,55 +91,143 @@ VALUES
 -- LESSONS (group/private)
 -- ---------------------------------------------------------------------------
 
-INSERT INTO lesson_types (type, description) VALUES -- lesson types
+INSERT INTO lesson_types (type, short, description) VALUES -- lesson types
 (
   'Yoga & Mindfulness', 
+  'YM', 
   'A centering mind-body class focusing on breath control, flexibility, and fluid movement patterns. Perfect for recovery, core stabilization, and reducing everyday stress.'
 ),
 (
   'HIIT Blast', 
+  'HB', 
   'High-Intensity Interval Training designed to spike your heart rate and torch calories. Utilizes explosive functional movements, kettlebells, and bodyweight exercises with short rest periods.'
 ),
 (
   'Indoor Spinning', 
+  'IS', 
   'An immersive, high-energy cardio endurance workout set to rhythm-driven playlists. Features simulated climbs, sprints, and interval tracks tailored to challenge all fitness levels.'
 ),
 (
   'Strength & Conditioning', 
+  'SC', 
   'Focuses on fundamental compound movements—squats, deadlifts, and presses—to build lean muscle mass, improve bone density, and perfect your heavy lifting mechanics.'
 ),
 (
   'Pilates Reformer', 
+  'PR', 
   'Low-impact resistance training that targets deep core muscles, pelvic alignment, and overall muscular balance. Enhances postural control and fine-tunes total-body stability.'
 ),
 (
   'Kickboxing Basics', 
+  'KB', 
   'A dynamic, martial-arts-inspired cardio workout teaching correct striking, kicking, and footwork techniques. Great for agility, coordination, and building upper body endurance.'
 );
 
 -- Scheduled group lessons (future)
 INSERT INTO lessons (kind, title, description, type_id, trainer_id, starts_at, ends_at, capacity, location, status)
 VALUES
-  ('group', 'Morning Yoga', 'Relaxing session to start the day.', 
+  
+  -- ---------------------------------------------------------------------------
+  -- YOGA & MINDFULNESS (Trainer: Margarida Santos - margarida_s, Sofia Guerreiro - sofia_g)
+  -- ---------------------------------------------------------------------------
+  ('group', 'Morning Yoga', 'Flowing yoga sequence matching movement to breath.', 
     (SELECT id FROM lesson_types WHERE type = 'Yoga & Mindfulness'),
-    (SELECT id FROM users WHERE username = 'ana_t'),
-    datetime('now', '+1 day', 'start of day', '+9 hours'), 
-    datetime('now', '+1 day', 'start of day', '+10 hours'),
-    10, 'Studio A', 'scheduled'),
-    
-  ('group', 'HIIT Blast', 'Fast-paced interval training.', 
+    (SELECT id FROM users WHERE username = 'margarida_s'),
+    datetime('now', '+1 day', 'start of day', '+18 hours'), 
+    datetime('now', '+1 day', 'start of day', '+19 hours'),
+    15, 'Studio A', 'scheduled'),
+
+  ('group', 'Mindful Alignment', 'Focus on breath control and core stabilization.', 
+    (SELECT id FROM lesson_types WHERE type = 'Yoga & Mindfulness'),
+    (SELECT id FROM users WHERE username = 'sofia_g'),
+    datetime('now', '+3 days', 'start of day', '+09 hours'), 
+    datetime('now', '+3 days', 'start of day', '+10 hours'),
+    12, 'Studio A', 'scheduled'),
+
+  -- ---------------------------------------------------------------------------
+  -- HIIT BLAST (Trainer: Tiago Oliveira - tiago_o)
+  -- ---------------------------------------------------------------------------
+  ('group', 'HIIT Blast', '20 seconds work, 10 seconds rest intervals targeting max fat burn.', 
     (SELECT id FROM lesson_types WHERE type = 'HIIT Blast'),
+    (SELECT id FROM users WHERE username = 'tiago_o'),
+    datetime('now', '+1 day', 'start of day', '+12 hours'), 
+    datetime('now', '+1 day', 'start of day', '+13 hours'),
+    10, 'Studio B', 'scheduled'),
+
+  ('group', 'Metabolic Shred', 'Explosive functional movements with kettlebells.', 
+    (SELECT id FROM lesson_types WHERE type = 'HIIT Blast'),
+    (SELECT id FROM users WHERE username = 'tiago_o'),
+    datetime('now', '+4 days', 'start of day', '+17 hours'), 
+    datetime('now', '+4 days', 'start of day', '+18 hours'),
+    10, 'Studio B', 'scheduled'),
+
+  -- ---------------------------------------------------------------------------
+  -- INDOOR SPINNING (Trainer: Francisco Melo - francisco_m, Bruno Trainer - bruno_t)
+  -- ---------------------------------------------------------------------------
+  ('group', 'Rhythm Mountain Climb', 'Rhythm-driven simulated climbs and intense resistance intervals.', 
+    (SELECT id FROM lesson_types WHERE type = 'Indoor Spinning'),
+    (SELECT id FROM users WHERE username = 'francisco_m'),
+    datetime('now', '+2 days', 'start of day', '+08 hours'), 
+    datetime('now', '+2 days', 'start of day', '+09 hours'),
+    20, 'Cycling Studio', 'scheduled'),
+
+  ('group', 'Sprint Intervals', 'High-energy cardio endurance tracks built around top-speed intervals.', 
+    (SELECT id FROM lesson_types WHERE type = 'Indoor Spinning'),
     (SELECT id FROM users WHERE username = 'bruno_t'),
+    datetime('now', '+5 days', 'start of day', '+19 hours'), 
+    datetime('now', '+5 days', 'start of day', '+20 hours'),
+    20, 'Cycling Studio', 'scheduled'),
+
+  -- ---------------------------------------------------------------------------
+  -- STRENGTH & CONDITIONING (Trainer: Miguel Silva - miguel_s, Pedro Gomes - pedro_g)
+  -- ---------------------------------------------------------------------------
+  ('group', 'Barbell Compound Power', 'Perfecting mechanics for compound movements: squats and deadlifts.', 
+    (SELECT id FROM lesson_types WHERE type = 'Strength & Conditioning'),
+    (SELECT id FROM users WHERE username = 'pedro_g'),
+    datetime('now', '+2 days', 'start of day', '+11 hours'), 
+    datetime('now', '+2 days', 'start of day', '+12 hours'),
+    12, 'Main Gym Floor', 'scheduled'),
+
+  ('group', 'Kettlebell Strength Circuit', 'Building lean mass using heavy kettlebell circuits.', 
+    (SELECT id FROM lesson_types WHERE type = 'Strength & Conditioning'),
+    (SELECT id FROM users WHERE username = 'miguel_s'),
+    datetime('now', '+4 days', 'start of day', '+15 hours'), 
+    datetime('now', '+4 days', 'start of day', '+16 hours'),
+    15, 'Functional Zone', 'scheduled'),
+
+  -- ---------------------------------------------------------------------------
+  -- PILATES REFORMER (Trainer: João Pereira - joao_p)
+  -- ---------------------------------------------------------------------------
+  ('group', 'Postural Alignment', 'Low-impact resistance training focusing on core mechanics and pelvis setup.', 
+    (SELECT id FROM lesson_types WHERE type = 'Pilates Reformer'),
+    (SELECT id FROM users WHERE username = 'joao_p'),
+    datetime('now', '+3 days', 'start of day', '+10 hours'), 
+    datetime('now', '+3 days', 'start of day', '+11 hours'),
+    8, 'Pilates Room', 'scheduled'),
+
+  ('group', 'Total-Body Stability', 'Deep muscle activation strategies to optimize total stability loops.', 
+    (SELECT id FROM lesson_types WHERE type = 'Pilates Reformer'),
+    (SELECT id FROM users WHERE username = 'joao_p'),
+    datetime('now', '+6 days', 'start of day', '+16 hours'), 
+    datetime('now', '+6 days', 'start of day', '+17 hours'),
+    8, 'Pilates Room', 'scheduled'),
+
+  -- ---------------------------------------------------------------------------
+  -- KICKBOXING BASICS (Trainer: Ricardo Rocha - ricardo_r)
+  -- ---------------------------------------------------------------------------
+  ('group', 'Striking & Footwork 101', 'Cardio workout targeting proper punching, kicking, and movement loops.', 
+    (SELECT id FROM lesson_types WHERE type = 'Kickboxing Basics'),
+    (SELECT id FROM users WHERE username = 'ricardo_r'),
     datetime('now', '+2 days', 'start of day', '+18 hours'), 
     datetime('now', '+2 days', 'start of day', '+19 hours'),
-    8, 'Studio B', 'scheduled'),
+    12, 'Combat Ring Zone', 'scheduled'),
 
-    ('group', 'Morning Yoga', 'Relaxing session to start the day.', 
-    (SELECT id FROM lesson_types WHERE type = 'Yoga & Mindfulness'),
-    (SELECT id FROM users WHERE username = 'ana_t'),
-    datetime('now', '+1 day', 'start of day', '+15 hours'), 
-    datetime('now', '+1 day', 'start of day', '+16 hours'),
-    10, 'Studio A', 'scheduled');
+  ('group', 'Agility & Coordination Drills', 'High-tempo combos that push stamina boundaries and upper endurance.', 
+    (SELECT id FROM lesson_types WHERE type = 'Kickboxing Basics'),
+    (SELECT id FROM users WHERE username = 'ricardo_r'),
+    datetime('now', '+5 days', 'start of day', '+12 hours'), 
+    datetime('now', '+5 days', 'start of day', '+13 hours'),
+    12, 'Combat Ring Zone', 'scheduled');
     
 
 -- Group lesson (past). We'll enroll while "scheduled" then mark it "completed"
