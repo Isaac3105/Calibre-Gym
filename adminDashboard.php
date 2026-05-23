@@ -44,7 +44,7 @@
 </head>
 
 <body>
-  <c-header profilePhoto="<?=$profilePicture?>"></c-header>
+  <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$user['role']?>"></c-header>
 
   <main id="admin-dashboard-main">
     <h1>Dashboard</h1>

@@ -47,12 +47,22 @@
     margin-top: 0;
 }
 
+#profile-info {
+    padding: 0;
+    margin: 0;
+}
+
+#profile-info h2 {
+    font-size: large;
+}
+
 #profile-info h3 {
     color: var(--text-dim);
     text-transform: uppercase;
     letter-spacing: 1.5px;
     margin-top: -10px;
     margin-bottom: 1.5rem;
+    font-size: medium;
 }
 
 #bio {
@@ -169,6 +179,7 @@
 
 #profile-details h2 {
     margin-bottom: 1rem;
+    font-size: large;
 }
 
 #profile-details dt {
@@ -188,6 +199,7 @@
 #edit-profile {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     gap: 1rem;
     justify-content: end;
     margin-top: 0;
@@ -200,6 +212,7 @@
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
     aspect-ratio: 1 / 1;
     object-fit: cover;
+    width: 16em;
 }
 
 #user-photo:hover {
@@ -220,23 +233,102 @@
     flex-direction: column;
 }
 
-#profile-info {
-    padding: 0;
-    margin: 0;
+#edit-pop-up {
+    position: fixed;
+    margin: auto;
+    width: min(90%, 400px);
+    background: linear-gradient(120deg, var(--card-bg), var(--card-bg-dim), var(--card-bg));
+    border: 1px solid var(--border-subtle);
+    border-radius: 1em;
+    box-shadow: var(--shadow-card);
+    padding: 2.5rem;
+    color: var(--text-main);
 }
 
-#user-photo {
-    width: 16em;
+#edit-pop-up::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
 }
 
-#profile-info h2 {
-    font-size: large;
+#edit-profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
 }
 
-#profile-info h3 {
-    font-size: medium;
+#edit-profile-form h2 {
+    font-size: 1.5rem;
+    font-family: 'Times New Roman', Times, serif;
+    color: var(--accent);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin: 0 0 0.5rem 0;
+    text-align: center;
 }
 
-#profile-details h2 {
-    font-size: large;
+#edit-profile-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+#edit-profile-form .form-group label {
+    color: var(--text-dim);
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#edit-profile-form input,
+#edit-profile-form select {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 1rem;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+#edit-profile-form input:focus,
+#edit-profile-form select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+}
+
+.dialog-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.dialog-actions > button {
+    flex: 1;
+}
+
+textarea {
+    background-color: var(--bg-dark);
+    color: var(--text-dim);
+    transition: all 0.3s ease;
+    padding: 1em;
+    font-size: 1rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    max-width: 100%;
+    min-width: 100%;
+}
+
+
+#trainer-fields {
+    display: none;
+    flex-direction: column;
+    gap: 1.5em;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
 }
