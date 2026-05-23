@@ -28,16 +28,14 @@ if (($user['role'] ?? '') !== 'admin') {
   exit;
 }
 
-$profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
-
 $zones = EquipmentRepository::getEquipmentByZone($db);
 
 foreach ($zones as $i => $zone) {
   $zones[$i]['types'] = EquipmentRepository::getEquipmentTypes($db, (int)$zone['id']);
 }
 
-drawHtmlHead('Equipment List', $profilePicture);
-drawPageStart('equip-body', $profilePicture);
+drawHtmlHead('Equipment List');
+drawPageStart('equip-body');
 drawEquipmentList($zones);
 drawPageEnd();
 ?>

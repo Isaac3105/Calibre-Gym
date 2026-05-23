@@ -4,14 +4,18 @@
     require_once(__DIR__ . '/api/trainer.php');
     
     session_start();
-    
-    $user;    
-    $profilePicture = "";
-    if (isset($_SESSION["user_id"])) {
-        $userId = $_SESSION["user_id"];
+
+    $user = null;
+    $profilePicture = '';
+    $userRole = '';
+    if (isset($_SESSION['user_id'])) {
+        $userId = (int)$_SESSION['user_id'];
         $db = getDatabaseConnection();
         $user = getUserById($db, $userId);
-        $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
+        if (is_array($user)) {
+            $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
+            $userRole = $user['role'] ?? '';
+        }
     }
 ?>
 
@@ -31,7 +35,7 @@
         <title>Calibre Gymnasium - Trainers</title>
     </head>
     <body>
-        <c-header profilePhoto="<?=$profilePicture?>"></c-header>
+        <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
         <main id="trainerlist-main">
             <h1 id="page-title">Trainers</h1>
             <p id="page-desc">Have a look at our experienced trainers</p>

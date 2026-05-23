@@ -6,11 +6,13 @@
     
     $user;    
     $profilePicture = "";
+    $userRole = "";
     if (isset($_SESSION["user_id"])) {
         $userId = $_SESSION["user_id"];
         $db = getDatabaseConnection();
         $user = getUserById($db, $userId);
         $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
+        $userRole = $user["role"] ?? "";
     }
     
 ?>
@@ -34,7 +36,7 @@
 </head>
 
 <body>
-    <c-header profilePhoto="<?=$profilePicture?>"></c-header>
+    <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
 
     <main id="homepage-main">
 
