@@ -45,7 +45,11 @@ function drawEquipmentList(array $zones): void { ?>
                   $purchasedAt = $item['purchased_at'] ?? null;
                   $purchasedDate = $purchasedAt ? substr((string)$purchasedAt, 0, 10) : '';
                 ?>
+                <?php
+                  $itemId = (int)($item['id'] ?? 0);
+                ?>
                 <c-info-card
+                  <?php if ($itemId > 0) { ?>item-id="<?=htmlspecialchars((string)$itemId)?>" <?php } ?>
                   img="<?=htmlspecialchars($img ?: 'images/imagePath.png')?>"
                   alt="<?=htmlspecialchars($alt ?: 'equipment')?>"
                   title="<?=htmlspecialchars($title)?>"
