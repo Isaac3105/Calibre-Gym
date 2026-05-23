@@ -1,5 +1,9 @@
 <?php
 
+require_once __DIR__ . '/dbConnection.php';
+require_once __DIR__ . '/user.php';
+require_once __DIR__ . '/equipment.class.php';
+
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -8,25 +12,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   exit;
 }
 
-require_once __DIR__ . '/dbConnection.php';
-require_once __DIR__ . '/equipment.class.php';
-require_once __DIR__ . '/user.php';
-
-session_start();
-
-if (!isset($_SESSION['user_id'])) {
-  http_response_code(401);
-  echo json_encode(['error' => 'Unauthorized']);
-  exit;
-}
-
 $db = getDatabaseConnection();
-$user = getUserById($db, $_SESSION['user_id']);
-if (!$user || $user['role'] !== 'admin') {
-  http_response_code(403);
-  echo json_encode(['error' => 'Forbidden']);
-  exit;
-}
+requireAdminJson($db);
 
 $raw = file_get_contents('php://input');
 $data = json_decode(is_string($raw) && $raw !== '' ? $raw : '{}', true);
@@ -39,6 +26,8 @@ if (!is_array($data)) {
 $zoneId = filter_var($data['zone_id'] ?? null, FILTER_VALIDATE_INT);
 $equipmentTypeId = filter_var($data['equipment_type_id'] ?? null, FILTER_VALIDATE_INT);
 $status = $data['status'] ?? '';
+$clientTimeZoneId = $data['client_timezone'] ?? null;
+$clientTimeZoneId = is_string($clientTimeZoneId) ? $clientTimeZoneId : null;
 $purchasedAtRaw = $data['purchased_at'] ?? null;
 if (!is_string($purchasedAtRaw) || trim($purchasedAtRaw) === '') {
   $purchasedAt = date('Y-m-d');
@@ -52,7 +41,7 @@ if (!is_string($purchasedAtRaw) || trim($purchasedAtRaw) === '') {
   }
 }
 
-if ($zoneId === false || $equipmentTypeId === false) {
+if ($zoneId === false || $zoneId < 1 || $equipmentTypeId === false || $equipmentTypeId < 1) {
   http_response_code(400);
   echo json_encode(['error' => 'zone_id and equipment_type_id must be positive integers']);
   exit;
@@ -86,7 +75,8 @@ try {
     $zoneId,
     $equipmentTypeId,
     $status,
-    $purchasedAt
+    $purchasedAt,
+    $clientTimeZoneId
   );
 } catch (InvalidArgumentException $e) {
   http_response_code(400);

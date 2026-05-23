@@ -3,35 +3,44 @@
     require_once(__DIR__ . '/api/user.php');
     
     session_start();
-    
-    $user;    
-    $profilePicture = "";
-    if (isset($_SESSION["user_id"])) {
-        $userId = $_SESSION["user_id"];
-        $db = getDatabaseConnection();
-        $user = getUserById($db, $userId);
-        $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
-    } else {
+
+    if (!isset($_SESSION['user_id'])) {
         header('Location: ./logIn.php');
         exit();
     }
-    $role = $user["role"];
+
+    $userId = (int)$_SESSION['user_id'];
+    $db = getDatabaseConnection();
+    $user = getUserById($db, $userId);
+    if (!is_array($user)) {
+        header('Location: ./logIn.php');
+        exit();
+    }
+
+    $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
+
+    $role = $user['role'] ?? '';
     $trainerData = null;
-    if ($role === "trainer") {
+    $memberData = [];
+    $planName = '';
+    $allPlans = [];
+
+    if ($role === 'trainer') {
         $stmt = $db->prepare('SELECT bio, specializations, certifications FROM trainers WHERE user_id = ?');
         $stmt->execute([$userId]);
         $trainerData = $stmt->fetch();
-    } else if ($role === "member") {
+    } elseif ($role === 'member') {
         $stmt = $db->prepare('SELECT m.plan_id, p.name as plan_name FROM members m JOIN plans p ON m.plan_id = p.id WHERE m.user_id = ?');
         $stmt->execute([$userId]);
-        $memberData = $stmt->fetch();
+        $memberData = $stmt->fetch() ?: [];
         $planName = $memberData['plan_name'] ?? '';
-        
+
         $plansStmt = $db->prepare('SELECT id, name FROM plans');
         $plansStmt->execute();
         $allPlans = $plansStmt->fetchAll();
     }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">

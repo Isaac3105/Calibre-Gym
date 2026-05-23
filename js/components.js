@@ -85,7 +85,7 @@ class Header extends HTMLElement {
             <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
             <a href="./index.php"><span id="plan">Plans</span></a> 
             <a href="./index.php"><span id="classes">Classes</span></a> 
-            <a href="./equipmentList.php"><span id="train">Train</span></a> 
+            <a href="./equipmentList_pov.php"><span id="train">Train</span></a> 
             <a href="#about-us"><span class="about-us">About Us</span></a> 
             <div class="user-menu-container">
               <button id="user-menu-btn" class="hamburger-btn" aria-label="User menu">
@@ -110,7 +110,7 @@ class Header extends HTMLElement {
             <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
             <a href="./index.php"><span id="plan">Plans</span></a> 
             <a href="./index.php"><span id="classes">Classes</span></a> 
-            <a href="./equipmentList.php"><span id="train">Train</span></a> 
+            <a href="./equipmentList_pov.php"><span id="train">Train</span></a> 
             <a href="#about-us"><span class="about-us">About Us</span></a> 
             <a href="./logIn.php"><span class="about-us">Login</span></a> 
         </header>
@@ -232,7 +232,11 @@ class addEquipment extends HTMLElement {
   }
 
   todayIso() {
-    return new Date().toISOString().slice(0, 10);
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
   }
 
   escapeHtml(text) {
@@ -316,6 +320,9 @@ class addEquipment extends HTMLElement {
     const card = document.createElement('c-info-card');
     const purchased = item.purchased_at ? String(item.purchased_at).slice(0, 10) : this.todayIso();
 
+    if (item.id != null && Number(item.id) > 0) {
+      card.setAttribute('item-id', String(item.id));
+    }
     card.setAttribute('img', type.image_path || 'images/imagePath.png');
     card.setAttribute('alt', type.image_alt || 'equipment');
     card.setAttribute('title', type.name || '');
@@ -351,12 +358,14 @@ class addEquipment extends HTMLElement {
     try {
       const response = await fetch('./api/equipment_add_item.php', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           zone_id: Number(this.zoneId),
           equipment_type_id: equipmentTypeId,
           status,
           purchased_at: purchasedAt,
+          client_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         }),
       });
 
@@ -389,35 +398,126 @@ class InfoCard extends HTMLElement {
       status: "Reserved",
       description: "description description description",
       purchasedDate: "2030/05/31"
-    }
+    };
   }
 
   static get observedAttributes() {
-    return ['img', 'alt', 'title', 'status', 'description', 'purchasedDate'];
+    return ['img', 'alt', 'title', 'status', 'description', 'purchasedDate', 'item-id'];
   }
 
-  connectedCallback() {
-    this.innerHTML = `
-      <article class="flip-card">
+  parseItemId() {
+    const raw = this.getAttribute('item-id');
+    if (raw == null || String(raw).trim() === '') return null;
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+
+  escapeAttr(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  buildMarkup() {
+    const p = this.customProperty;
+    const itemId = this.parseItemId();
+    const deleteBtn = itemId !== null
+      ? `<button type="button" class="flip-card__delete" aria-label="Remove equipment" title="Remove">×</button>`
+      : '';
+    const deleteDialog = itemId !== null
+      ? `<dialog class="flip-card__delete-dialog">
+           <p class="flip-card__delete-prompt">Remove this equipment from the list?</p>
+           <p class="flip-card__delete-error" hidden></p>
+           <div class="flip-card__delete-actions">
+             <button type="button" class="flip-card__delete-cancel button1">Cancel</button>
+             <button type="button" class="flip-card__delete-confirm button1">Remove</button>
+           </div>
+         </dialog>`
+      : '';
+    return `
+      <article class="flip-card${itemId !== null ? ' flip-card--admin' : ''}">
           <div class="flip-card-inner">
               <div class="flip-card-front">
-                  <img src="${this.customProperty.img}" alt="${this.customProperty.alt}" />
-                  <p class="title">${this.customProperty.title}</p>
-                  <c-status status="${this.customProperty.status}"></c-status>
+                  <img src="${this.escapeAttr(p.img)}" alt="${this.escapeAttr(p.alt)}" />
+                  <p class="title">${this.escapeAttr(p.title)}</p>
+                  <c-status status="${this.escapeAttr(p.status)}"></c-status>
               </div>
               <div class="flip-card-back">
-                  <p class="title">${this.customProperty.title}</p>
+                  ${deleteBtn}
+                  <p class="title">${this.escapeAttr(p.title)}</p>
                   <p class="description">
-                      ${this.customProperty.description}
+                      ${this.escapeAttr(p.description)}
                   </p>
-                  <p class="purchase-date"><strong>Purchased:</strong> ${this.customProperty.purchasedDate}</p>
+                  <p class="purchase-date"><strong>Purchased:</strong> ${this.escapeAttr(p.purchasedDate)}</p>
               </div>
           </div>
+          ${deleteDialog}
       </article>
     `;
   }
 
+  bindDeleteUi() {
+    const delBtn = this.querySelector('.flip-card__delete');
+    const dialog = this.querySelector('.flip-card__delete-dialog');
+    const cancel = this.querySelector('.flip-card__delete-cancel');
+    const confirm = this.querySelector('.flip-card__delete-confirm');
+    if (!delBtn || !dialog || !cancel || !confirm) return;
+
+    const errEl = this.querySelector('.flip-card__delete-error');
+    const setErr = (msg) => {
+      if (!errEl) return;
+      errEl.textContent = msg || '';
+      errEl.hidden = !msg;
+    };
+
+    delBtn.onclick = (e) => {
+      e.stopPropagation();
+      setErr('');
+      dialog.showModal();
+    };
+    cancel.onclick = () => {
+      setErr('');
+      dialog.close();
+    };
+    confirm.onclick = async () => {
+      const id = this.parseItemId();
+      if (id == null) return;
+      setErr('');
+      confirm.disabled = true;
+      try {
+        const res = await fetch('./api/equipment_delete_item.php', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ item_id: id }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setErr(data.error || 'Could not remove equipment.');
+          return;
+        }
+        dialog.close();
+        this.remove();
+      } catch {
+        setErr('Network error. Try again.');
+      } finally {
+        confirm.disabled = false;
+      }
+    };
+  }
+
+  render() {
+    this.innerHTML = this.buildMarkup();
+    this.bindDeleteUi();
+  }
+
+  connectedCallback() {
+    this.render();
+  }
+
   attributeChangedCallback(name, oldValue, newValue) {
+    if (oldValue === newValue) return;
     if (name === "img") {
       this.customProperty.img = newValue;
     } else if (name === "alt") {
@@ -431,24 +531,7 @@ class InfoCard extends HTMLElement {
     } else if (name === "purchasedDate") {
       this.customProperty.purchasedDate = newValue;
     }
-    this.innerHTML = `
-      <article class="flip-card">
-          <div class="flip-card-inner">
-              <div class="flip-card-front">
-                  <img src="${this.customProperty.img}" alt="${this.customProperty.alt}" />
-                  <p class="title">${this.customProperty.title}</p>
-                  <c-status status="${this.customProperty.status}"></c-status>
-              </div>
-              <div class="flip-card-back">
-                  <p class="title">${this.customProperty.title}</p>
-                  <p class="description">
-                      ${this.customProperty.description}
-                  </p>
-                  <p class="purchase-date"><strong>Purchased:</strong> ${this.customProperty.purchasedDate}</p>
-              </div>
-          </div>
-      </article>
-    `;
+    this.render();
   }
 }
 

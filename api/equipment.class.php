@@ -1,10 +1,13 @@
 <?php
+
 declare(strict_types=1);
 
-class EquipmentRepository {
+class EquipmentRepository
+{
   private static array $itemStatuses = ['available', 'reserved', 'broken'];
 
-  public static function getEquipmentByZone(PDO $db): array {
+  public static function getEquipmentByZone(PDO $db): array
+  {
     $stmt = $db->prepare(
       'SELECT
           z.id   AS zone_id,
@@ -54,7 +57,8 @@ class EquipmentRepository {
     return array_values($zones);
   }
 
-  public static function getEquipmentTypes(PDO $db, int $zoneId): array {
+  public static function getEquipmentTypes(PDO $db, int $zoneId): array
+  {
     $stmt = $db->prepare(
       'SELECT id, name, description, image_path, image_alt
        FROM equipment_types
@@ -76,7 +80,8 @@ class EquipmentRepository {
     return $out;
   }
 
-  public static function isEquipmentTypeInZone(PDO $db, int $zoneId, int $equipmentTypeId): bool {
+  public static function isEquipmentTypeInZone(PDO $db, int $zoneId, int $equipmentTypeId): bool
+  {
     $stmt = $db->prepare(
       'SELECT 1 FROM equipment_types WHERE id = ? AND zone_id = ?'
     );
@@ -84,7 +89,8 @@ class EquipmentRepository {
     return $stmt->fetchColumn() !== false;
   }
 
-  public static function getEquipmentItemById(PDO $db, int $itemId): ?array {
+  public static function getEquipmentItemById(PDO $db, int $itemId): ?array
+  {
     $stmt = $db->prepare(
       'SELECT ei.id AS item_id,
               ei.zone_id,
@@ -125,7 +131,8 @@ class EquipmentRepository {
     int $zoneId,
     int $equipmentTypeId,
     string $status,
-    ?string $purchasedAt = null
+    ?string $purchasedAt = null,
+    ?string $clientTimeZoneId = null
   ): int {
     $statusNorm = strtolower(trim($status));
     if (!in_array($statusNorm, self::$itemStatuses, true)) {
@@ -134,7 +141,7 @@ class EquipmentRepository {
       );
     }
     $purchased = self::normalizeOptionalText($purchasedAt);
-    self::assertPurchasedNotInFuture($purchased);
+    self::assertPurchasedNotInFuture($purchased, $clientTimeZoneId);
 
     $stmt = $db->prepare(
       'INSERT INTO equipment_items (equipment_type_id, zone_id, status, purchased_at)
@@ -143,6 +150,13 @@ class EquipmentRepository {
     $stmt->execute([$equipmentTypeId, $zoneId, $statusNorm, $purchased]);
 
     return (int)$db->lastInsertId();
+  }
+
+  public static function deleteEquipmentItem(PDO $db, int $itemId): bool
+  {
+    $stmt = $db->prepare('DELETE FROM equipment_items WHERE id = ?');
+    $stmt->execute([$itemId]);
+    return $stmt->rowCount() > 0;
   }
 
   public static function insertEquipmentType(
@@ -193,7 +207,7 @@ class EquipmentRepository {
         $imagePath,
         $imageAlt
       );
-      $itemId = self::insertEquipmentItem($db, $zoneId, $typeId, $status, $purchasedAt);
+      $itemId = self::insertEquipmentItem($db, $zoneId, $typeId, $status, $purchasedAt, null);
       $db->commit();
       return ['type_id' => $typeId, 'item_id' => $itemId];
     } catch (Throwable $e) {
@@ -204,7 +218,8 @@ class EquipmentRepository {
     }
   }
 
-  private static function normalizeOptionalText(?string $value): ?string {
+  private static function normalizeOptionalText(?string $value): ?string
+  {
     if ($value === null) {
       return null;
     }
@@ -212,19 +227,31 @@ class EquipmentRepository {
     return $t === '' ? null : $t;
   }
 
-  /**
-   * Rejects purchase dates strictly after "today" in the server timezone.
-   */
-  private static function assertPurchasedNotInFuture(?string $purchasedAt): void {
+  private static function resolveClientTimeZone(?string $iana): \DateTimeZone
+  {
+    $t = $iana !== null ? trim($iana) : '';
+    if ($t === '') {
+      return new \DateTimeZone(date_default_timezone_get() ?: 'UTC');
+    }
+    try {
+      return new \DateTimeZone($t);
+    } catch (\Throwable $_) {
+      return new \DateTimeZone(date_default_timezone_get() ?: 'UTC');
+    }
+  }
+
+  private static function assertPurchasedNotInFuture(?string $purchasedAt, ?string $clientTimeZoneId = null): void
+  {
     if ($purchasedAt === null) {
       return;
     }
     $datePart = strlen($purchasedAt) >= 10 ? substr($purchasedAt, 0, 10) : $purchasedAt;
-    $parsed = \DateTimeImmutable::createFromFormat('Y-m-d', $datePart);
+    $tz = self::resolveClientTimeZone($clientTimeZoneId);
+    $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $datePart, $tz);
     if ($parsed === false) {
       return;
     }
-    $today = new \DateTimeImmutable('today');
+    $today = new \DateTimeImmutable('today', $tz);
     if ($parsed > $today) {
       throw new InvalidArgumentException(
         'A data de compra não pode ser posterior à data atual.'
@@ -232,4 +259,3 @@ class EquipmentRepository {
     }
   }
 }
-
