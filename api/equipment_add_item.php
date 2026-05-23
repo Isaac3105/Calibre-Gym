@@ -26,6 +26,8 @@ if (!is_array($data)) {
 $zoneId = filter_var($data['zone_id'] ?? null, FILTER_VALIDATE_INT);
 $equipmentTypeId = filter_var($data['equipment_type_id'] ?? null, FILTER_VALIDATE_INT);
 $status = $data['status'] ?? '';
+$clientTimeZoneId = $data['client_timezone'] ?? null;
+$clientTimeZoneId = is_string($clientTimeZoneId) ? $clientTimeZoneId : null;
 $purchasedAtRaw = $data['purchased_at'] ?? null;
 if (!is_string($purchasedAtRaw) || trim($purchasedAtRaw) === '') {
   $purchasedAt = date('Y-m-d');
@@ -73,7 +75,8 @@ try {
     $zoneId,
     $equipmentTypeId,
     $status,
-    $purchasedAt
+    $purchasedAt,
+    $clientTimeZoneId
   );
 } catch (InvalidArgumentException $e) {
   http_response_code(400);
