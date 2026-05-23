@@ -10,23 +10,25 @@ require_once(__DIR__ . '/templates/equipmentList_admin.tpl.php');
 
 session_start();
 
-$db = getDatabaseConnection();
-$user = null;
-$profilePicture = '';
-if (isset($_SESSION['user_id'])) {
-  $user = getUserById($db, (int)$_SESSION['user_id']);
-  if (is_array($user)) {
-    $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
-  }
+if (!isset($_SESSION['user_id'])) {
+  header('Location: ./logIn.php');
+  exit;
 }
 
-if (
-  !isset($_SESSION['user_id']) || !is_array($user) || (($user['role'] ?? '') !== 'admin')
-) {
+$db = getDatabaseConnection();
+$user = getUserById($db, (int)$_SESSION['user_id']);
+
+if (!is_array($user)) {
+  header('Location: ./logIn.php');
+  exit;
+}
+
+if (($user['role'] ?? '') !== 'admin') {
   header('Location: equipmentList_pov.php', true, 302);
   exit;
 }
 
+$profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
 
 $zones = EquipmentRepository::getEquipmentByZone($db);
 
