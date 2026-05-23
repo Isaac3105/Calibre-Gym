@@ -21,9 +21,7 @@ if (isset($_SESSION['user_id'])) {
 }
 
 if (
-  !isset($_SESSION['user_id'])
-  || !is_array($user)
-  || (($user['role'] ?? '') !== 'admin')
+  !isset($_SESSION['user_id']) || !is_array($user) || (($user['role'] ?? '') !== 'admin')
 ) {
   header('Location: equipmentList_pov.php', true, 302);
   exit;
