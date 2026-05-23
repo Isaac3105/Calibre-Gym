@@ -185,7 +185,6 @@ class addEquipment extends HTMLElement {
     }
   }
 
-  /** YYYY-MM-DD in the user's local calendar (matches <input type="date">). */
   todayIso() {
     const d = new Date();
     const y = d.getFullYear();
