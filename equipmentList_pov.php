@@ -10,21 +10,22 @@ require_once(__DIR__ . '/templates/equipmentList_pov.tpl.php');
 
 session_start();
 
-$user;    
-$profilePicture = "";
-if(isset($_SESSION["user_id"]) || !is_array($user) || (($user['role'] ?? '') !== 'admin')){
-    header('Location: equipmentList_admin.php', true, 302);
-    exit;
-}
-else if (isset($_SESSION["user_id"])) {
-    $userId = $_SESSION["user_id"];
-    $db = getDatabaseConnection();
-    $user = getUserById($db, $userId);
-    $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
-} else {
-    $db = getDatabaseConnection();
+$db = getDatabaseConnection();
+$user = null;
+$profilePicture = '';
+
+if (isset($_SESSION['user_id'])) {
+  $user = getUserById($db, (int)$_SESSION['user_id']);
+  if (is_array($user)) {
+    $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
+  }
 }
 
+// Admins use the dedicated admin list (add/remove); everyone else stays on POV.
+if (isset($_SESSION['user_id']) && is_array($user) && (($user['role'] ?? '') === 'admin')) {
+  header('Location: equipmentList_admin.php', true, 302);
+  exit;
+}
 
 $zones = EquipmentRepository::getEquipmentByZone($db);
 
@@ -32,4 +33,3 @@ drawHtmlHead('Equipment List', $profilePicture);
 drawPageStart('equip-body', $profilePicture);
 drawEquipmentList($zones);
 drawPageEnd();
-?>
