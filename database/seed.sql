@@ -307,11 +307,11 @@ VALUES
   ('stretching',     'Stretching Zone',      'Mobility and stretching equipment'),
   ('bodyweight',     'Bodyweight Zone',      'Pull-up bars, rings and bodyweight stations');
 
-INSERT INTO equipment_types (name, description, image_path, image_alt)
+INSERT INTO equipment_types (zone_id, name, description, image_path, image_alt)
 VALUES
-  ('Treadmill',     'Cardio running machine', 'images/treadmill.png', 'treadmill'),
-  ('Exercise Bike', 'Stationary bike',        NULL,                   NULL),
-  ('Bench',         'Weight bench',           NULL,                   NULL);
+  ((SELECT id FROM zones WHERE code='cardio'),       'Treadmill',     'Cardio running machine', 'images/treadmill.png', 'treadmill'),
+  ((SELECT id FROM zones WHERE code='cardio'),       'Exercise Bike', 'Stationary bike',        NULL,                   NULL),
+  ((SELECT id FROM zones WHERE code='free_weights'), 'Bench',         'Weight bench',           NULL,                   NULL);
 
 INSERT INTO equipment_items (equipment_type_id, zone_id, status, purchased_at)
 VALUES
@@ -340,7 +340,7 @@ VALUES
     WHERE et.name='Bench' AND ei.status='available'
     LIMIT 1),
    (SELECT id FROM users WHERE username='carla_m'),
-   datetime('now','+1 day','12:00'), datetime('now','+1 day','12:30'));
+   datetime('now','+1 day','12:00:00'), datetime('now','+1 day','12:30:00'));
 
 -- Trainer can also reserve equipment (as per your rule)
 INSERT INTO equipment_reservations (item_id, member_id, starts_at, ends_at)
@@ -351,7 +351,7 @@ VALUES
     WHERE et.name='Treadmill' AND ei.status='available'
     LIMIT 1),
    (SELECT id FROM users WHERE username='ana_t'),
-   datetime('now','+1 day','13:00'), datetime('now','+1 day','13:30'));
+   datetime('now','+1 day','13:00:00'), datetime('now','+1 day','13:30:00'));
 
 -- ---------------------------------------------------------------------------
 -- ARTICLES + COMMENTS (optional content feature)

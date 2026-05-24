@@ -1,0 +1,66 @@
+<?php
+declare(strict_types=1);
+
+function drawEquipmentList(array $zones): void { ?>
+
+    <main id="equip-main">
+        <h1 class="page-title">Equipment List</h1>
+        <h3 class="page-description">Encontre todos os nossos equipamentos aqui.</h3>
+        <section class="section-status">
+            <h3>Status: </h3>
+            <c-status status="available"></c-status>
+            <c-status status="broken"></c-status>
+            <c-status status="reserved"></c-status>
+        </section>
+
+        <?php foreach ($zones as $zone) {
+          $zoneId = (int)($zone['id'] ?? 0);
+          $zoneName = (string)($zone['name'] ?? '');
+          $items = is_array($zone['items'] ?? null) ? $zone['items'] : [];
+          $zoneTypes = is_array($zone['types'] ?? null) ? $zone['types'] : [];
+          $typesJson = htmlspecialchars(
+            json_encode(
+              $zoneTypes,
+              JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+            ),
+            ENT_QUOTES,
+            'UTF-8'
+          );
+        ?>
+        <section class="section-zone">
+            <h2><?=htmlspecialchars($zoneName)?></h2>
+            <c-add-equipment
+              zone-id="<?=htmlspecialchars((string)$zoneId)?>"
+              zone-name="<?=htmlspecialchars($zoneName)?>"
+              types-json="<?=$typesJson?>"
+            ></c-add-equipment>
+            <div class="section-cards" data-zone-id="<?=htmlspecialchars((string)$zoneId)?>">
+                <?php foreach ($items as $item) {
+                  $type = is_array($item['type'] ?? null) ? $item['type'] : [];
+                  $img = $type['image_path'] ?? null;
+                  $alt = $type['image_alt'] ?? null;
+                  $title = (string)($type['name'] ?? '');
+                  $status = (string)($item['status'] ?? '');
+                  $description = (string)($type['description'] ?? '');
+                  $purchasedAt = $item['purchased_at'] ?? null;
+                  $purchasedDate = $purchasedAt ? substr((string)$purchasedAt, 0, 10) : '';
+                ?>
+                <?php
+                  $itemId = (int)($item['id'] ?? 0);
+                ?>
+                <c-info-card
+                  <?php if ($itemId > 0) { ?>item-id="<?=htmlspecialchars((string)$itemId)?>" <?php } ?>
+                  img="<?=htmlspecialchars($img ?: 'images/imagePath.png')?>"
+                  alt="<?=htmlspecialchars($alt ?: 'equipment')?>"
+                  title="<?=htmlspecialchars($title)?>"
+                  status="<?=htmlspecialchars($status)?>"
+                  description="<?=htmlspecialchars($description)?>"
+                  purchasedDate="<?=htmlspecialchars($purchasedDate)?>"
+                ></c-info-card>
+                <?php } ?>
+            </div>
+        </section>
+        <?php } ?>
+    </main>
+
+<?php }

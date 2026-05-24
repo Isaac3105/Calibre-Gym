@@ -85,19 +85,97 @@ class BackButton extends HTMLElement {
 class Header extends HTMLElement {
   constructor() {
     super();
+    this.properties = {
+      profilePhoto: "",
+      userRole: "",
+      options: [],
+    };
+  }
+
+  static get observedAttributes() {
+    return ['profilePhoto', 'userRole'];
   }
 
   connectedCallback() {
-    this.innerHTML = `
-      <header>
-          <a href="./index.html"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
-          <a href="./index.html"><span id="plan">Plans</span></a> 
-          <a href="./index.html"><span id="classes">Classes</span></a> 
-          <a href="./equipmentList.php"><span id="train">Train</span></a> 
-          <a href="#about-us"><span class="about-us">About Us</span></a> 
-          <a href="./profile.html"><img src="./images/profilePlaceholder.png" width="50" alt="Profile"></a>
-      </header>
-    `;
+    this.properties.profilePhoto = this.getAttribute('profilePhoto') || "";
+    this.properties.userRole = this.getAttribute('userRole') || "";
+    this.render();
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (name === 'profilePhoto') {
+      this.properties.profilePhoto = newValue || "";
+      this.render();
+    } else if (name === 'userRole') {
+      this.properties.userRole = newValue || "";
+      this.render();
+    }
+  }
+
+  render() {
+    if (this.properties.profilePhoto !== "") {
+      const adminOption = this.properties.userRole === 'admin' 
+        ? `<a href="./adminDashboard.php" class="dropdown-item">View Account Requests</a>` 
+        : '';
+
+      this.innerHTML = `
+        <header>
+            <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
+            <a href="./index.php"><span id="plan">Plans</span></a> 
+            <a href="./index.php"><span id="classes">Classes</span></a> 
+            <a href="./equipmentList_pov.php"><span id="train">Train</span></a> 
+            <a href="#about-us"><span class="about-us">About Us</span></a> 
+            <div class="user-menu-container">
+              <button id="user-menu-btn" class="hamburger-btn" aria-label="User menu">
+                <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="3" y1="12" x2="21" y2="12"></line>
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+              </button>
+              <div id="user-dropdown" class="user-dropdown hidden">
+                <a href="./profile.php" class="dropdown-item">View Profile</a>
+                ${adminOption}
+                <a href="./php/logout_action.php" class="dropdown-item">Logout</a>
+              </div>
+            </div>
+        </header>
+      `;
+      this.setupDropdown();
+    } else {
+      this.innerHTML = `
+        <header>
+            <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
+            <a href="./index.php"><span id="plan">Plans</span></a> 
+            <a href="./index.php"><span id="classes">Classes</span></a> 
+            <a href="./equipmentList_pov.php"><span id="train">Train</span></a> 
+            <a href="#about-us"><span class="about-us">About Us</span></a> 
+            <a href="./logIn.php"><span class="about-us">Login</span></a> 
+        </header>
+      `;
+    }
+  }
+
+  setupDropdown() {
+    const btn = this.querySelector('#user-menu-btn');
+    const dropdown = this.querySelector('#user-dropdown');
+    
+    if (btn && dropdown) {
+      btn.addEventListener('click', () => {
+        dropdown.classList.toggle('hidden');
+      });
+
+      if (!this._documentClickListener) {
+        this._documentClickListener = (e) => {
+          const currentDropdown = this.querySelector('#user-dropdown');
+          const currentBtn = this.querySelector('#user-menu-btn');
+          if (currentDropdown && currentBtn && !currentDropdown.contains(e.target) && !currentBtn.contains(e.target)) {
+            currentDropdown.classList.add('hidden');
+          }
+        };
+        document.addEventListener('click', this._documentClickListener);
+      }
+    }
   }
 }
 
@@ -152,6 +230,201 @@ class Status extends HTMLElement {
   }
 }
 
+class addEquipment extends HTMLElement {
+  constructor() {
+    super();
+    this.zoneId = '';
+    this.zoneName = '';
+  }
+
+  static get observedAttributes() {
+    return ['zone-id', 'zone-name', 'types-json'];
+  }
+
+  connectedCallback() {
+    if (this.dataset.initialized === 'true') return;
+    this.dataset.initialized = 'true';
+    this.zoneId = this.getAttribute('zone-id') || '';
+    this.zoneName = this.getAttribute('zone-name') || '';
+    this.render();
+    this.querySelector('.add-equipment__open')?.addEventListener('click', () => this.openDialog());
+    this.querySelector('.add-equipment__form')?.addEventListener('submit', (e) => this.onSubmit(e));
+    this.querySelector('.add-equipment__cancel')?.addEventListener('click', () => this.closeDialog());
+  }
+
+  attributeChangedCallback(name, _oldValue, newValue) {
+    if (name === 'zone-id') this.zoneId = newValue || '';
+    if (name === 'zone-name') this.zoneName = newValue || '';
+  }
+
+  getEquipmentTypes() {
+    const raw = this.getAttribute('types-json');
+    if (!raw) return [];
+    try {
+      const types = JSON.parse(raw);
+      return Array.isArray(types) ? types : [];
+    } catch {
+      return [];
+    }
+  }
+
+  todayIso() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  render() {
+    const types = this.getEquipmentTypes();
+    const today = this.todayIso();
+    const typeOptions = types.length === 0
+      ? '<option value="">No types for this zone</option>'
+      : types.map((t) => `<option value="${Number(t.id)}">${this.escapeHtml(t.name)}</option>`).join('');
+
+    this.innerHTML = `
+      <div class="add-equipment">
+        <button type="button" class="add-equipment__open button1">Add equipment</button>
+        <dialog class="add-equipment__dialog">
+          <form class="add-equipment__form" method="dialog">
+            <h3 class="add-equipment__title">Add equipment — ${this.escapeHtml(this.zoneName)}</h3>
+            <p class="add-equipment__error" hidden></p>
+            <label class="add-equipment__field">
+              <span>Type</span>
+              <select name="equipment_type_id" required ${types.length === 0 ? 'disabled' : ''}>
+                ${typeOptions}
+              </select>
+            </label>
+            <label class="add-equipment__field">
+              <span>Status</span>
+              <select name="status" required>
+                <option value="available">Available</option>
+                <option value="reserved">Reserved</option>
+                <option value="broken">Broken</option>
+              </select>
+            </label>
+            <label class="add-equipment__field">
+              <span>Purchased</span>
+              <input type="date" name="purchased_at" required value="${today}" max="${today}" />
+            </label>
+            <div class="add-equipment__actions">
+              <button type="button" class="add-equipment__cancel button1">Cancel</button>
+              <button type="submit" class="add-equipment__submit button1" ${types.length === 0 ? 'disabled' : ''}>Save</button>
+            </div>
+          </form>
+        </dialog>
+      </div>
+    `;
+  }
+
+  openDialog() {
+    const dialog = this.querySelector('.add-equipment__dialog');
+    const err = this.querySelector('.add-equipment__error');
+    if (err) {
+      err.hidden = true;
+      err.textContent = '';
+    }
+    dialog?.showModal();
+  }
+
+  closeDialog() {
+    this.querySelector('.add-equipment__dialog')?.close();
+  }
+
+  setError(message) {
+    const err = this.querySelector('.add-equipment__error');
+    if (!err) return;
+    err.textContent = message;
+    err.hidden = !message;
+  }
+
+  appendInfoCard(item) {
+    const container = document.querySelector(
+      `.section-cards[data-zone-id="${CSS.escape(this.zoneId)}"]`
+    );
+    if (!container) return;
+
+    const type = item.type || {};
+    const card = document.createElement('c-info-card');
+    const purchased = item.purchased_at ? String(item.purchased_at).slice(0, 10) : this.todayIso();
+
+    if (item.id != null && Number(item.id) > 0) {
+      card.setAttribute('item-id', String(item.id));
+    }
+    card.setAttribute('img', type.image_path || 'images/imagePath.png');
+    card.setAttribute('alt', type.image_alt || 'equipment');
+    card.setAttribute('title', type.name || '');
+    card.setAttribute('status', item.status || 'available');
+    card.setAttribute('description', type.description || '');
+    card.setAttribute('purchasedDate', purchased);
+    container.appendChild(card);
+  }
+
+  async onSubmit(e) {
+    e.preventDefault();
+    this.setError('');
+
+    const form = e.target;
+    const equipmentTypeId = Number(form.equipment_type_id.value);
+    const status = form.status.value;
+    const purchasedAt = form.purchased_at.value;
+
+    if (!equipmentTypeId || !this.zoneId) {
+      this.setError('Select a type and zone.');
+      return;
+    }
+
+    const today = this.todayIso();
+    if (purchasedAt && purchasedAt > today) {
+      this.setError('A data de compra não pode ser posterior à data atual.');
+      return;
+    }
+
+    const submitBtn = form.querySelector('.add-equipment__submit');
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      const response = await fetch('./api/equipment_add_item.php', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          zone_id: Number(this.zoneId),
+          equipment_type_id: equipmentTypeId,
+          status,
+          purchased_at: purchasedAt,
+          client_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        this.setError(data.error || 'Could not add equipment.');
+        return;
+      }
+
+      if (data.item) this.appendInfoCard(data.item);
+      this.closeDialog();
+    } catch {
+      this.setError('Network error. Try again.');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  }
+}
+
+
+
 class InfoCard extends HTMLElement {
   constructor() {
     super();
@@ -162,35 +435,126 @@ class InfoCard extends HTMLElement {
       status: "Reserved",
       description: "description description description",
       purchasedDate: "2030/05/31"
-    }
+    };
   }
 
   static get observedAttributes() {
-    return ['img', 'alt', 'title', 'status', 'description', 'purchasedDate'];
+    return ['img', 'alt', 'title', 'status', 'description', 'purchasedDate', 'item-id'];
   }
 
-  connectedCallback() {
-    this.innerHTML = `
-      <article class="flip-card">
+  parseItemId() {
+    const raw = this.getAttribute('item-id');
+    if (raw == null || String(raw).trim() === '') return null;
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+
+  escapeAttr(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  buildMarkup() {
+    const p = this.customProperty;
+    const itemId = this.parseItemId();
+    const deleteBtn = itemId !== null
+      ? `<button type="button" class="flip-card__delete" aria-label="Remove equipment" title="Remove">×</button>`
+      : '';
+    const deleteDialog = itemId !== null
+      ? `<dialog class="flip-card__delete-dialog">
+           <p class="flip-card__delete-prompt">Remove this equipment from the list?</p>
+           <p class="flip-card__delete-error" hidden></p>
+           <div class="flip-card__delete-actions">
+             <button type="button" class="flip-card__delete-cancel button1">Cancel</button>
+             <button type="button" class="flip-card__delete-confirm button1">Remove</button>
+           </div>
+         </dialog>`
+      : '';
+    return `
+      <article class="flip-card${itemId !== null ? ' flip-card--admin' : ''}">
           <div class="flip-card-inner">
               <div class="flip-card-front">
-                  <img src="${this.customProperty.img}" alt="${this.customProperty.alt}" />
-                  <p class="title">${this.customProperty.title}</p>
-                  <c-status status="${this.customProperty.status}"></c-status>
+                  <img src="${this.escapeAttr(p.img)}" alt="${this.escapeAttr(p.alt)}" />
+                  <p class="title">${this.escapeAttr(p.title)}</p>
+                  <c-status status="${this.escapeAttr(p.status)}"></c-status>
               </div>
               <div class="flip-card-back">
-                  <p class="title">${this.customProperty.title}</p>
+                  ${deleteBtn}
+                  <p class="title">${this.escapeAttr(p.title)}</p>
                   <p class="description">
-                      ${this.customProperty.description}
+                      ${this.escapeAttr(p.description)}
                   </p>
-                  <p class="purchase-date"><strong>Purchased:</strong> ${this.customProperty.purchasedDate}</p>
+                  <p class="purchase-date"><strong>Purchased:</strong> ${this.escapeAttr(p.purchasedDate)}</p>
               </div>
           </div>
+          ${deleteDialog}
       </article>
     `;
   }
 
+  bindDeleteUi() {
+    const delBtn = this.querySelector('.flip-card__delete');
+    const dialog = this.querySelector('.flip-card__delete-dialog');
+    const cancel = this.querySelector('.flip-card__delete-cancel');
+    const confirm = this.querySelector('.flip-card__delete-confirm');
+    if (!delBtn || !dialog || !cancel || !confirm) return;
+
+    const errEl = this.querySelector('.flip-card__delete-error');
+    const setErr = (msg) => {
+      if (!errEl) return;
+      errEl.textContent = msg || '';
+      errEl.hidden = !msg;
+    };
+
+    delBtn.onclick = (e) => {
+      e.stopPropagation();
+      setErr('');
+      dialog.showModal();
+    };
+    cancel.onclick = () => {
+      setErr('');
+      dialog.close();
+    };
+    confirm.onclick = async () => {
+      const id = this.parseItemId();
+      if (id == null) return;
+      setErr('');
+      confirm.disabled = true;
+      try {
+        const res = await fetch('./api/equipment_delete_item.php', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ item_id: id }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setErr(data.error || 'Could not remove equipment.');
+          return;
+        }
+        dialog.close();
+        this.remove();
+      } catch {
+        setErr('Network error. Try again.');
+      } finally {
+        confirm.disabled = false;
+      }
+    };
+  }
+
+  render() {
+    this.innerHTML = this.buildMarkup();
+    this.bindDeleteUi();
+  }
+
+  connectedCallback() {
+    this.render();
+  }
+
   attributeChangedCallback(name, oldValue, newValue) {
+    if (oldValue === newValue) return;
     if (name === "img") {
       this.customProperty.img = newValue;
     } else if (name === "alt") {
@@ -204,24 +568,7 @@ class InfoCard extends HTMLElement {
     } else if (name === "purchasedDate") {
       this.customProperty.purchasedDate = newValue;
     }
-    this.innerHTML = `
-      <article class="flip-card">
-          <div class="flip-card-inner">
-              <div class="flip-card-front">
-                  <img src="${this.customProperty.img}" alt="${this.customProperty.alt}" />
-                  <p class="title">${this.customProperty.title}</p>
-                  <c-status status="${this.customProperty.status}"></c-status>
-              </div>
-              <div class="flip-card-back">
-                  <p class="title">${this.customProperty.title}</p>
-                  <p class="description">
-                      ${this.customProperty.description}
-                  </p>
-                  <p class="purchase-date"><strong>Purchased:</strong> ${this.customProperty.purchasedDate}</p>
-              </div>
-          </div>
-      </article>
-    `;
+    this.render();
   }
 }
 
@@ -548,4 +895,4 @@ customElements.define("c-info-card", InfoCard);
 customElements.define("c-class-section", ClassSection);
 customElements.define('c-day-timeline', DayTimeline);
 customElements.define('c-week-calendar', WeekCalendar);
-
+customElements.define("c-add-equipment", addEquipment);

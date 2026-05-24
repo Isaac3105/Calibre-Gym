@@ -1,3 +1,23 @@
+<?php
+    require_once(__DIR__ . '/api/dbConnection.php');
+    require_once(__DIR__ . '/api/user.php');
+    
+    session_start();
+    
+    $user;    
+    $profilePicture = "";
+    $userRole = "";
+    if (isset($_SESSION["user_id"])) {
+        $userId = $_SESSION["user_id"];
+        $db = getDatabaseConnection();
+        $user = getUserById($db, $userId);
+        $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
+        $userRole = $user["role"] ?? "";
+    }
+    
+?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,7 +36,7 @@
 </head>
 
 <body>
-    <c-header></c-header>
+    <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
 
     <main id="homepage-main">
 
@@ -92,7 +112,7 @@
             <div class="content">
                 <h2 class="section-title">Start Training</h2>
                 <p id="desc">Ready to pump some iron?</p>
-                <c-button1 textvalue="Train" onclick="window.location.href='equipmentList.html';"/>
+                <c-button1 textvalue="Train" onclick="window.location.href='equipmentList_pov.php';"></c-button1>
                 
             </div>
             <img src="./images/gymPhoto.png" alt="Exercise machines section">

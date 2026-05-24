@@ -13,6 +13,25 @@ function getUserById($db, $id) {
   return $stmt->fetch();
 }
 
+function requireAdminJson(PDO $db): void {
+  if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+  }
+  if (!isset($_SESSION['user_id'])) {
+    http_response_code(403);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => 'Forbidden: sign in required']);
+    exit;
+  }
+  $user = getUserById($db, (int)$_SESSION['user_id']);
+  if (!is_array($user) || ($user['role'] ?? '') !== 'admin') {
+    http_response_code(403);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => 'Forbidden: admin access required']);
+    exit;
+  }
+}
+
 function getUserByUsername($db, $username) {
   $stmt = $db->prepare('SELECT * FROM users WHERE username = ?');
   $stmt->execute(array($username));
@@ -53,14 +72,32 @@ function deleteUser($db, $id) {
   return $stmt->execute(array($id));
 }
 
-function authenticateUser($db, $username, $password_hash) {
-  $stmt = $db->prepare('SELECT * FROM users WHERE (username = ? OR email = ?) AND active = 1');
-  $stmt->execute(array($username, $username));
+function deactivateUser($db, $id) {
+  $stmt = $db->prepare('UPDATE users
+                        SET active = 0, updated_at = datetime("now")
+                        WHERE id = ?');
+  return $stmt->execute(array($id));
+}
+
+function activateUser($db, $id) {
+  $stmt = $db->prepare('UPDATE users
+                        SET active = 1, updated_at = datetime("now")
+                        WHERE id = ?');
+  return $stmt->execute(array($id));
+}
+
+function authenticateUser($db, $username, $password) {
+  $stmt = $db->prepare('SELECT * FROM users WHERE (username = ? )');
+  $stmt->execute(array($username));
   $user = $stmt->fetch();
-  
-  if ($user && password_verify($password_hash, $user['password_hash'])) {
-    return $user;
+  if ($user && $password === $user['password_hash']) {
+    if ($user["active"]) {
+      return $user;
+    } else {
+      return 2;
+    }
+    
   }
-  return null;
+  return 1;
 }
 ?>

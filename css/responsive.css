@@ -3,6 +3,49 @@
     .unessential {
         display: none !important;
     }
+
+    /* Login Responsive */
+    #login-card {
+        padding: 2rem 1.5rem;
+        gap: 2rem;
+    }
+
+    #login-main h1 {
+        font-size: 2rem;
+        margin-top: 2em;
+    }
+
+    /* Sign Up Responsive */
+    #signin-card {
+        padding: 2rem 1.5rem;
+        gap: 2rem;
+    }
+    
+    #signin-main h1 {
+        font-size: 2rem;
+        margin-top: 2em;
+    }
+
+    /* Admin Dashboard Responsive */
+    #admin-dashboard-main h1 {
+        font-size: 2rem;
+        margin-top: 3em;
+    }
+
+    #admin-dashboard-card {
+        padding: 2rem 1.5rem;
+    }
+
+    #requests-table th, 
+    #requests-table td {
+        padding: 8px 10px;
+        font-size: 0.9rem;
+    }
+
+    #requests-table .actions {
+        flex-direction: column;
+        gap: 8px;
+    }
 }
 
 @media (min-width: 30em) {
@@ -101,6 +144,16 @@
 
     }
 
+    /* Login Responsive */
+    #login-main h1 {
+        font-size: 2.5rem;
+    }
+
+    /* Sign Up Responsive */
+    #signin-main h1 {
+        font-size: 2.5rem;
+    }
+
     /*Trainer List Responsive */
 
     #page-title {
@@ -127,6 +180,16 @@
     }
 
     
+
+    /* Admin Dashboard Responsive */
+    #admin-dashboard-main h1 {
+        font-size: 2.5rem;
+        margin-top: 3em;
+    }
+
+    #requests-table .actions {
+        flex-direction: row;
+    }
 
 }
 
@@ -210,6 +273,16 @@
         padding-right: 17em;
     }
 
+    /* Login Responsive */
+    #login-card {
+        padding: 4rem 3rem;
+    }
+
+    /* Signin Responsive */    
+    #signin-card {
+        padding: 4rem 3rem;
+    }
+
     /* TrainerList Responsive */
 
     #page-title {
@@ -245,5 +318,10 @@
         display: none;
     }
 
+
+    /* Admin Dashboard Responsive */
+    #admin-dashboard-card {
+        padding: 3rem 4rem;
+    }
 
 }

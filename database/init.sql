@@ -24,6 +24,21 @@ CREATE TABLE trainers (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- ADMIN REQUESTS (for approval of trainer/admin signups) --------------------
+
+CREATE TABLE requests (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id       INTEGER NOT NULL UNIQUE,
+  request_type  TEXT NOT NULL CHECK (request_type IN ('signUpTrainer','signUpAdmin')),
+  status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  rejection_reason TEXT,
+  requested_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  reviewed_at   TEXT,
+  reviewed_by   INTEGER,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (reviewed_by) REFERENCES users(id)
+);
+
 -- MEMBERSHIP PLANS -----------------------------------------------------------
 
 CREATE TABLE plans (
@@ -128,17 +143,19 @@ CREATE TABLE zones (
 
 CREATE TABLE equipment_types (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  zone_id     INTEGER NOT NULL,                 -- home zone for this type (Bench → free weights, etc.)
   name        TEXT NOT NULL UNIQUE,             -- "Treadmill"
   description TEXT,
   image_path  TEXT,                            -- e.g. 'images/treadmill.png'
-  image_alt   TEXT                             -- e.g. 'treadmill'
+  image_alt   TEXT,                             -- e.g. 'treadmill'
+  FOREIGN KEY (zone_id) REFERENCES zones(id) ON DELETE CASCADE
 );
 
 CREATE TABLE equipment_items (
   id               INTEGER PRIMARY KEY AUTOINCREMENT,
   equipment_type_id INTEGER NOT NULL,
   zone_id           INTEGER,                    -- NULL = unknown/unassigned
-  status           TEXT NOT NULL CHECK (status IN ('available','reserved','broken','maintenance')),
+  status           TEXT NOT NULL CHECK (status IN ('available','reserved','broken')),
   purchased_at      TEXT,
   FOREIGN KEY (equipment_type_id) REFERENCES equipment_types(id) ON DELETE CASCADE,
   FOREIGN KEY (zone_id) REFERENCES zones(id) ON DELETE SET NULL
