@@ -386,6 +386,128 @@ class addEquipment extends HTMLElement {
   }
 }
 
+class addCustomEquipment extends HTMLElement{
+  constructor(){
+    super();
+    this.customProperty = {
+      zoneId: '',
+      name: '',
+      description: '',
+      imgPath: "./images/imagePath.png",
+      imgAlt: ''
+    }
+  }
+  static get observedAttributes() {
+    return ['zoneId', 'name', 'description', 'imgPath', 'imgAlt', 'zones-json'];
+  }
+  connectedCallback() {
+    if (this.dataset.initialized === 'true') return;
+    this.dataset.initialized = 'true';
+    this.zoneId = this.getAttribute('zone-id') || '';
+    this.name = this.getAttribute('name') || '';
+    this.description = this.getAttribute('description') || '';
+    this.imgPath = this.getAttribute('image-path') || '';
+    this.imgAlt = this.getAttribute('image-alt') || '';
+    this.render();
+    this.querySelector('.add-custom-equipment__open')?.addEventListener('click', () => this.openDialog());
+    this.querySelector('.add--custom-equipment__form')?.addEventListener('submit', (e) => this.onSubmit(e));
+    this.querySelector('.add-custom-equipment__cancel')?.addEventListener('click', () => this.closeDialog());
+  }
+  attributeChangedCallback(name, _oldValue, newValue) {
+    if (name === 'zone-id') this.zoneId = newValue || '';
+    if(name === 'name') this.name = newValue || '';
+    if(name === 'description') this.description = newValue || '';
+    if(name === 'image-path') this.imgPath = newValue || '';
+    if(name === 'image-alt') this.imgAlt = newValue || '';
+  }
+  getEquipmentZones() {
+    const raw = this.getAttribute('zones-json');
+    if (!raw) return [];
+    try {
+      const zones = JSON.parse(raw);
+      return Array.isArray(zones) ? zones : [];
+    } catch {
+      return [];
+    }
+  }
+  escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  render(){}
+  openDialog() {
+    const dialog = this.querySelector('.add-custom-equipment__dialog');
+    const err = this.querySelector('.add-custom-equipment__error');
+    if (err) {
+      err.hidden = true;
+      err.textContent = '';
+    }
+    dialog?.showModal();
+  }
+  closeDialog() {
+    this.querySelector('.add-custom-equipment__dialog')?.close();
+  }
+  setError(message) {
+    const err = this.querySelector('.add-custom-equipment__error');
+    if (!err) return;
+    err.textContent = message;
+    err.hidden = !message;
+  }
+  async onSubmit(e) {
+    e.preventDefault();
+    this.setError('');
+
+    const form = e.target;
+    
+
+    if (!equipmentTypeId || !this.zoneId) {
+      this.setError('Select a type and zone.');
+      return;
+    }
+
+    const today = this.todayIso();
+    if (purchasedAt && purchasedAt > today) {
+      this.setError('A data de compra não pode ser posterior à data atual.');
+      return;
+    }
+
+    const submitBtn = form.querySelector('.add-equipment__submit');
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      const response = await fetch('./api/equipment_add_item.php', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          zone_id: Number(this.zoneId),
+          equipment_type_id: equipmentTypeId,
+          status,
+          purchased_at: purchasedAt,
+          client_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        this.setError(data.error || 'Could not add equipment.');
+        return;
+      }
+
+      if (data.item) this.appendInfoCard(data.item);
+      this.closeDialog();
+    } catch {
+      this.setError('Network error. Try again.');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  }
+}
+
 
 
 class InfoCard extends HTMLElement {
@@ -449,7 +571,7 @@ class InfoCard extends HTMLElement {
                   <p class="description">
                       ${this.escapeAttr(p.description)}
                   </p>
-                  <p class="purchase-date"><strong>Purchased:</strong> ${this.escapeAttr(p.purchasedDate)}</p>
+                  ${itemId !== null ? `<p class="purchase-date"><strong>Purchased:</strong> ${this.escapeAttr(p.purchasedDate)}</p>`: ''}
               </div>
           </div>
           ${deleteDialog}
