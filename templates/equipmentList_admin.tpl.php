@@ -1,7 +1,23 @@
 <?php
 declare(strict_types=1);
 
-function drawEquipmentList(array $zones): void { ?>
+function drawEquipmentList(array $zones): void {
+        $zonesMinimal = [];
+        foreach ($zones as $z) {
+          $zonesMinimal[] = [
+            'id' => (int)($z['id'] ?? 0),
+            'name' => (string)($z['name'] ?? ''),
+          ];
+        }
+        $zonesJson = htmlspecialchars(
+          json_encode(
+            $zonesMinimal,
+            JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+          ),
+          ENT_QUOTES,
+          'UTF-8'
+        );
+        ?>
 
     <main id="equip-main">
         <h1 class="page-title">Equipment List</h1>
@@ -12,6 +28,8 @@ function drawEquipmentList(array $zones): void { ?>
             <c-status status="broken"></c-status>
             <c-status status="reserved"></c-status>
         </section>
+
+        <c-add-custom-equipment zones-json="<?=$zonesJson?>"></c-add-custom-equipment>
 
         <?php foreach ($zones as $zone) {
           $zoneId = (int)($zone['id'] ?? 0);
