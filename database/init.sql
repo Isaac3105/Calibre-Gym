@@ -48,6 +48,8 @@ CREATE TABLE plans (
   monthly_fee_cents INTEGER NOT NULL CHECK (monthly_fee_cents >= 0),
   max_active_bookings INTEGER NOT NULL,          -- 1 | 5 | -1 (ou use NULL) para ilimitado
   max_classes_per_week INTEGER,                  -- NULL = ilimitado (ou definam)
+  max_concurrent_equipment_reservations INTEGER NOT NULL DEFAULT 0
+    CHECK (max_concurrent_equipment_reservations >= 0),  -- 0 = no equipment reservations; Sargento/Almirante > 0
   created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
