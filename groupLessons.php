@@ -24,8 +24,10 @@
         <c-header></c-header>
 
         <main id="grouplessons-main">
+            <c-back-button onclick="window.history.back();"></c-back-button>
             <h1 id="page-title">Classes</h1>
             <p id="page-desc">Check out our available classes</p>
+            
 
             <section id="class-sections">
                 <c-class-section 

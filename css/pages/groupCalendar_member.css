@@ -4,10 +4,18 @@
 }
 
 #groupcalendar-main #page-title {
-    font-size: 7vw;
+    font-size: clamp(2em, 6vw, 4em);
     font-weight: 600;
     color: var(--accent);
     text-align: center;
+}
+
+#groupcalendar-main .filter-form {
+    margin: 1em;
+}
+
+#groupcalendar-main .filter {
+    font-size: max(1.5vw, 0.7em);
 }
 
 #calendar c-day-timeline {

@@ -41,6 +41,44 @@ class BotaoBonitao extends HTMLElement {
     }
 }
 
+class BackButton extends HTMLElement {
+    constructor() {
+        super();
+        this.properties = {
+            textvalue: "Back",
+            onclick: null
+        };
+        this.buttonElement = document.createElement('button');
+        this.buttonElement.className = "back-button";
+    }
+
+    static observedAttributes = ["textvalue", "onclick"];
+
+    connectedCallback() {
+
+        if (!this.contains(this.buttonElement)) {
+            this.appendChild(this.buttonElement);
+        }
+        this.render();
+    }
+
+    attributeChangedCallback(name, oldValue, newValue) {
+        if (oldValue === newValue) return;
+
+        if (name === "textvalue") {
+            this.properties.textvalue = newValue;
+        } else if (name === "onclick") {
+            this.properties.onclick = newValue;
+        }
+        
+        this.render();
+    }
+
+    render() {
+        this.buttonElement.innerHTML = `&larr; ${this.properties.textvalue}`;
+        
+    }
+}
 
 
 
@@ -365,10 +403,10 @@ class DayTimeline extends HTMLElement {
 
         if (gridRow >= 1 && gridRow <= 7) {
           innerHtml += `
-            <div class="lesson-node" style="grid-column: ${startColumn} / span ${columnSpan}; grid-row: ${gridRow};">
+            <a class="lesson-node" href="lesson_member.php?lesson=${encodeURIComponent(lesson.id)}" style="grid-column: ${startColumn} / span ${columnSpan}; grid-row: ${gridRow};">
               <strong>${lesson.type}</strong>
-              <span>${timePart.substring(0, 5)} - ${endPart.substring(0, 5)}</span>
-            </div>
+              <span>${lesson.title}</span>
+            </a>
           `;
         }
       }
@@ -478,12 +516,12 @@ class WeekCalendar extends HTMLElement {
       ].filter(Boolean).join(' · ');
 
       gridHtml += `
-        <div class="wc-lesson${statusClass}"
-          style="grid-column: ${diffDays + 1}; grid-row: ${(startHour - startH) + 1} / span ${Math.max(1, endHour - startHour)};"
-          title="${lesson.title}${meta ? ' — ' + meta : ''}">
-          <strong>${lesson.short}</strong>
-          ${meta ? `<span>${meta}</span>` : ''}
-        </div>`;
+          <a class="wc-lesson${statusClass}" href="lesson_member.php?lesson=${encodeURIComponent(lesson.id)}"
+            style="grid-column: ${diffDays + 1}; grid-row: ${(startHour - startH) + 1} / span ${Math.max(1, endHour - startHour)};"
+            title="${lesson.title}${meta ? ' — ' + meta : ''}">
+            <strong>${lesson.short}</strong>
+            ${meta ? `<span>${meta}</span>` : ''}
+          </a>`;
     });
 
     gridHtml += `</div>`;
@@ -502,6 +540,7 @@ class WeekCalendar extends HTMLElement {
 
 
 customElements.define("c-button1", BotaoBonitao);
+customElements.define('c-back-button', BackButton);
 customElements.define("c-header", Header);
 customElements.define("c-footer", Footer);
 customElements.define("c-status", Status);

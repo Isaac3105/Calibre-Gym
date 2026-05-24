@@ -22,25 +22,64 @@
     <body>
         
         <?php
-        $date = date('Y-m-d');
-        $db = getDatabaseConnection();
-        if (isset($_GET['type'])) {
-            $selectedType = $_GET['type'];
-            $stmt = getGroupLessonsByTypeByKindInWeek($db, $selectedType, 'group', $date);
-        } else {
-            $selectedType = 'All';
-            $stmt = getGroupLessonsInWeek($db, $date);
-        }
-        
-        
-        $jsonData = json_encode($stmt->fetchAll());
-        
+            $date = date('Y-m-d');
+            $db = getDatabaseConnection();
+
+            $selectedTrainerId = isset($_GET['trainer_id']) ? $_GET['trainer_id'] : '';
+            $selectedType = isset($_GET['type']) ? $_GET['type'] : 'All';
+
+            if ($selectedTrainerId !== '') {
+                if ($selectedType !== 'All') {
+                    $stmt = getGroupLessonsByFilterAndTrainer($db, $selectedType, 'group', $date, $selectedTrainerId);
+                } else {
+                    $stmt = getGroupLessonsByTrainerInWeek($db, $selectedTrainerId, $date);
+                }
+            } else {
+                if ($selectedType !== 'All') {
+                    $stmt = getGroupLessonsByTypeByKindInWeek($db, $selectedType, 'group', $date);
+                } else {
+                    $stmt = getGroupLessonsInWeek($db, $date);
+                }
+            }
+
+            $trainerStmt = getTrainersWithLessonsInWeek($db, $date);
+            $trainers = $trainerStmt->fetchAll(PDO::FETCH_ASSOC);
+
+            $jsonData = json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
         ?>
 
         <c-header></c-header>
 
         <main id="groupcalendar-main">
-            <h1 id="page-title"><?= $selectedType ?></h1>
+            <c-back-button onclick="window.history.back();"></c-back-button>
+            <h1 id="page-title"><?= htmlspecialchars($selectedType, ENT_QUOTES, 'UTF-8') ?></h1>
+            <section id="filters">
+                <form method="GET" action="" class="filter-form">
+                    <?php if (isset($_GET['type'])): ?>
+                        <input type="hidden" name="type" value="<?= htmlspecialchars($_GET['type'], ENT_QUOTES, 'UTF-8') ?>">
+                    <?php endif; ?>
+                    
+                    <?php if (isset($_GET['date'])): ?>
+                        <input type="hidden" name="date" value="<?= htmlspecialchars($_GET['date'], ENT_QUOTES, 'UTF-8') ?>">
+                    <?php endif; ?>
+
+                    <div id="trainer-filter" class="filter">
+                        <label for="trainer-select" class="filter-label">Filter by Trainer:</label>
+                        <select name="trainer_id" id="trainer-select" onchange="this.form.submit()">
+                            <option value="">All Active Trainers</option>
+                            
+                            <?php foreach ($trainers as $trainer): ?>
+                                <?php $isSelected = ($trainer['id'] == $selectedTrainerId) ? 'selected' : ''; ?>
+                                <option value="<?= htmlspecialchars($trainer['id'], ENT_QUOTES, 'UTF-8') ?>" <?= $isSelected ?>>
+                                    <?= htmlspecialchars($trainer['name'], ENT_QUOTES, 'UTF-8') ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                </form>
+            </section>
+            
             <section id="calendar">
                 <c-day-timeline 
                     starthour="8" 

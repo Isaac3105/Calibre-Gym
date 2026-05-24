@@ -200,7 +200,7 @@ footer a {
   display: none;
 }
 
-/* Button Component */
+/* Button1 Component */
 
 .button1 {
     font-weight: 700;
@@ -240,6 +240,38 @@ footer a {
     color: var(--text-main);
     letter-spacing: 1px;
     box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+}
+
+/* back button component */
+
+c-back-button {
+    display: inline-block;
+}
+
+.back-button {
+    background-color: var(--card-bg);
+    color: var(--accent);
+    border: 1px solid var(--bg-dark);
+    padding: min(0.5rem, 2.2vw) min(0.8rem, 4.2vw);
+    margin: 0.4em;
+    margin-left: 7vw;
+    font-size: clamp(0.8rem, 2.2vw, 1.8rem);
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.back-button:hover {
+    background-color: var(--bg-dark);
+    color: var(--accent-bright);
+    border-color: var(--card-bg);
+    transform: translateX(-2px);
+}
+.back-button:active {
+    transform: translateX(0);
 }
 
 /* class section component */
@@ -378,6 +410,7 @@ c-day-timeline {
 
 .lesson-node {
     z-index: 1;
+    text-decoration: none;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -396,6 +429,10 @@ c-day-timeline {
 .lesson-node strong {
     font-weight: bold;
     margin-bottom: 2px;
+}
+
+.lesson-node span {
+  color: var(--text-dim);
 }
 
 /* vertical timeline component */
@@ -458,6 +495,7 @@ c-week-calendar {
 .wc-time-axis {
   display: grid;
   padding-right: 6px;
+  
 }
 
 .wc-time-label {
@@ -492,8 +530,11 @@ c-week-calendar {
   z-index: 2;
 }
 
+
+
 .wc-lesson {
   z-index: 3;
+  text-decoration: none;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
