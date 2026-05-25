@@ -34,7 +34,7 @@ if (isset($_SESSION["user_id"])) {
                 <?php if (isset($_GET['error']) && $_GET['error'] == 1): ?>
                     <div class="error-message">Invalid username or password. Please try again.</div>
                 <?php elseif (isset($_GET['error']) && $_GET['error'] == 2): ?>
-                    <div class="error-message">Your account creation in under review. Please try again later.</div>
+                    <div class="error-message">Your account in under review. Please try again later.</div>
                 <?php endif; ?>
                 
                 <div class="form-group">

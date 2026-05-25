@@ -9,14 +9,28 @@
         exit();
     }
 
-    $userId = (int)$_SESSION['user_id'];
+    $loggedInUserId = (int)$_SESSION['user_id'];
     $db = getDatabaseConnection();
-    $user = getUserById($db, $userId);
-    if (!is_array($user)) {
+    $loggedInUser = getUserById($db, $loggedInUserId);
+    if (!is_array($loggedInUser)) {
         header('Location: ./logIn.php');
         exit();
     }
 
+    $targetUserId = $loggedInUserId;
+    if (isset($_GET['id'])) {
+        $targetUserId = (int)$_GET['id'];
+    }
+
+    $permission = ($loggedInUser['role'] === 'admin' || $loggedInUserId === $targetUserId);
+    
+    $user = getUserById($db, $targetUserId);
+    if (!is_array($user)) {
+        header('Location: ./index.php');
+        exit();
+    }
+
+    $loggedInProfilePicture = $loggedInUser['photo_path'] ?? './images/profilePlaceholder.png';
     $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
 
     $role = $user['role'] ?? '';
@@ -27,11 +41,11 @@
 
     if ($role === 'trainer') {
         $stmt = $db->prepare('SELECT bio, specializations, certifications FROM trainers WHERE user_id = ?');
-        $stmt->execute([$userId]);
+        $stmt->execute([$targetUserId]);
         $trainerData = $stmt->fetch();
     } elseif ($role === 'member') {
         $stmt = $db->prepare('SELECT m.plan_id, p.name as plan_name FROM members m JOIN plans p ON m.plan_id = p.id WHERE m.user_id = ?');
-        $stmt->execute([$userId]);
+        $stmt->execute([$targetUserId]);
         $memberData = $stmt->fetch() ?: [];
         $planName = $memberData['plan_name'] ?? '';
 
@@ -75,12 +89,29 @@
             popUp.close();
           }
         });
+
+        <?php if (isset($_GET['error']) && ($_GET['error'] === 'email_taken' || $_GET['error'] === 'username_taken')): ?>
+        popUp.showModal();
+        <?php endif; ?>
+
+        <?php if ($permission): ?>
+        const userPhoto = document.getElementById("user-photo");
+        const profilePhotoInput = document.getElementById("profile_photo");
+
+        userPhoto.style.cursor = 'pointer';
+        userPhoto.title = 'Click to update profile photo';
+        
+        userPhoto.addEventListener('click', () => {
+          profilePhotoInput.click();
+          popUp.showModal();
+        });
+        <?php endif; ?>
       });
     </script>
 </head>
 
 <body>
-  <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$role?>"></c-header>
+  <c-header profilePhoto="<?=$loggedInProfilePicture?>" userRole="<?=$loggedInUser['role']?>"></c-header>
 
   <main id="profile-main">
     <h1>Profile</h1>
@@ -93,13 +124,15 @@
           <h2 id="profile-name"><?=htmlspecialchars($user['name'])?></h2>
           <h3><?=htmlspecialchars($user['role'])?></h3>
           <p id="bio">
-            User Profile for <?=htmlspecialchars($user['username'])?>
+            <?php if($role === 'admin') : ?>User Profile for <?=htmlspecialchars($user['username'])?><?php endif; ?>
+            <?php if($role === 'trainer') : ?><?=htmlspecialchars($trainerData['bio'])?><?php endif; ?>
+            <?php if($role === 'member') : ?>Member Profile for <?=htmlspecialchars($user['username'])?><?php endif; ?>
           </p>
         </section>
       </article>
       <section id="profile-stats" aria-label="Professional details">
-        <section id="specializations">
-          <h4 id="specializations-title">Account Details:</h4>
+        <section id="account-details">
+          <h4>Account Details:</h4>
           <ul>
             <li>Email: <?=htmlspecialchars($user['email'])?></li>
             <li>Phone: <?=htmlspecialchars($user['phone'] ?? 'N/A')?></li>
@@ -108,6 +141,15 @@
             <?php endif; ?>
           </ul>
         </section>
+        <?php if ($role === 'trainer'): ?>
+        <section id="trainer-details">
+          <h4>Trainer Specs:</h4>
+          <ul>
+            <li>Specializations: <?=htmlspecialchars($trainerData['specializations'] ?? 'None specified')?></li>
+            <li>Certifications: <?=htmlspecialchars($trainerData['certifications'] ?? 'None specified')?></li>
+          </ul>
+        </section>
+        <?php endif; ?>
       </section>
       <section id="profile-details" aria-labelledby="contact-title">
         <h2 id="contact-title">Get in contact</h2>
@@ -118,14 +160,29 @@
           <dd><?=htmlspecialchars($user['phone'] ?? 'N/A')?></dd>
         </dl>
       </section>
+      <?php if ($permission): ?>
       <div id="edit-profile">
         <button id="edit-profile-button" class="button1">Edit</button>
         <dialog id="edit-pop-up">
-          <form action="php/edit_profile_action.php" id="edit-profile-form" method="POST">
+          <form action="php/edit_profile_action.php" id="edit-profile-form" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="user_id" value="<?=$targetUserId?>">
             <h2>Edit Profile</h2>
+            <?php if (isset($_GET['error']) && $_GET['error'] === 'email_taken'): ?>
+                <div class="error-message">This email is already in use by another account.</div>
+            <?php elseif (isset($_GET['error']) && $_GET['error'] === 'username_taken'): ?>
+                <div class="error-message">This username is already in use by another account.</div>
+            <?php endif; ?>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Edit your username" value="<?=htmlspecialchars($user['username'] ?? '')?>" required>
+            </div>
             <div class="form-group">
                 <label for="email">Email</label>
                 <input type="text" id="email" name="email" placeholder="Edit your email" value="<?=htmlspecialchars($user['email'] ?? '')?>" required>
+            </div>
+            <div class="form-group">
+                <label for="profile_photo">Profile Photo</label>
+                <input type="file" id="profile_photo" name="profile_photo" accept="image/png, image/jpeg, image/gif">
             </div>
             <?php if($role === "trainer") : ?>
               <div id="trainer-fields" style="display: flex">
@@ -173,6 +230,7 @@
           </form>
         </dialog>
       </div>
+      <?php endif; ?>
     </section>
   </main>
   

@@ -5,20 +5,55 @@ require_once(__DIR__ . '/../api/dbConnection.php');
 require_once(__DIR__ . '/../api/user.php');
 require_once(__DIR__ . '/../api/member.php');
 require_once(__DIR__ . '/../api/trainer.php');
+require_once(__DIR__ . '/../api/upload.php');
 
 if (!isset($_SESSION["user_id"])) {
     header('Location: ../logIn.php');
     exit();
 }
 
+$loggedInUserId = (int)$_SESSION["user_id"];
 $db = getDatabaseConnection();
-$user = getUserById($db, $_SESSION["user_id"]);
+$loggedInUser = getUserById($db, $loggedInUserId);
+
+$targetUserId = $loggedInUserId;
+if (isset($_POST['user_id']) && $loggedInUser['role'] === 'admin') {
+    $targetUserId = (int)$_POST['user_id'];
+}
+
+$user = getUserById($db, $targetUserId);
+if (!$user) {
+    header('Location: ../index.php');
+    exit();
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = $_POST['email'] ?? $user['email'];
-    $phone = $_POST['phone'] ?? $user['phone'];
+    $username = trim($_POST['username'] ?? $user['username']);
+    $email = trim($_POST['email'] ?? $user['email']);
+    $phone = trim($_POST['phone'] ?? $user['phone']);
     
-    updateUser($db, $user['id'], $user['name'], $email, $phone);
+    $stmt = $db->prepare('SELECT id FROM users WHERE email = ? AND id != ?');
+    $stmt->execute([$email, $user['id']]);
+    if ($stmt->fetch()) {
+        $queryString = ($targetUserId === $loggedInUserId) ? '?error=email_taken' : '?id=' . $targetUserId . '&error=email_taken';
+        header('Location: ../profile.php' . $queryString);
+        exit();
+    }
+    
+    $stmt = $db->prepare('SELECT id FROM users WHERE username = ? AND id != ?');
+    $stmt->execute([$username, $user['id']]);
+    if ($stmt->fetch()) {
+        $queryString = ($targetUserId === $loggedInUserId) ? '?error=username_taken' : '?id=' . $targetUserId . '&error=username_taken';
+        header('Location: ../profile.php' . $queryString);
+        exit();
+    }
+    
+    updateUser($db, $user['id'], $user['name'], $username, $email, $phone);
+    
+    $photoPath = uploadImage($_FILES['profile_photo'] ?? null, 'images/users/', 'user_' . $user['id'], $user['photo_path']);
+    if ($photoPath !== null) {
+        updateUserPhoto($db, $user['id'], $photoPath);
+    }
     
     if (!empty($_POST['password'])) {
         updateUserPassword($db, $user['id'], $_POST['password']);
@@ -31,6 +66,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-header('Location: ../profile.php');
+if ($targetUserId === $loggedInUserId) {
+    header('Location: ../profile.php');
+} else {
+    header('Location: ../profile.php?id=' . $targetUserId);
+}
 exit();
 ?>
