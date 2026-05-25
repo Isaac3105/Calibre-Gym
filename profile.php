@@ -88,7 +88,7 @@
           }
         });
 
-        <?php if (isset($_GET['error']) && $_GET['error'] === 'email_taken'): ?>
+        <?php if (isset($_GET['error']) && ($_GET['error'] === 'email_taken' || $_GET['error'] === 'username_taken')): ?>
         popUp.showModal();
         <?php endif; ?>
       });
@@ -137,15 +137,25 @@
       <div id="edit-profile">
         <button id="edit-profile-button" class="button1">Edit</button>
         <dialog id="edit-pop-up">
-          <form action="php/edit_profile_action.php" id="edit-profile-form" method="POST">
+          <form action="php/edit_profile_action.php" id="edit-profile-form" method="POST" enctype="multipart/form-data">
             <input type="hidden" name="user_id" value="<?=$targetUserId?>">
             <h2>Edit Profile</h2>
             <?php if (isset($_GET['error']) && $_GET['error'] === 'email_taken'): ?>
-                <div class="error-message" style="margin-bottom: 1rem;">This email is already in use by another account.</div>
+                <div class="error-message">This email is already in use by another account.</div>
+            <?php elseif (isset($_GET['error']) && $_GET['error'] === 'username_taken'): ?>
+                <div class="error-message">This username is already in use by another account.</div>
             <?php endif; ?>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Edit your username" value="<?=htmlspecialchars($user['username'] ?? '')?>" required>
+            </div>
             <div class="form-group">
                 <label for="email">Email</label>
                 <input type="text" id="email" name="email" placeholder="Edit your email" value="<?=htmlspecialchars($user['email'] ?? '')?>" required>
+            </div>
+            <div class="form-group">
+                <label for="profile_photo">Profile Photo</label>
+                <input type="file" id="profile_photo" name="profile_photo" accept="image/png, image/jpeg, image/gif">
             </div>
             <?php if($role === "trainer") : ?>
               <div id="trainer-fields" style="display: flex">

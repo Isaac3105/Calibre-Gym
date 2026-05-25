@@ -27,6 +27,7 @@ if (!$user) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = trim($_POST['username'] ?? $user['username']);
     $email = trim($_POST['email'] ?? $user['email']);
     $phone = trim($_POST['phone'] ?? $user['phone']);
     
@@ -38,7 +39,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
     
-    updateUser($db, $user['id'], $user['name'], $email, $phone);
+    $stmt = $db->prepare('SELECT id FROM users WHERE username = ? AND id != ?');
+    $stmt->execute([$username, $user['id']]);
+    if ($stmt->fetch()) {
+        $queryString = ($targetUserId === $loggedInUserId) ? '?error=username_taken' : '?id=' . $targetUserId . '&error=username_taken';
+        header('Location: ../profile.php' . $queryString);
+        exit();
+    }
+    
+    updateUser($db, $user['id'], $user['name'], $username, $email, $phone);
+    
+    if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
+        $uploadDir = __DIR__ . '/../images/users/';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0777, true);
+        }
+        $fileExtension = strtolower(pathinfo($_FILES['profile_photo']['name'], PATHINFO_EXTENSION));
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
+        if (in_array($fileExtension, $allowedExtensions)) {
+            $newFileName = 'user_' . $user['id'] . '_' . time() . '.' . $fileExtension;
+            $destination = $uploadDir . $newFileName;
+            if (move_uploaded_file($_FILES['profile_photo']['tmp_name'], $destination)) {
+                $photoPath = './images/users/' . $newFileName;
+                if (!empty($user["photo_path"])) {
+                    if (file_exists(__DIR__ . '/../' . $user["photo_path"])) {
+                        unlink(__DIR__ . '/../' . $user["photo_path"]);
+                    }
+                }
+                updateUserPhoto($db, $user['id'], $photoPath);
+            }
+        }
+    }
     
     if (!empty($_POST['password'])) {
         updateUserPassword($db, $user['id'], $_POST['password']);
