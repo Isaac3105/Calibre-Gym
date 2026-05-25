@@ -169,6 +169,21 @@
         padding-bottom: 5%;
     }
 
+    /*UserOverview Responsive */
+
+    #users-list-main > h1 {
+        font-size: 3rem;
+    }
+
+    #users-list-main > p {
+        font-size: 1.5rem;
+    }
+
+    #user-list-main {
+        padding-top: 9em;
+        padding-bottom: 5%;
+    }
+
     /* Admin Dashboard Responsive */
     #admin-dashboard-main h1 {
         font-size: 2.5rem;
@@ -282,6 +297,21 @@
     }
 
     #trainerlist-main {
+        padding-top: 9em;
+        padding-bottom: 5%;
+    }
+
+    /* UserOverview Responsive */
+
+    #users-list-main > h1 {
+        font-size: 3rem;
+    }
+
+    #users-list-main > p {
+        font-size: 1.5rem;
+    }
+
+    #user-list-main {
         padding-top: 9em;
         padding-bottom: 5%;
     }

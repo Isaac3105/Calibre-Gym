@@ -1,0 +1,108 @@
+#users-list-main {
+    padding-top: 7em;
+    padding-bottom: 5%;
+}
+
+#users-list-main > h1 {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-align: center;
+}
+
+#users-list-main > p {
+    font-size: 1.2rem;
+    color: var(--text-main);
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+#users-list {
+    background: linear-gradient(120deg, var(--card-bg), var(--card-bg-dim), var(--card-bg));
+    border: 2px solid var(--border-subtle);
+    border-radius: 1em;
+    box-shadow: var(--shadow-card);
+    padding: 3rem 2rem;
+    width: 80%;
+    justify-content: center;
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    gap: 1rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.user-overview-card {
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    background: linear-gradient(180deg, var(--card-bg) 0%, var(--card-bg-dim) 100%);
+    box-shadow: var(--shadow-card);
+    width: 280px;
+    height: 520px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    text-align: center;
+    cursor: pointer;
+}
+
+.user-overview-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-accent);
+    border-color: var(--border-accent);
+}
+
+.user-photo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 0 auto 1rem auto;
+    border: 2px solid var(--accent);
+    display: block;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-info h3 {
+    font-size: 1.2rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;  
+    overflow: hidden;
+}
+
+.user-info p {
+    margin: 0.25rem 0;
+    font-size: 0.9rem;
+    color: var(--text-dim);
+}
+
+.user-info strong {
+    color: var(--text-main);
+}
+
+.user-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.user-actions form {
+    margin: 0;
+    width: 100%;
+}
+
+.user-actions button {
+    width: 100%;
+}
