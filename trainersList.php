@@ -48,12 +48,13 @@
                 <?php 
 
                     foreach( $trainers as $trainer) {
+                        $photoPath = $trainer['photo_path'] ? $trainer['photo_path'] : './images/profilePlaceholder.png';
                         echo '
                         <a href="profile.php?id=' . $trainer['id'] . '" class="trainer-link">
                             <c-info-card class="trainer-card" 
                                 title="' . $trainer['name'] . '" 
                                 description="' . $trainer['bio'] . '" 
-                                image="' . $trainer['photo_path'] . '"
+                                img="' . $photoPath . '"
                                 status="none">
                             </c-info-card>
                         </a>

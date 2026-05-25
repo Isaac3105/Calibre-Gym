@@ -1,44 +1,90 @@
 class BotaoBonitao extends HTMLElement {
-    constructor() {
-        super();
-        this.properties = {
-            textvalue: "TEXT HERE",
-            onclick: null
-        };
-        this.buttonElement = document.createElement('button');
-        this.buttonElement.className = "button1";
+  constructor() {
+    super();
+    this.properties = {
+      textvalue: "TEXT HERE",
+      onclick: null
+    };
+    this.buttonElement = document.createElement('button');
+    this.buttonElement.className = "button1";
+  }
+
+  static observedAttributes = ["textvalue", "onclick"];
+
+  connectedCallback() {
+    if (!this.contains(this.buttonElement)) {
+      this.appendChild(this.buttonElement);
+    }
+    this.render();
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (oldValue === newValue) return;
+
+    if (name === "textvalue") {
+      this.properties.textvalue = newValue;
+    } else if (name === "onclick") {
+      this.properties.onclick = newValue;
     }
 
-    static observedAttributes = ["textvalue", "onclick"];
+    this.render();
+  }
 
-    connectedCallback() {
-        if (!this.contains(this.buttonElement)) {
-            this.appendChild(this.buttonElement);
-        }
-        this.render();
+  render() {
+    this.buttonElement.textContent = this.properties.textvalue;
+
+    this.buttonElement.onclick = () => {
+      if (this.properties.onclick) {
+        new Function(this.properties.onclick).call(this);
+      }
+    };
+  }
+}
+
+
+
+
+class BotaoBonitinho extends HTMLElement {
+  constructor() {
+    super();
+    this.properties = {
+      textvalue: "TEXT HERE",
+      onclick: null
+    };
+    this.buttonElement = document.createElement('button');
+    this.buttonElement.className = "button2";
+  }
+
+  static observedAttributes = ["textvalue", "onclick"];
+
+  connectedCallback() {
+    if (!this.contains(this.buttonElement)) {
+      this.appendChild(this.buttonElement);
+    }
+    this.render();
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (oldValue === newValue) return;
+
+    if (name === "textvalue") {
+      this.properties.textvalue = newValue;
+    } else if (name === "onclick") {
+      this.properties.onclick = newValue;
     }
 
-    attributeChangedCallback(name, oldValue, newValue) {
-        if (oldValue === newValue) return;
+    this.render();
+  }
 
-        if (name === "textvalue") {
-            this.properties.textvalue = newValue;
-        } else if (name === "onclick") {
-            this.properties.onclick = newValue;
-        }
-        
-        this.render();
-    }
+  render() {
+    this.buttonElement.textContent = this.properties.textvalue;
 
-    render() {
-        this.buttonElement.textContent = this.properties.textvalue;
-        
-        this.buttonElement.onclick = () => {
-            if (this.properties.onclick) {
-                new Function(this.properties.onclick).call(this);
-            }
-        };
-    }
+    this.buttonElement.onclick = () => {
+      if (this.properties.onclick) {
+        new Function(this.properties.onclick).call(this);
+      }
+    };
+  }
 }
 
 class BackButton extends HTMLElement {
@@ -114,8 +160,8 @@ class Header extends HTMLElement {
 
   render() {
     if (this.properties.profilePhoto !== "") {
-      const adminOption = this.properties.userRole === 'admin' 
-        ? `<a href="./adminDashboard.php" class="dropdown-item">View Account Requests</a>` 
+      const adminOption = this.properties.userRole === 'admin'
+        ? `<a href="./adminDashboard.php" class="dropdown-item">View Account Requests</a>`
         : '';
 
       this.innerHTML = `
@@ -159,7 +205,7 @@ class Header extends HTMLElement {
   setupDropdown() {
     const btn = this.querySelector('#user-menu-btn');
     const dropdown = this.querySelector('#user-dropdown');
-    
+
     if (btn && dropdown) {
       btn.addEventListener('click', () => {
         dropdown.classList.toggle('hidden');
@@ -212,8 +258,8 @@ class Status extends HTMLElement {
     this.render();
   }
 
-  attributeChangedCallback(name, oldValue, newValue){
-    if(name === "status"){
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (name === "status") {
       this.customProperty.status = newValue;
     }
     this.render();
@@ -423,6 +469,173 @@ class addEquipment extends HTMLElement {
   }
 }
 
+class addCustomEquipment extends HTMLElement {
+  static get observedAttributes() {
+    return ['zones-json'];
+  }
+
+  connectedCallback() {
+    if (this.dataset.initialized === 'true') return;
+    this.dataset.initialized = 'true';
+    this.render();
+    this.bind();
+  }
+
+  attributeChangedCallback(name) {
+    if (name !== 'zones-json' || this.dataset.initialized !== 'true') return;
+    this.render();
+    this.bind();
+  }
+
+  bind() {
+    this.querySelector('.add-custom-equipment__open')?.addEventListener('click', () => this.openDialog());
+    this.querySelector('.add-custom-equipment__form')?.addEventListener('submit', (e) => this.onSubmit(e));
+    this.querySelector('.add-custom-equipment__cancel')?.addEventListener('click', () => this.closeDialog());
+  }
+
+  getEquipmentZones() {
+    const raw = this.getAttribute('zones-json');
+    if (!raw) return [];
+    try {
+      const zones = JSON.parse(raw);
+      return Array.isArray(zones) ? zones : [];
+    } catch {
+      return [];
+    }
+  }
+
+  escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  render() {
+    const zones = this.getEquipmentZones();
+    const zoneOptions = zones.length === 0
+      ? '<option value="">No zones</option>'
+      : zones
+        .filter((z) => z && Number(z.id) > 0)
+        .map((z) => `<option value="${Number(z.id)}">${this.escapeHtml(z.name ?? '')}</option>`)
+        .join('');
+
+    this.innerHTML = `
+      <div class="add-custom-equipment">
+        <button type="button" class="add-custom-equipment__open button1">Add equipment type</button>
+        <dialog class="add-custom-equipment__dialog">
+          <form class="add-custom-equipment__form" method="dialog">
+            <h3 class="add-custom-equipment__title">New equipment type</h3>
+            <p class="add-custom-equipment__error" hidden></p>
+            <label class="add-custom-equipment__field">
+              <span>Zone</span>
+              <select name="zone_id" required ${zones.length === 0 ? 'disabled' : ''}>
+                <option value="">Select a zone</option>
+                ${zoneOptions}
+              </select>
+            </label>
+            <label class="add-custom-equipment__field">
+              <span>Name</span>
+              <input type="text" name="name" required maxlength="200" autocomplete="off" />
+            </label>
+            <label class="add-custom-equipment__field">
+              <span>Description</span>
+              <textarea name="description" rows="3" maxlength="2000"></textarea>
+            </label>
+            <label class="add-custom-equipment__field">
+              <span>Image path</span>
+              <input type="text" name="image_path" maxlength="500" placeholder="images/example.png" />
+            </label>
+            <label class="add-custom-equipment__field">
+              <span>Image alt</span>
+              <input type="text" name="image_alt" maxlength="200" />
+            </label>
+            <div class="add-custom-equipment__actions">
+              <button type="button" class="add-custom-equipment__cancel button1">Cancel</button>
+              <button type="submit" class="add-custom-equipment__submit button1" ${zones.length === 0 ? 'disabled' : ''}>Save</button>
+            </div>
+          </form>
+        </dialog>
+      </div>
+    `;
+  }
+
+  openDialog() {
+    const dialog = this.querySelector('.add-custom-equipment__dialog');
+    const err = this.querySelector('.add-custom-equipment__error');
+    if (err) {
+      err.hidden = true;
+      err.textContent = '';
+    }
+    dialog?.showModal();
+  }
+
+  closeDialog() {
+    this.querySelector('.add-custom-equipment__dialog')?.close();
+  }
+
+  setError(message) {
+    const err = this.querySelector('.add-custom-equipment__error');
+    if (!err) return;
+    err.textContent = message;
+    err.hidden = !message;
+  }
+
+  async onSubmit(e) {
+    e.preventDefault();
+    this.setError('');
+
+    const form = e.target;
+    const zoneId = Number(form.zone_id.value);
+    const name = (form.name.value || '').trim();
+    const description = (form.description.value || '').trim();
+    const imagePath = (form.image_path.value || '').trim();
+    const imageAlt = (form.image_alt.value || '').trim();
+
+    if (!zoneId) {
+      this.setError('Select a zone.');
+      return;
+    }
+    if (!name) {
+      this.setError('Name is required.');
+      return;
+    }
+
+    const submitBtn = form.querySelector('.add-custom-equipment__submit');
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      const response = await fetch('./api/equipment_add_custom_item.php', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          zone_id: zoneId,
+          name,
+          description: description || null,
+          image_path: imagePath || null,
+          image_alt: imageAlt || null,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        this.setError(data.error || 'Could not create equipment type.');
+        return;
+      }
+
+      this.closeDialog();
+      window.location.reload();
+    } catch {
+      this.setError('Network error. Try again.');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  }
+}
+
 
 
 class InfoCard extends HTMLElement {
@@ -486,7 +699,7 @@ class InfoCard extends HTMLElement {
                   <p class="description">
                       ${this.escapeAttr(p.description)}
                   </p>
-                  <p class="purchase-date"><strong>Purchased:</strong> ${this.escapeAttr(p.purchasedDate)}</p>
+                  ${itemId !== null ? `<p class="purchase-date"><strong>Purchased:</strong> ${this.escapeAttr(p.purchasedDate)}</p>`: ''}
               </div>
           </div>
           ${deleteDialog}
@@ -888,6 +1101,7 @@ class WeekCalendar extends HTMLElement {
 
 customElements.define("c-button1", BotaoBonitao);
 customElements.define('c-back-button', BackButton);
+customElements.define("c-button2", BotaoBonitinho);
 customElements.define("c-header", Header);
 customElements.define("c-footer", Footer);
 customElements.define("c-status", Status);
@@ -896,3 +1110,4 @@ customElements.define("c-class-section", ClassSection);
 customElements.define('c-day-timeline', DayTimeline);
 customElements.define('c-week-calendar', WeekCalendar);
 customElements.define("c-add-equipment", addEquipment);
+customElements.define("c-add-custom-equipment", addCustomEquipment);
