@@ -5,6 +5,7 @@ require_once(__DIR__ . '/../api/dbConnection.php');
 require_once(__DIR__ . '/../api/user.php');
 require_once(__DIR__ . '/../api/member.php');
 require_once(__DIR__ . '/../api/trainer.php');
+require_once(__DIR__ . '/../api/upload.php');
 
 if (!isset($_SESSION["user_id"])) {
     header('Location: ../logIn.php');
@@ -49,26 +50,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     updateUser($db, $user['id'], $user['name'], $username, $email, $phone);
     
-    if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
-        $uploadDir = __DIR__ . '/../images/users/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0777, true);
-        }
-        $fileExtension = strtolower(pathinfo($_FILES['profile_photo']['name'], PATHINFO_EXTENSION));
-        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
-        if (in_array($fileExtension, $allowedExtensions)) {
-            $newFileName = 'user_' . $user['id'] . '_' . time() . '.' . $fileExtension;
-            $destination = $uploadDir . $newFileName;
-            if (move_uploaded_file($_FILES['profile_photo']['tmp_name'], $destination)) {
-                $photoPath = './images/users/' . $newFileName;
-                if (!empty($user["photo_path"])) {
-                    if (file_exists(__DIR__ . '/../' . $user["photo_path"])) {
-                        unlink(__DIR__ . '/../' . $user["photo_path"]);
-                    }
-                }
-                updateUserPhoto($db, $user['id'], $photoPath);
-            }
-        }
+    $photoPath = uploadImage($_FILES['profile_photo'] ?? null, 'images/users/', 'user_' . $user['id'], $user['photo_path']);
+    if ($photoPath !== null) {
+        updateUserPhoto($db, $user['id'], $photoPath);
     }
     
     if (!empty($_POST['password'])) {
