@@ -5,7 +5,7 @@ function drawEquipmentList(array $zones): void { ?>
 
     <main id="equip-main">
         <h1 class="page-title">Equipment List</h1>
-        <h3 class="page-description">Encontre todos os nossos equipamentos aqui.</h3>
+        <h3 class="page-description">Find all of our equipments here!</h3>
         <section class="section-status">
             <h3>Status: </h3>
             <c-status status="available"></c-status>
