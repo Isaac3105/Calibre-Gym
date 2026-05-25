@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 require_once(__DIR__ . '/api/dbConnection.php');
 require_once(__DIR__ . '/api/user.php');
-require_once(__DIR__ . '/api/equipment_reservation_config.php');
 require_once(__DIR__ . '/api/equipment.class.php');
+require_once(__DIR__ . '/api/equipment_reservation_config.php');
 
 require_once(__DIR__ . '/templates/common.tpl.php');
 require_once(__DIR__ . '/templates/equipmentList_pov.tpl.php');
@@ -30,47 +30,51 @@ if (isset($_SESSION['user_id']) && is_array($user) && (($user['role'] ?? '') ===
   exit;
 }
 
-$zones = EquipmentRepository::getEquipmentByZone($db);
+$canReserve = false;
+$maxConcurrent = 0;
+$planInfo = null;
+$userId = null;
+$myReservations = [];
 
-$viewerId = isset($_SESSION['user_id']) && is_array($user) ? (int)$user['id'] : null;
-$eligibility = EquipmentRepository::getEquipmentReservationEligibilityForUser($db, is_array($user) ? $user : null);
+if (is_array($user)) {
+  $userId = (int)$user['id'];
+  $role = (string)($user['role'] ?? '');
+  $active = ((int)($user['active'] ?? 0)) === 1;
 
-$itemIds = [];
-foreach ($zones as $z) {
-  foreach ($z['items'] ?? [] as $it) {
-    $itemIds[] = (int)($it['id'] ?? 0);
-  }
-}
-$coverage = EquipmentRepository::getActiveEquipmentReservationCoverageNowByItems($db, $itemIds);
-
-foreach ($zones as &$zone) {
-  foreach ($zone['items'] as &$item) {
-    $iid = (int)($item['id'] ?? 0);
-    $phys = (string)($item['status'] ?? '');
-    $cov = $coverage[$iid] ?? null;
-    if ($phys === 'broken') {
-      $item['pov_display_status'] = 'broken';
-      $item['pov_hold'] = 'none';
-    } elseif ($cov !== null) {
-      $item['pov_display_status'] = 'reserved';
-      $item['pov_hold'] = ($viewerId !== null && $cov['member_id'] === $viewerId) ? 'self' : 'other';
-    } else {
-      $item['pov_display_status'] = 'available';
-      $item['pov_hold'] = 'none';
+  if ($active && $role === 'trainer') {
+    $canReserve = true;
+    $maxConcurrent = EQUIPMENT_RESERVATION_TRAINER_MAX_CONCURRENT;
+  } elseif ($active && $role === 'member') {
+    $planInfo = EquipmentRepository::getMemberPlanInfo($db, $userId);
+    if ($planInfo !== null && $planInfo['max_concurrent'] > 0) {
+      $canReserve = true;
+      $maxConcurrent = $planInfo['max_concurrent'];
     }
   }
-  unset($item);
-}
-unset($zone);
 
-$reservationUi = [
-  'viewer_logged_in' => $viewerId !== null,
-  'can_reserve' => $eligibility['can_reserve'],
-  'max_concurrent' => $eligibility['max_concurrent'],
-  'role' => $eligibility['role'],
+  if ($canReserve) {
+    $allMine = EquipmentRepository::listEquipmentReservationsForUser($db, $userId, false);
+    $nowStr = (new DateTimeImmutable('now'))->format('Y-m-d H:i:s');
+    $myReservations = array_values(array_filter(
+      $allMine,
+      static fn(array $r): bool => isset($r['ends_at']) && (string)$r['ends_at'] > $nowStr
+    ));
+  }
+}
+
+$zones = EquipmentRepository::getEquipmentByZone($db);
+$currentReservations = EquipmentRepository::getCurrentReservationsByItem($db, $userId);
+
+$viewer = [
+  'logged_in' => is_array($user),
+  'role' => $userRole,
+  'user_id' => $userId,
+  'can_reserve' => $canReserve,
+  'max_concurrent' => $maxConcurrent,
+  'plan_info' => $planInfo,
 ];
 
 drawHtmlHead('Equipment List', $profilePicture);
 drawPageStart('equip-body', $profilePicture, $userRole);
-drawEquipmentList($zones, $reservationUi);
+drawEquipmentList($zones, $viewer, $currentReservations, $myReservations);
 drawPageEnd();
