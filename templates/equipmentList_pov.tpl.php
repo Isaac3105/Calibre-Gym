@@ -1,53 +1,57 @@
 <?php
 declare(strict_types=1);
 
-/**
- * @param array<int, array<string, mixed>> $zones
- * @param array{
- *   viewer_logged_in: bool,
- *   can_reserve: bool,
- *   max_concurrent: int,
- *   role: ?string
- * } $reservationUi
- */
-function drawEquipmentList(array $zones, array $reservationUi): void {
-    $loggedIn = $reservationUi['viewer_logged_in'] ?? false;
-    $canReserve = $reservationUi['can_reserve'] ?? false;
-    $maxConcurrent = (int)($reservationUi['max_concurrent'] ?? 0);
-    $role = $reservationUi['role'] ?? null;
-    ?>
+function drawEquipmentList(
+  array $zones,
+  array $viewer = [],
+  array $itemReservations = [],
+  array $myReservations = []
+): void {
+  $canReserve = !empty($viewer['can_reserve']);
+  $loggedIn = !empty($viewer['logged_in']);
+  $role = (string)($viewer['role'] ?? '');
+  $maxConcurrent = (int)($viewer['max_concurrent'] ?? 0);
+  $planInfo = $viewer['plan_info'] ?? null;
+  $planName = is_array($planInfo) ? (string)($planInfo['plan_name'] ?? '') : '';
+
+  $jsonFlags = JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+  $myReservationsJson = htmlspecialchars(
+    json_encode($myReservations, $jsonFlags),
+    ENT_QUOTES,
+    'UTF-8'
+  );
+?>
 
     <main id="equip-main">
         <h1 class="page-title">Equipment List</h1>
         <h3 class="page-description">Encontre todos os nossos equipamentos aqui.</h3>
-
-        <section class="equip-pov-notice" aria-label="Reservations">
-            <?php if (!$loggedIn) { ?>
-              <p class="equip-pov-notice__text">
-                <a href="./logIn.php">Sign in</a> to reserve equipment. Availability below reflects live reservations (broken items stay unavailable).
-              </p>
-            <?php } elseif ($canReserve) { ?>
-              <p class="equip-pov-notice__text">
-                You can book up to <strong><?=htmlspecialchars((string)$maxConcurrent)?></strong> overlapping equipment reservation<?=$maxConcurrent === 1 ? '' : 's'?> at a time (per your plan or trainer limits).
-              </p>
-              <c-equipment-pov-reservations></c-equipment-pov-reservations>
-            <?php } elseif ($role === 'member') { ?>
-              <p class="equip-pov-notice__text">
-                Equipment reservations are included in <strong>Sargento</strong> and <strong>Almirante</strong> plans. Upgrade your plan to book machines here.
-              </p>
-            <?php } else { ?>
-              <p class="equip-pov-notice__text">
-                Equipment reservations are only available to members and trainers.
-              </p>
-            <?php } ?>
-        </section>
-
         <section class="section-status">
             <h3>Status: </h3>
             <c-status status="available"></c-status>
             <c-status status="broken"></c-status>
             <c-status status="reserved"></c-status>
         </section>
+
+        <?php if ($canReserve) { ?>
+            <c-my-reservations
+                max="<?=htmlspecialchars((string)$maxConcurrent)?>"
+                reservations-json="<?=$myReservationsJson?>"
+            ></c-my-reservations>
+        <?php } elseif ($loggedIn && $role === 'member') { ?>
+            <section class="reserve-eligibility">
+                <p>
+                    Equipment reservations are included in the
+                    <strong>Sargento</strong> and <strong>Almirante</strong> plans.
+                    <?php if ($planName !== '') { ?>
+                        Your current plan is <strong><?=htmlspecialchars($planName)?></strong>.
+                    <?php } ?>
+                </p>
+            </section>
+        <?php } elseif (!$loggedIn) { ?>
+            <section class="reserve-eligibility">
+                <p><a href="./logIn.php">Sign in</a> to reserve equipment.</p>
+            </section>
+        <?php } ?>
 
         <?php foreach ($zones as $zone) {
           $zoneName = (string)($zone['name'] ?? '');
@@ -64,25 +68,34 @@ function drawEquipmentList(array $zones, array $reservationUi): void {
                   $img = $type['image_path'] ?? null;
                   $alt = $type['image_alt'] ?? null;
                   $title = (string)($type['name'] ?? '');
-                  $displayStatus = (string)($item['pov_display_status'] ?? $item['status'] ?? 'available');
+                  $rawStatus = (string)($item['status'] ?? '');
                   $description = (string)($type['description'] ?? '');
                   $purchasedAt = $item['purchased_at'] ?? null;
                   $purchasedDate = $purchasedAt ? substr((string)$purchasedAt, 0, 10) : '';
                   $itemId = (int)($item['id'] ?? 0);
-                  $povHold = (string)($item['pov_hold'] ?? 'none');
-                  $povCanReserveAttr = ($canReserve && $displayStatus !== 'broken') ? '1' : '0';
+                  $res = $itemReservations[$itemId] ?? null;
+
+                  if ($rawStatus === 'broken') {
+                    $derivedStatus = 'broken';
+                  } elseif ($res !== null) {
+                    $derivedStatus = 'reserved';
+                  } else {
+                    $derivedStatus = 'available';
+                  }
+
+                  $reservedByOther = is_array($res) ? !empty($res['reserved_by_other']) : false;
                 ?>
                 <c-info-card
-                  equipment-context="pov"
-                  <?php if ($itemId > 0) { ?>item-id="<?=htmlspecialchars((string)$itemId)?>" <?php } ?>
-                  pov-can-reserve="<?=$povCanReserveAttr?>"
-                  pov-hold="<?=htmlspecialchars($povHold)?>"
+                  mode="reserve"
+                  <?php if ($itemId > 0) { ?>item-id="<?=htmlspecialchars((string)$itemId)?>"<?php } ?>
                   img="<?=htmlspecialchars($img ?: 'images/imagePath.png')?>"
                   alt="<?=htmlspecialchars($alt ?: 'equipment')?>"
                   title="<?=htmlspecialchars($title)?>"
-                  status="<?=htmlspecialchars($displayStatus)?>"
+                  status="<?=htmlspecialchars($derivedStatus)?>"
                   description="<?=htmlspecialchars($description)?>"
                   purchasedDate="<?=htmlspecialchars($purchasedDate)?>"
+                  <?php if ($canReserve) { ?>can-reserve="true"<?php } ?>
+                  <?php if ($reservedByOther) { ?>reserved-by-other="true"<?php } ?>
                 ></c-info-card>
                 <?php } ?>
             </section>
