@@ -86,6 +86,13 @@ function activateUser($db, $id) {
   return $stmt->execute(array($id));
 }
 
+function elevateUserToAdmin($db, $id) {
+  $stmt = $db->prepare('UPDATE users
+                        SET role = "admin", updated_at = datetime("now")
+                        WHERE id = ?');
+  return $stmt->execute(array($id));
+}
+
 function authenticateUser($db, $username, $password) {
   $stmt = $db->prepare('SELECT * FROM users WHERE (username = ? )');
   $stmt->execute(array($username));

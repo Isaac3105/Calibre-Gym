@@ -6,23 +6,31 @@
     
     session_start();
     
-    $user;    
-    $profilePicture = "";
-    $db = getDatabaseConnection();
-    $users = getUsers($db);
-    if (isset($_SESSION["user_id"])) {
-        $userId = $_SESSION["user_id"];
-        $user = getUserById($db, $userId);
-        $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
-        
-        if ($user['role'] !== 'admin') {
-            header('Location: ./index.php');
-            exit();
-        }
-    } else {
+    if (!isset($_SESSION["user_id"])) {
         header('Location: ./logIn.php');
         exit();
     }
+    
+    $db = getDatabaseConnection();
+    $userId = (int)$_SESSION["user_id"];
+    $user = getUserById($db, $userId);
+    
+    if (!is_array($user) || $user['role'] !== 'admin') {
+        header('Location: ./index.php');
+        exit();
+    }
+    
+    $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
+    $userRole = $user["role"] ?? "";
+    
+    $stmt = $db->query('
+        SELECT u.*, p.name as plan_name 
+        FROM users u 
+        LEFT JOIN members m ON u.id = m.user_id 
+        LEFT JOIN plans p ON m.plan_id = p.id 
+        ORDER BY u.name ASC
+    ');
+    $users = $stmt->fetchAll();
     
 ?>
 
@@ -46,23 +54,46 @@
         <main id="users-list-main">
             <h1>Users</h1>
 
-            <p id="page-desc">Check and update the status of our users</p>
+            <p>Check and update the status of our users</p>
 
             <section id="users-list">
-                <?php 
-
-                    foreach($users as $us) {
-                        echo '
-                        <a href="profile.php?id=' . $us['id'] . '" class="user-link">
-                            <c-info-card class="user-card" 
-                                title="' . $us['name'] . '" 
-                                image="' . $us['photo_path'] . '"
-                                status="none">
-                            </c-info-card>
-                        </a>
-                        ';
-                    }
-                ?>
+                <?php foreach($users as $us): ?>
+                    <article class="user-overview-card">
+                        <div class="user-info">
+                            <h3><?= htmlspecialchars($us['name']) ?></h3>
+                            <p><strong>Username:</strong> <?= htmlspecialchars($us['username']) ?></p>
+                            <p><strong>Role:</strong> <?= htmlspecialchars(ucfirst($us['role'])) ?></p>
+                            <?php if ($us['role'] === 'member'): ?>
+                                <p><strong>Plan:</strong> <?= htmlspecialchars($us['plan_name'] ?? 'None') ?></p>
+                            <?php endif; ?>
+                            <p><strong>Status:</strong> <?= $us['active'] ? 'Active' : 'Inactive' ?></p>
+                        </div>
+                        <div class="user-actions">
+                            <button type="button" class="button1" onclick="window.location.href='profile.php?id=<?= $us['id'] ?>';">View Profile</button>
+                            <?php if ($us['role'] !== 'admin'): ?>
+                                <form action="php/elevate_user_action.php" method="POST">
+                                    <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
+                                    <button type="submit" class="button1">Elevate to Admin</button>
+                                </form>
+                            <?php endif; ?>
+                            <?php if ($us['active']): ?>
+                                <form action="php/deactivate_user_action.php" method="POST">
+                                    <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
+                                    <button type="submit" class="button1">Deactivate</button>
+                                </form>
+                            <?php else: ?>
+                                <form action="php/activate_user_action.php" method="POST">
+                                    <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
+                                    <button type="submit" class="button1">Activate</button>
+                                </form>
+                            <?php endif; ?>
+                            <form action="php/delete_user_action.php" method="POST">
+                                <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
+                                <button type="submit" class="button1">Delete</button>
+                            </form>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
             </section>
         </main>
         <c-footer></c-footer>

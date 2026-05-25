@@ -11,12 +11,32 @@ if (!isset($_SESSION["user_id"])) {
     exit();
 }
 
+$loggedInUserId = (int)$_SESSION["user_id"];
 $db = getDatabaseConnection();
-$user = getUserById($db, $_SESSION["user_id"]);
+$loggedInUser = getUserById($db, $loggedInUserId);
+
+$targetUserId = $loggedInUserId;
+if (isset($_POST['user_id']) && $loggedInUser['role'] === 'admin') {
+    $targetUserId = (int)$_POST['user_id'];
+}
+
+$user = getUserById($db, $targetUserId);
+if (!$user) {
+    header('Location: ../index.php');
+    exit();
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = $_POST['email'] ?? $user['email'];
-    $phone = $_POST['phone'] ?? $user['phone'];
+    $email = trim($_POST['email'] ?? $user['email']);
+    $phone = trim($_POST['phone'] ?? $user['phone']);
+    
+    $stmt = $db->prepare('SELECT id FROM users WHERE email = ? AND id != ?');
+    $stmt->execute([$email, $user['id']]);
+    if ($stmt->fetch()) {
+        $queryString = ($targetUserId === $loggedInUserId) ? '?error=email_taken' : '?id=' . $targetUserId . '&error=email_taken';
+        header('Location: ../profile.php' . $queryString);
+        exit();
+    }
     
     updateUser($db, $user['id'], $user['name'], $email, $phone);
     
@@ -31,6 +51,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-header('Location: ../profile.php');
+if ($targetUserId === $loggedInUserId) {
+    header('Location: ../profile.php');
+} else {
+    header('Location: ../profile.php?id=' . $targetUserId);
+}
 exit();
 ?>

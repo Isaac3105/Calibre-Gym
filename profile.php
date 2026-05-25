@@ -9,14 +9,26 @@
         exit();
     }
 
-    $userId = (int)$_SESSION['user_id'];
+    $loggedInUserId = (int)$_SESSION['user_id'];
     $db = getDatabaseConnection();
-    $user = getUserById($db, $userId);
-    if (!is_array($user)) {
+    $loggedInUser = getUserById($db, $loggedInUserId);
+    if (!is_array($loggedInUser)) {
         header('Location: ./logIn.php');
         exit();
     }
 
+    $targetUserId = $loggedInUserId;
+    if (isset($_GET['id']) && $loggedInUser['role'] === 'admin') {
+        $targetUserId = (int)$_GET['id'];
+    }
+
+    $user = getUserById($db, $targetUserId);
+    if (!is_array($user)) {
+        header('Location: ./index.php');
+        exit();
+    }
+
+    $loggedInProfilePicture = $loggedInUser['photo_path'] ?? './images/profilePlaceholder.png';
     $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
 
     $role = $user['role'] ?? '';
@@ -27,11 +39,11 @@
 
     if ($role === 'trainer') {
         $stmt = $db->prepare('SELECT bio, specializations, certifications FROM trainers WHERE user_id = ?');
-        $stmt->execute([$userId]);
+        $stmt->execute([$targetUserId]);
         $trainerData = $stmt->fetch();
     } elseif ($role === 'member') {
         $stmt = $db->prepare('SELECT m.plan_id, p.name as plan_name FROM members m JOIN plans p ON m.plan_id = p.id WHERE m.user_id = ?');
-        $stmt->execute([$userId]);
+        $stmt->execute([$targetUserId]);
         $memberData = $stmt->fetch() ?: [];
         $planName = $memberData['plan_name'] ?? '';
 
@@ -75,12 +87,16 @@
             popUp.close();
           }
         });
+
+        <?php if (isset($_GET['error']) && $_GET['error'] === 'email_taken'): ?>
+        popUp.showModal();
+        <?php endif; ?>
       });
     </script>
 </head>
 
 <body>
-  <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$role?>"></c-header>
+  <c-header profilePhoto="<?=$loggedInProfilePicture?>" userRole="<?=$loggedInUser['role']?>"></c-header>
 
   <main id="profile-main">
     <h1>Profile</h1>
@@ -122,7 +138,11 @@
         <button id="edit-profile-button" class="button1">Edit</button>
         <dialog id="edit-pop-up">
           <form action="php/edit_profile_action.php" id="edit-profile-form" method="POST">
+            <input type="hidden" name="user_id" value="<?=$targetUserId?>">
             <h2>Edit Profile</h2>
+            <?php if (isset($_GET['error']) && $_GET['error'] === 'email_taken'): ?>
+                <div class="error-message" style="margin-bottom: 1rem;">This email is already in use by another account.</div>
+            <?php endif; ?>
             <div class="form-group">
                 <label for="email">Email</label>
                 <input type="text" id="email" name="email" placeholder="Edit your email" value="<?=htmlspecialchars($user['email'] ?? '')?>" required>
