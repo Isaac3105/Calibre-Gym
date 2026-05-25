@@ -69,27 +69,27 @@
                             <p><strong>Status:</strong> <?= $us['active'] ? 'Active' : 'Inactive' ?></p>
                         </div>
                         <div class="user-actions">
-                            <button type="button" class="button1" onclick="window.location.href='profile.php?id=<?= $us['id'] ?>';">View Profile</button>
+                            <button type="button" class="button2" onclick="window.location.href='profile.php?id=<?= $us['id'] ?>';">View Profile</button>
                             <?php if ($us['role'] !== 'admin'): ?>
                                 <form action="php/elevate_user_action.php" method="POST">
                                     <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
-                                    <button type="submit" class="button1">Elevate to Admin</button>
+                                    <button type="submit" class="button2">Elevate to Admin</button>
                                 </form>
                             <?php endif; ?>
                             <?php if ($us['active']): ?>
                                 <form action="php/deactivate_user_action.php" method="POST">
                                     <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
-                                    <button type="submit" class="button1">Deactivate</button>
+                                    <button type="submit" class="button2">Deactivate</button>
                                 </form>
                             <?php else: ?>
                                 <form action="php/activate_user_action.php" method="POST">
                                     <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
-                                    <button type="submit" class="button1">Activate</button>
+                                    <button type="submit" class="button2">Activate</button>
                                 </form>
                             <?php endif; ?>
                             <form action="php/delete_user_action.php" method="POST">
                                 <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
-                                <button type="submit" class="button1">Delete</button>
+                                <button type="submit" class="button2">Delete</button>
                             </form>
                         </div>
                     </article>

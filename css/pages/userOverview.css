@@ -34,7 +34,7 @@
 }
 
 .user-overview-card {
-    border: 1px solid var(--secondary-color, #ccc);
+    border: 1px solid var(--accent, #ccc);
     border-radius: 8px;
     padding: 1rem;
     margin-bottom: 1rem;
