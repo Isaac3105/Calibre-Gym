@@ -368,86 +368,56 @@ class EquipmentRepository
     return (string)$row['status'];
   }
 
-  public static function getActiveEquipmentReservationCoverageNowByItems(
-    PDO $db,
-    array $itemIds
-  ): array {
-    $ids = array_values(
-      array_unique(
-        array_filter(
-          array_map(static fn($v): int => (int)$v, $itemIds),
-          static fn(int $id): bool => $id > 0
-        )
-      )
-    );
-    if ($ids === []) {
-      return [];
-    }
-    $placeholders = implode(',', array_fill(0, count($ids), '?'));
-    $sql = "SELECT er.item_id AS item_id,
-                   er.id AS reservation_id,
-                   er.member_id AS member_id
-            FROM equipment_reservations er
-            WHERE er.cancelled_at IS NULL
-              AND er.item_id IN ($placeholders)
-              AND datetime(er.starts_at) <= datetime('now')
-              AND datetime(er.ends_at) > datetime('now')";
-    $stmt = $db->prepare($sql);
-    $stmt->execute($ids);
-    $out = [];
-    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-      if ($row === false) {
-        break;
-      }
-      $itemId = (int)$row['item_id'];
-      $out[$itemId] = [
-        'reservation_id' => (int)$row['reservation_id'],
-        'member_id' => (int)$row['member_id'],
-      ];
-    }
-    return $out;
-  }
-
-  public static function getEquipmentReservationEligibilityForUser(PDO $db, ?array $user): array
+  public static function getMemberPlanInfo(PDO $db, int $userId): ?array
   {
-    $empty = ['role' => null, 'can_reserve' => false, 'max_concurrent' => 0, 'plan_code' => null];
-    if ($user === null || (int)($user['active'] ?? 0) !== 1) {
-      return $empty;
-    }
-    $role = (string)($user['role'] ?? '');
-    if ($role === 'trainer') {
-      $cap = defined('EQUIPMENT_RESERVATION_TRAINER_MAX_CONCURRENT')
-        ? (int)EQUIPMENT_RESERVATION_TRAINER_MAX_CONCURRENT
-        : 10;
-      return ['role' => 'trainer', 'can_reserve' => true, 'max_concurrent' => max(0, $cap), 'plan_code' => null];
-    }
-    if ($role !== 'member') {
-      return $empty;
-    }
-    $userId = (int)($user['id'] ?? 0);
-    if ($userId < 1) {
-      return $empty;
-    }
     $stmt = $db->prepare(
       'SELECT p.code AS plan_code,
+              p.name AS plan_name,
               p.max_concurrent_equipment_reservations AS max_concurrent
-       FROM members m
-       JOIN plans p ON p.id = m.plan_id
-       WHERE m.user_id = ?'
+         FROM members m
+         JOIN plans p ON p.id = m.plan_id
+        WHERE m.user_id = ?'
     );
     $stmt->execute([$userId]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($row === false) {
-      return ['role' => 'member', 'can_reserve' => false, 'max_concurrent' => 0, 'plan_code' => null];
+      return null;
     }
-    $max = (int)$row['max_concurrent'];
-    $code = $row['plan_code'] !== null ? (string)$row['plan_code'] : null;
     return [
-      'role' => 'member',
-      'can_reserve' => $max > 0,
-      'max_concurrent' => $max,
-      'plan_code' => $code,
+      'plan_code' => (string)$row['plan_code'],
+      'plan_name' => (string)$row['plan_name'],
+      'max_concurrent' => (int)$row['max_concurrent'],
     ];
+  }
+
+  public static function getCurrentReservationsByItem(PDO $db, ?int $forUserId = null): array
+  {
+    $nowStr = (new \DateTimeImmutable('now'))->format('Y-m-d H:i:s');
+    $stmt = $db->prepare(
+      "SELECT id, item_id, member_id
+         FROM equipment_reservations
+        WHERE cancelled_at IS NULL
+          AND datetime(?) >= datetime(starts_at)
+          AND datetime(?) <  datetime(ends_at)"
+    );
+    $stmt->execute([$nowStr, $nowStr]);
+    $out = [];
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+      $itemId = (int)$row['item_id'];
+      if (!isset($out[$itemId])) {
+        $out[$itemId] = [
+          'busy' => true,
+          'mine_id' => null,
+          'reserved_by_other' => false,
+        ];
+      }
+      if ($forUserId !== null && (int)$row['member_id'] === $forUserId) {
+        $out[$itemId]['mine_id'] = (int)$row['id'];
+      } else {
+        $out[$itemId]['reserved_by_other'] = true;
+      }
+    }
+    return $out;
   }
 
   private static function normalizeReservationDatetime(string $raw): ?string
