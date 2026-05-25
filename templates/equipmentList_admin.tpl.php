@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function drawEquipmentList(array $zones): void {
+function drawEquipmentList(array $zones, array $itemReservations = []): void {
         $zonesMinimal = [];
         foreach ($zones as $z) {
           $zonesMinimal[] = [
@@ -58,21 +58,27 @@ function drawEquipmentList(array $zones): void {
                   $img = $type['image_path'] ?? null;
                   $alt = $type['image_alt'] ?? null;
                   $title = (string)($type['name'] ?? '');
-                  $status = (string)($item['status'] ?? '');
+                  $rawStatus = (string)($item['status'] ?? '');
                   $description = (string)($type['description'] ?? '');
                   $purchasedAt = $item['purchased_at'] ?? null;
                   $purchasedDate = $purchasedAt ? substr((string)$purchasedAt, 0, 10) : '';
-                ?>
-                <?php
                   $itemId = (int)($item['id'] ?? 0);
+                  $res = $itemReservations[$itemId] ?? null;
+                  if ($rawStatus === 'broken') {
+                    $derivedStatus = 'broken';
+                  } elseif ($res !== null) {
+                    $derivedStatus = 'reserved';
+                  } else {
+                    $derivedStatus = 'available';
+                  }
                 ?>
                 <c-info-card
-                  equipment-context="admin"
+                  mode="admin"
                   <?php if ($itemId > 0) { ?>item-id="<?=htmlspecialchars((string)$itemId)?>" <?php } ?>
                   img="<?=htmlspecialchars($img ?: 'images/imagePath.png')?>"
                   alt="<?=htmlspecialchars($alt ?: 'equipment')?>"
                   title="<?=htmlspecialchars($title)?>"
-                  status="<?=htmlspecialchars($status)?>"
+                  status="<?=htmlspecialchars($derivedStatus)?>"
                   description="<?=htmlspecialchars($description)?>"
                   purchasedDate="<?=htmlspecialchars($purchasedDate)?>"
                 ></c-info-card>

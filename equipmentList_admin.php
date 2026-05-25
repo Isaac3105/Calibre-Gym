@@ -23,6 +23,9 @@ if (!is_array($user)) {
   exit;
 }
 
+$profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
+$userRole = (string)($user['role'] ?? '');
+
 if (($user['role'] ?? '') !== 'admin') {
   header('Location: equipmentList_pov.php', true, 302);
   exit;
@@ -34,8 +37,10 @@ foreach ($zones as $i => $zone) {
   $zones[$i]['types'] = EquipmentRepository::getEquipmentTypes($db, (int)$zone['id']);
 }
 
-drawHtmlHead('Equipment List');
-drawPageStart('equip-body');
-drawEquipmentList($zones);
+$currentReservations = EquipmentRepository::getCurrentReservationsByItem($db, null);
+
+drawHtmlHead('Equipment List', $profilePicture);
+drawPageStart('equip-body', $profilePicture, $userRole);
+drawEquipmentList($zones, $currentReservations);
 drawPageEnd();
 ?>
