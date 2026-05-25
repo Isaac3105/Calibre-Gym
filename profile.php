@@ -18,10 +18,12 @@
     }
 
     $targetUserId = $loggedInUserId;
-    if (isset($_GET['id']) && $loggedInUser['role'] === 'admin') {
+    if (isset($_GET['id'])) {
         $targetUserId = (int)$_GET['id'];
     }
 
+    $permission = ($loggedInUser['role'] === 'admin' || $loggedInUserId === $targetUserId);
+    
     $user = getUserById($db, $targetUserId);
     if (!is_array($user)) {
         header('Location: ./index.php');
@@ -109,13 +111,15 @@
           <h2 id="profile-name"><?=htmlspecialchars($user['name'])?></h2>
           <h3><?=htmlspecialchars($user['role'])?></h3>
           <p id="bio">
-            User Profile for <?=htmlspecialchars($user['username'])?>
+            <?php if($role === 'admin') : ?>User Profile for <?=htmlspecialchars($user['username'])?><?php endif; ?>
+            <?php if($role === 'trainer') : ?><?=htmlspecialchars($trainerData['bio'])?><?php endif; ?>
+            <?php if($role === 'member') : ?>Member Profile for <?=htmlspecialchars($user['username'])?><?php endif; ?>
           </p>
         </section>
       </article>
       <section id="profile-stats" aria-label="Professional details">
-        <section id="specializations">
-          <h4 id="specializations-title">Account Details:</h4>
+        <section id="account-details">
+          <h4>Account Details:</h4>
           <ul>
             <li>Email: <?=htmlspecialchars($user['email'])?></li>
             <li>Phone: <?=htmlspecialchars($user['phone'] ?? 'N/A')?></li>
@@ -124,6 +128,15 @@
             <?php endif; ?>
           </ul>
         </section>
+        <?php if ($role === 'trainer'): ?>
+        <section id="trainer-details">
+          <h4>Trainer Specs:</h4>
+          <ul>
+            <li>Specializations: <?=htmlspecialchars($trainerData['specializations'] ?? 'None specified')?></li>
+            <li>Certifications: <?=htmlspecialchars($trainerData['certifications'] ?? 'None specified')?></li>
+          </ul>
+        </section>
+        <?php endif; ?>
       </section>
       <section id="profile-details" aria-labelledby="contact-title">
         <h2 id="contact-title">Get in contact</h2>
@@ -134,6 +147,7 @@
           <dd><?=htmlspecialchars($user['phone'] ?? 'N/A')?></dd>
         </dl>
       </section>
+      <?php if ($permission): ?>
       <div id="edit-profile">
         <button id="edit-profile-button" class="button1">Edit</button>
         <dialog id="edit-pop-up">
@@ -203,6 +217,7 @@
           </form>
         </dialog>
       </div>
+      <?php endif; ?>
     </section>
   </main>
   
