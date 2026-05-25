@@ -1,90 +1,90 @@
 class BotaoBonitao extends HTMLElement {
-    constructor() {
-        super();
-        this.properties = {
-            textvalue: "TEXT HERE",
-            onclick: null
-        };
-        this.buttonElement = document.createElement('button');
-        this.buttonElement.className = "button1";
+  constructor() {
+    super();
+    this.properties = {
+      textvalue: "TEXT HERE",
+      onclick: null
+    };
+    this.buttonElement = document.createElement('button');
+    this.buttonElement.className = "button1";
+  }
+
+  static observedAttributes = ["textvalue", "onclick"];
+
+  connectedCallback() {
+    if (!this.contains(this.buttonElement)) {
+      this.appendChild(this.buttonElement);
+    }
+    this.render();
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (oldValue === newValue) return;
+
+    if (name === "textvalue") {
+      this.properties.textvalue = newValue;
+    } else if (name === "onclick") {
+      this.properties.onclick = newValue;
     }
 
-    static observedAttributes = ["textvalue", "onclick"];
+    this.render();
+  }
 
-    connectedCallback() {
-        if (!this.contains(this.buttonElement)) {
-            this.appendChild(this.buttonElement);
-        }
-        this.render();
-    }
+  render() {
+    this.buttonElement.textContent = this.properties.textvalue;
 
-    attributeChangedCallback(name, oldValue, newValue) {
-        if (oldValue === newValue) return;
-
-        if (name === "textvalue") {
-            this.properties.textvalue = newValue;
-        } else if (name === "onclick") {
-            this.properties.onclick = newValue;
-        }
-        
-        this.render();
-    }
-
-    render() {
-        this.buttonElement.textContent = this.properties.textvalue;
-        
-        this.buttonElement.onclick = () => {
-            if (this.properties.onclick) {
-                new Function(this.properties.onclick).call(this);
-            }
-        };
-    }
+    this.buttonElement.onclick = () => {
+      if (this.properties.onclick) {
+        new Function(this.properties.onclick).call(this);
+      }
+    };
+  }
 }
 
 
 
 
 class BotaoBonitinho extends HTMLElement {
-    constructor() {
-        super();
-        this.properties = {
-            textvalue: "TEXT HERE",
-            onclick: null
-        };
-        this.buttonElement = document.createElement('button');
-        this.buttonElement.className = "button2";
+  constructor() {
+    super();
+    this.properties = {
+      textvalue: "TEXT HERE",
+      onclick: null
+    };
+    this.buttonElement = document.createElement('button');
+    this.buttonElement.className = "button2";
+  }
+
+  static observedAttributes = ["textvalue", "onclick"];
+
+  connectedCallback() {
+    if (!this.contains(this.buttonElement)) {
+      this.appendChild(this.buttonElement);
+    }
+    this.render();
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (oldValue === newValue) return;
+
+    if (name === "textvalue") {
+      this.properties.textvalue = newValue;
+    } else if (name === "onclick") {
+      this.properties.onclick = newValue;
     }
 
-    static observedAttributes = ["textvalue", "onclick"];
+    this.render();
+  }
 
-    connectedCallback() {
-        if (!this.contains(this.buttonElement)) {
-            this.appendChild(this.buttonElement);
-        }
-        this.render();
-    }
+  render() {
+    this.buttonElement.textContent = this.properties.textvalue;
 
-    attributeChangedCallback(name, oldValue, newValue) {
-        if (oldValue === newValue) return;
-
-        if (name === "textvalue") {
-            this.properties.textvalue = newValue;
-        } else if (name === "onclick") {
-            this.properties.onclick = newValue;
-        }
-        
-        this.render();
-    }
-
-    render() {
-        this.buttonElement.textContent = this.properties.textvalue;
-        
-        this.buttonElement.onclick = () => {
-            if (this.properties.onclick) {
-                new Function(this.properties.onclick).call(this);
-            }
-        };
-    }
+    this.buttonElement.onclick = () => {
+      if (this.properties.onclick) {
+        new Function(this.properties.onclick).call(this);
+      }
+    };
+  }
 }
 
 
@@ -122,8 +122,8 @@ class Header extends HTMLElement {
 
   render() {
     if (this.properties.profilePhoto !== "") {
-      const adminOption = this.properties.userRole === 'admin' 
-        ? `<a href="./adminDashboard.php" class="dropdown-item">View Account Requests</a>` 
+      const adminOption = this.properties.userRole === 'admin'
+        ? `<a href="./adminDashboard.php" class="dropdown-item">View Account Requests</a>`
         : '';
 
       this.innerHTML = `
@@ -167,7 +167,7 @@ class Header extends HTMLElement {
   setupDropdown() {
     const btn = this.querySelector('#user-menu-btn');
     const dropdown = this.querySelector('#user-dropdown');
-    
+
     if (btn && dropdown) {
       btn.addEventListener('click', () => {
         dropdown.classList.toggle('hidden');
@@ -220,8 +220,8 @@ class Status extends HTMLElement {
     this.render();
   }
 
-  attributeChangedCallback(name, oldValue, newValue){
-    if(name === "status"){
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (name === "status") {
       this.customProperty.status = newValue;
     }
     this.render();

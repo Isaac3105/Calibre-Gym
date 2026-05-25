@@ -58,8 +58,9 @@
 
             <section id="users-list">
                 <?php foreach($users as $us): ?>
-                    <article class="user-overview-card">
+                    <article class="user-overview-card" onclick="window.location.href='profile.php?id=<?= $us['id'] ?>';">
                         <div class="user-info">
+                            <img src="<?= htmlspecialchars($us['photo_path'] ?? './images/profilePlaceholder.png') ?>" alt="User Photo" class="user-photo">
                             <h3><?= htmlspecialchars($us['name']) ?></h3>
                             <p><strong>Username:</strong> <?= htmlspecialchars($us['username']) ?></p>
                             <p><strong>Role:</strong> <?= htmlspecialchars(ucfirst($us['role'])) ?></p>
@@ -69,25 +70,24 @@
                             <p><strong>Status:</strong> <?= $us['active'] ? 'Active' : 'Inactive' ?></p>
                         </div>
                         <div class="user-actions">
-                            <button type="button" class="button2" onclick="window.location.href='profile.php?id=<?= $us['id'] ?>';">View Profile</button>
                             <?php if ($us['role'] !== 'admin'): ?>
-                                <form action="php/elevate_user_action.php" method="POST">
+                                <form action="php/elevate_user_action.php" method="POST" onclick="event.stopPropagation();">
                                     <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
                                     <button type="submit" class="button2">Elevate to Admin</button>
                                 </form>
                             <?php endif; ?>
                             <?php if ($us['active']): ?>
-                                <form action="php/deactivate_user_action.php" method="POST">
+                                <form action="php/deactivate_user_action.php" method="POST" onclick="event.stopPropagation();">
                                     <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
                                     <button type="submit" class="button2">Deactivate</button>
                                 </form>
                             <?php else: ?>
-                                <form action="php/activate_user_action.php" method="POST">
+                                <form action="php/activate_user_action.php" method="POST" onclick="event.stopPropagation();">
                                     <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
                                     <button type="submit" class="button2">Activate</button>
                                 </form>
                             <?php endif; ?>
-                            <form action="php/delete_user_action.php" method="POST">
+                            <form action="php/delete_user_action.php" method="POST" onclick="event.stopPropagation();">
                                 <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
                                 <button type="submit" class="button2">Delete</button>
                             </form>

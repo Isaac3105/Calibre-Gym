@@ -93,6 +93,19 @@
         <?php if (isset($_GET['error']) && ($_GET['error'] === 'email_taken' || $_GET['error'] === 'username_taken')): ?>
         popUp.showModal();
         <?php endif; ?>
+
+        <?php if ($permission): ?>
+        const userPhoto = document.getElementById("user-photo");
+        const profilePhotoInput = document.getElementById("profile_photo");
+
+        userPhoto.style.cursor = 'pointer';
+        userPhoto.title = 'Click to update profile photo';
+        
+        userPhoto.addEventListener('click', () => {
+          profilePhotoInput.click();
+          popUp.showModal();
+        });
+        <?php endif; ?>
       });
     </script>
 </head>
