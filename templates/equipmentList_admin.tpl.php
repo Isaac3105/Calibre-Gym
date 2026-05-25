@@ -67,6 +67,7 @@ function drawEquipmentList(array $zones): void {
                   $itemId = (int)($item['id'] ?? 0);
                 ?>
                 <c-info-card
+                  equipment-context="admin"
                   <?php if ($itemId > 0) { ?>item-id="<?=htmlspecialchars((string)$itemId)?>" <?php } ?>
                   img="<?=htmlspecialchars($img ?: 'images/imagePath.png')?>"
                   alt="<?=htmlspecialchars($alt ?: 'equipment')?>"
