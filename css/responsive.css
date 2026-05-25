@@ -169,6 +169,17 @@
         padding-bottom: 5%;
     }
 
+    /* GroupLessons Responsive */
+
+    #grouplessons-main #page-title {
+        font-size: 5vw;
+    }
+
+    #grouplessons-main #page-desc {
+        font-size: 3vw;
+    }
+
+    
     /*UserOverview Responsive */
 
     #users-list-main > h1 {
@@ -300,6 +311,27 @@
         padding-top: 9em;
         padding-bottom: 5%;
     }
+
+    /* GroupLessons Responsive */
+
+    #grouplessons-main #page-title {
+        font-size: 6vw;
+    }
+
+    #grouplessons-main #page-desc {
+        font-size: 3vw;
+    }
+
+    /* GroupCalendar_member Responsive */
+
+    #calendar c-day-timeline{
+        display: block;
+    }
+
+    #calendar c-week-calendar {
+        display: none;
+    }
+
 
     /* UserOverview Responsive */
 
