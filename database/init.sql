@@ -62,12 +62,20 @@ CREATE TABLE members (
 
 -- LESSONS (Group + Private) --------------------------------------------------
 
+CREATE TABLE lesson_types (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  type            TEXT NOT NULL UNIQUE, -- yoga/spinning/hiit/...
+  short           TEXT NOT NULL UNIQUE,
+  description     TEXT,
+  created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE lessons (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   kind          TEXT NOT NULL CHECK (kind IN ('group','private')),
   title         TEXT NOT NULL,
   description   TEXT,
-  type          TEXT NOT NULL,                   -- yoga/spinning/hiit/...
+  type_id       INTEGER NOT NULL,                   
   trainer_id    INTEGER NOT NULL,                -- dono/atribuído
   starts_at     TEXT NOT NULL,                   -- ISO datetime
   ends_at       TEXT NOT NULL,
@@ -77,6 +85,7 @@ CREATE TABLE lessons (
   created_at    TEXT NOT NULL DEFAULT (datetime('now')),
 
   FOREIGN KEY (trainer_id) REFERENCES users(id),
+  FOREIGN KEY (type_id) REFERENCES lesson_types(id),
 
   CHECK (ends_at > starts_at),
   CHECK (
@@ -571,7 +580,7 @@ END;
 -- Índices úteis (search/filter) ----------------------------------------------
 
 CREATE INDEX idx_lessons_kind_time ON lessons(kind, starts_at);
-CREATE INDEX idx_lessons_type_time ON lessons(type, starts_at);
+CREATE INDEX idx_lessons_type_time ON lessons(type_id, starts_at);
 CREATE INDEX idx_lessons_trainer_time ON lessons(trainer_id, starts_at);
 CREATE INDEX idx_equipment_items_type_status ON equipment_items(equipment_type_id, status);
 CREATE INDEX idx_equipment_items_zone ON equipment_items(zone_id);

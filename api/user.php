@@ -71,11 +71,18 @@ function createUser($db, $role, $name, $username, $email, $password_hash, $phone
 }
 
 
-function updateUser($db, $id, $name, $email, $phone) {
+function updateUser($db, $id, $name, $username, $email, $phone) {
   $stmt = $db->prepare('UPDATE users
-                        SET name = ?, email = ?, phone = ?, updated_at = datetime("now")
+                        SET name = ?, username = ?, email = ?, phone = ?, updated_at = datetime("now")
                         WHERE id = ?');
-  return $stmt->execute(array($name, $email, $phone, $id));
+  return $stmt->execute(array($name, $username, $email, $phone, $id));
+}
+
+function updateUserPhoto($db, $id, $photo_path) {
+  $stmt = $db->prepare('UPDATE users
+                        SET photo_path = ?, updated_at = datetime("now")
+                        WHERE id = ?');
+  return $stmt->execute(array($photo_path, $id));
 }
 
 function updateUserPassword($db, $id, $password_hash) {
@@ -102,6 +109,13 @@ function deactivateUser($db, $id) {
 function activateUser($db, $id) {
   $stmt = $db->prepare('UPDATE users
                         SET active = 1, updated_at = datetime("now")
+                        WHERE id = ?');
+  return $stmt->execute(array($id));
+}
+
+function elevateUserToAdmin($db, $id) {
+  $stmt = $db->prepare('UPDATE users
+                        SET role = "admin", updated_at = datetime("now")
                         WHERE id = ?');
   return $stmt->execute(array($id));
 }

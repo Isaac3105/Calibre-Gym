@@ -21,7 +21,7 @@ function drawEquipmentList(array $zones, array $itemReservations = []): void {
 
     <main id="equip-main">
         <h1 class="page-title">Equipment List</h1>
-        <h3 class="page-description">Encontre todos os nossos equipamentos aqui.</h3>
+        <h3 class="page-description">Find all of our equipments here!</h3>
         <section class="section-status">
             <h3>Status: </h3>
             <c-status status="available"></c-status>
@@ -55,7 +55,7 @@ function drawEquipmentList(array $zones, array $itemReservations = []): void {
             <div class="section-cards" data-zone-id="<?=htmlspecialchars((string)$zoneId)?>">
                 <?php foreach ($items as $item) {
                   $type = is_array($item['type'] ?? null) ? $item['type'] : [];
-                  $img = $type['image_path'] ?? null;
+                  $img = !empty($type['image_path']) ? EQUIPMENT_PHOTOS_WEB_DIR . ltrim($type['image_path'], '/') : null;
                   $alt = $type['image_alt'] ?? null;
                   $title = (string)($type['name'] ?? '');
                   $rawStatus = (string)($item['status'] ?? '');
