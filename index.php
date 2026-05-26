@@ -1,6 +1,7 @@
 <?php
     require_once(__DIR__ . '/api/dbConnection.php');
     require_once(__DIR__ . '/api/user.php');
+    require_once(__DIR__ . '/includes/config.php');
     
     session_start();
     
@@ -11,7 +12,7 @@
         $userId = $_SESSION["user_id"];
         $db = getDatabaseConnection();
         $user = getUserById($db, $userId);
-        $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
+        $profilePicture = !empty($user["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($user["photo_path"], '/') : "./images/profilePlaceholder.png";
         $userRole = $user["role"] ?? "";
     }
     

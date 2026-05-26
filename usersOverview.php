@@ -3,6 +3,7 @@
 
     require_once(__DIR__ . '/api/dbConnection.php');
     require_once(__DIR__ . '/api/user.php');
+    require_once(__DIR__ . '/includes/config.php');
     
     session_start();
     
@@ -20,7 +21,7 @@
         exit();
     }
     
-    $profilePicture = $user["photo_path"] ?? "./images/profilePlaceholder.png";
+    $profilePicture = !empty($user["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($user["photo_path"], '/') : "./images/profilePlaceholder.png";
     $userRole = $user["role"] ?? "";
     
     $stmt = $db->query('
@@ -60,7 +61,7 @@
                 <?php foreach($users as $us): ?>
                     <article class="user-overview-card" onclick="window.location.href='profile.php?id=<?= $us['id'] ?>';">
                         <div class="user-info">
-                            <img src="<?= htmlspecialchars($us['photo_path'] ?? './images/profilePlaceholder.png') ?>" alt="User Photo" class="user-photo">
+                            <img src="<?= htmlspecialchars(!empty($us['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($us['photo_path'], '/') : './images/profilePlaceholder.png') ?>" alt="User Photo" class="user-photo">
                             <h3><?= htmlspecialchars($us['name']) ?></h3>
                             <p><strong>Username:</strong> <?= htmlspecialchars($us['username']) ?></p>
                             <p><strong>Role:</strong> <?= htmlspecialchars(ucfirst($us['role'])) ?></p>

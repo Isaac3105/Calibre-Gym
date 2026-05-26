@@ -1,6 +1,7 @@
 <?php
     require_once(__DIR__ . '/api/dbConnection.php');
     require_once(__DIR__ . '/api/user.php');
+    require_once(__DIR__ . '/includes/config.php');
     
     session_start();
 
@@ -30,8 +31,8 @@
         exit();
     }
 
-    $loggedInProfilePicture = $loggedInUser['photo_path'] ?? './images/profilePlaceholder.png';
-    $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
+    $loggedInProfilePicture = !empty($loggedInUser['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($loggedInUser['photo_path'], '/') : './images/profilePlaceholder.png';
+    $profilePicture = !empty($user['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($user['photo_path'], '/') : './images/profilePlaceholder.png';
 
     $role = $user['role'] ?? '';
     $trainerData = null;
