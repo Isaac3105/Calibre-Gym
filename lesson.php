@@ -6,7 +6,7 @@
         <link rel="stylesheet" href="./css/reset.css">
         <link rel="stylesheet" href="./css/base.css">
         <link rel="stylesheet" href="./css/components.css">
-        <link rel="stylesheet" href="./css/pages/lesson_member.css">
+        <link rel="stylesheet" href="./css/pages/lesson.css">
         <link rel="stylesheet" href="./css/responsive.css">
 
         <script src="./js/components.js" defer></script>
