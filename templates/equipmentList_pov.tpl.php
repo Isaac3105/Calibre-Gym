@@ -65,7 +65,7 @@ function drawEquipmentList(
             <section class="section-cards">
                 <?php foreach ($items as $item) {
                   $type = is_array($item['type'] ?? null) ? $item['type'] : [];
-                  $img = !empty($type['image_path']) ? EQUIPMENT_PHOTOS_WEB_DIR . ltrim($type['image_path'], '/') : null;
+                  $img = equipment_type_image_web_url($type['image_path'] ?? null);
                   $alt = $type['image_alt'] ?? null;
                   $title = (string)($type['name'] ?? '');
                   $rawStatus = (string)($item['status'] ?? '');

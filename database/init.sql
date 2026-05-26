@@ -148,7 +148,7 @@ CREATE TABLE equipment_types (
   zone_id     INTEGER NOT NULL,                 -- home zone for this type (Bench → free weights, etc.)
   name        TEXT NOT NULL UNIQUE,             -- "Treadmill"
   description TEXT,
-  image_path  TEXT,                            -- e.g. 'images/treadmill.png'
+  image_path  TEXT,                            -- filename under images/equipment/ (e.g. treadmill.png); legacy paths like images/treadmill.png are normalized in PHP
   image_alt   TEXT,                             -- e.g. 'treadmill'
   FOREIGN KEY (zone_id) REFERENCES zones(id) ON DELETE CASCADE
 );

@@ -1,3 +1,14 @@
+/** Match PHP `equipment_type_image_web_url` in includes/config.php (legacy DB paths). */
+function equipmentTypeImageWebUrl(imagePath) {
+  let p = String(imagePath ?? '').trim().replace(/^\/+/, '');
+  if (!p) return './images/imagePath.png';
+  if (/^https?:\/\//i.test(p)) return p;
+  if (p.startsWith('images/equipment/')) return `/${p}`;
+  if (p.startsWith('images/')) p = p.slice('images/'.length);
+  if (p.startsWith('equipment/')) p = p.slice('equipment/'.length);
+  return `/images/equipment/${p.replace(/^\/+/, '')}`;
+}
+
 class BotaoBonitao extends HTMLElement {
   constructor() {
     super();
@@ -406,7 +417,7 @@ class addEquipment extends HTMLElement {
     if (item.id != null && Number(item.id) > 0) {
       card.setAttribute('item-id', String(item.id));
     }
-    card.setAttribute('img', type.image_path || 'images/imagePath.png');
+    card.setAttribute('img', equipmentTypeImageWebUrl(type.image_path ?? ''));
     card.setAttribute('alt', type.image_alt || 'equipment');
     card.setAttribute('title', type.name || '');
     card.setAttribute('status', item.status || 'available');
@@ -545,7 +556,7 @@ class addCustomEquipment extends HTMLElement {
             </label>
             <label class="add-custom-equipment__field">
               <span>Image path</span>
-              <input type="text" name="image_path" maxlength="500" placeholder="images/example.png" />
+              <input type="text" name="image_path" maxlength="500" placeholder="treadmill.png (under images/equipment/)" />
             </label>
             <label class="add-custom-equipment__field">
               <span>Image alt</span>

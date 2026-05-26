@@ -24,9 +24,7 @@ if (!is_array($user)) {
   exit;
 }
 
-$profilePicture = !empty($user['photo_path'])
-  ? USER_PHOTOS_WEB_DIR . ltrim($user['photo_path'], '/')
-  : './images/profilePlaceholder.png';
+$profilePicture = !empty($user['photo_path']) ? USER_PHOTOS_WEB_DIR . $user['photo_path'] : './images/profilePlaceholder.png';
 $userRole = (string)($user['role'] ?? '');
 
 if (($user['role'] ?? '') !== 'admin') {
