@@ -1,32 +1,37 @@
 <?php
-    declare(strict_types=1);
+declare(strict_types=1);
 
-    require_once(__DIR__ . '/api/dbConnection.php');
-    require_once(__DIR__ . '/api/user.php');
-    require_once(__DIR__ . '/api/request.php');
-    require_once(__DIR__ . '/includes/config.php');
-    
-    session_start();
-    
-    $user;    
-    $profilePicture = "";
-    if (isset($_SESSION["user_id"])) {
-        $userId = $_SESSION["user_id"];
-        $db = getDatabaseConnection();
-        $user = getUserById($db, $userId);
-        $profilePicture = !empty($user["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($user["photo_path"], '/') : "./images/profilePlaceholder.png";
-        
-        if ($user['role'] !== 'admin') {
-            header('Location: ./index.php');
-            exit();
-        }
-        
-        $pendingRequests = getPendingRequests($db);
-    } else {
-        header('Location: ./logIn.php');
-        exit();
-    }
-    
+require_once(__DIR__ . '/api/dbConnection.php');
+require_once(__DIR__ . '/api/user.php');
+require_once(__DIR__ . '/api/request.php');
+require_once(__DIR__ . '/includes/config.php');
+
+session_start();
+
+if (!isset($_SESSION['user_id'])) {
+  header('Location: ./logIn.php');
+  exit;
+}
+
+$db = getDatabaseConnection();
+$user = getUserById($db, (int)$_SESSION['user_id']);
+
+if (!is_array($user)) {
+  header('Location: ./logIn.php');
+  exit;
+}
+
+if (($user['role'] ?? '') !== 'admin') {
+  header('Location: ./index.php');
+  exit;
+}
+
+$profilePicture = !empty($user['photo_path'])
+  ? USER_PHOTOS_WEB_DIR . ltrim($user['photo_path'], '/')
+  : './images/profilePlaceholder.png';
+
+$pendingRequests = getPendingRequests($db);
+
 ?>
 
 <!DOCTYPE html>

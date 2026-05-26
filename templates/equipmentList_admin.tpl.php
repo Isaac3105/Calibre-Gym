@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once(__DIR__ . '/../includes/config.php');
+
 function drawEquipmentList(array $zones, array $itemReservations = []): void {
         $zonesMinimal = [];
         foreach ($zones as $z) {

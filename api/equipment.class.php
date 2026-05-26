@@ -368,6 +368,61 @@ class EquipmentRepository
     return (string)$row['status'];
   }
 
+  public static function adminMarkItemBroken(PDO $db, int $itemId): void
+  {
+    $current = self::getEquipmentItemStatus($db, $itemId);
+    if ($current === null) {
+      throw new InvalidArgumentException('Equipment item not found.');
+    }
+    if ($current === 'broken') {
+      throw new InvalidArgumentException('Equipment is already marked as broken.');
+    }
+
+    $db->beginTransaction();
+    try {
+      $cancel = $db->prepare(
+        'UPDATE equipment_reservations
+         SET cancelled_at = datetime(\'now\')
+         WHERE item_id = ? AND cancelled_at IS NULL'
+      );
+      $cancel->execute([$itemId]);
+
+      $update = $db->prepare(
+        "UPDATE equipment_items SET status = 'broken' WHERE id = ?"
+      );
+      $update->execute([$itemId]);
+      if ($update->rowCount() !== 1) {
+        throw new InvalidArgumentException('Equipment item not found.');
+      }
+
+      $db->commit();
+    } catch (Throwable $e) {
+      if ($db->inTransaction()) {
+        $db->rollBack();
+      }
+      throw $e;
+    }
+  }
+
+  public static function adminMarkItemAvailable(PDO $db, int $itemId): void
+  {
+    $stmt = $db->prepare(
+      "UPDATE equipment_items SET status = 'available' WHERE id = ? AND status = 'broken'"
+    );
+    $stmt->execute([$itemId]);
+    if ($stmt->rowCount() === 1) {
+      return;
+    }
+
+    $current = self::getEquipmentItemStatus($db, $itemId);
+    if ($current === null) {
+      throw new InvalidArgumentException('Equipment item not found.');
+    }
+    throw new InvalidArgumentException(
+      'Equipment can only be marked available when it is broken.'
+    );
+  }
+
   public static function getMemberPlanInfo(PDO $db, int $userId): ?array
   {
     $stmt = $db->prepare(
