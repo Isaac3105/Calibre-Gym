@@ -23,7 +23,10 @@ if (!is_array($user)) {
   exit;
 }
 
-if (($user['role'] ?? '') !== 'admin') {
+$userRole = $user['role'];
+$userPicture = $user["photo_path"] ?? "./images/imagePath.png";
+
+if (($userRole ?? '') !== 'admin') {
   header('Location: equipmentList_pov.php', true, 302);
   exit;
 }
@@ -35,7 +38,7 @@ foreach ($zones as $i => $zone) {
 }
 
 drawHtmlHead('Equipment List');
-drawPageStart('equip-body');
+drawPageStart('equip-body', $userPicture, $userRole);
 drawEquipmentList($zones);
 drawPageEnd();
 ?>
