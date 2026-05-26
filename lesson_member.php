@@ -1,3 +1,45 @@
+<?php
+    require_once(__DIR__ . '/api/dbConnection.php');
+    require_once(__DIR__ . '/api/user.php');
+    require_once(__DIR__ . '/api/lesson.php');
+    
+    session_start();
+
+    $user = null;
+    $profilePicture = '';
+    $userRole = '';
+    if (isset($_SESSION['user_id'])) {
+        $userId = (int)$_SESSION['user_id'];
+        $db = getDatabaseConnection();
+        $user = getUserById($db, $userId);
+        if (is_array($user)) {
+            $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
+            $userRole = $user['role'] ?? '';
+        }
+    }
+
+    $role = $user['role'] ?? '';
+    $trainerData = null;
+    $memberData = [];
+    $planName = '';
+    $allPlans = [];
+
+    if ($role === 'trainer') {
+        $stmt = $db->prepare('SELECT bio, specializations, certifications FROM trainers WHERE user_id = ?');
+        $stmt->execute([$userId]);
+        $trainerData = $stmt->fetch();
+    } elseif ($role === 'member') {
+        $stmt = $db->prepare('SELECT m.plan_id, p.name as plan_name FROM members m JOIN plans p ON m.plan_id = p.id WHERE m.user_id = ?');
+        $stmt->execute([$userId]);
+        $memberData = $stmt->fetch() ?: [];
+        $planName = $memberData['plan_name'] ?? '';
+
+        $plansStmt = $db->prepare('SELECT id, name FROM plans');
+        $plansStmt->execute();
+        $allPlans = $plansStmt->fetchAll();
+    }
+?>
+
 <!DOCTYPE html>
 <html>
     <head>
@@ -12,11 +54,30 @@
         <script src="./js/components.js" defer></script>
 
         <title>Lesson</title>
+        
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                const popUp = document.getElementById("enroll-popup");
+                const closeButton = document.getElementById("close-popup");
+            
+                if (popUp && popUp.dataset.open === "true") {
+                    popUp.showModal();
+                }
 
-        <?php
-            require_once('./api/dbConnection.php');
-            require_once('./api/lesson.php');
-        ?>
+
+                if (closeButton) {
+                    closeButton.addEventListener('click', () => {
+                        popUp.close();
+                    });
+                }
+
+                popUp.addEventListener('click', (event) => {
+                    if(event.target === popUp) {
+                        popUp.close();
+                    }
+                });
+            });
+</script>
 
     </head>
     <body>
@@ -35,16 +96,25 @@
 
         $enrollmentStmt = getLessonEnrollmentsInLesson($db, $selectedId);
         $enrollments = $enrollmentStmt->fetchAll(PDO::FETCH_ASSOC);
-        
+
+        $popupInfo = '';
+        if (isset($_SESSION['enroll_message'])) {
+            $popupInfo = $_SESSION['enroll_message'];
+            unset($_SESSION['enroll_message']);
+        }
         ?>
 
-        <c-header></c-header>
+        <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
 
         <main id="lesson-main">
             <c-back-button onclick="window.history.back();"></c-back-button>
             <div id="lesson-page">
                 <section id="lesson-card">
-                    <?php foreach($lessons as $lesson): ?>
+                    <?php
+                        if (!empty($lessons)){
+                            $lesson = $lessons[0];
+                        }
+                    ?>
                     <div class="lesson-header">
                         <h1><?= htmlspecialchars($lesson['title'], ENT_QUOTES, 'UTF-8') ?></h1>
                         <span class="lesson-badge"><?= htmlspecialchars($lesson['type'] ?? 'Private', ENT_QUOTES, 'UTF-8') ?></span>
@@ -89,8 +159,30 @@
                         <span class="meta-label">Description</span>
                         <span class="meta-value"><?= htmlspecialchars($lesson['description'] ?? 'Undefined', ENT_QUOTES, 'UTF-8') ?></span>
                     </article>
-                    <?php endforeach; ?>
                 </section>
+                
+                <?php
+                    if ($role == 'member'){
+                        $enrollmentStmt = getLessonEnrollmentsByMemberByLesson($db, $_SESSION['user_id'], $lesson['id']);
+                        $enrollment = $enrollmentStmt->fetchAll(PDO::FETCH_ASSOC);
+                        $isEnrolled = (count($enrollment) >= 1) ? 'Cancel' : 'Enroll';
+                        
+                        ?>
+                        <form id="enroll-forms" action="./php/enroll_action.php" method="POST">
+                            <input type="hidden" name="userId" value="<?= $_SESSION['user_id']?>">
+                            <input type="hidden" name="lessonId" value="<?= $lesson['id'] ?>">
+                            <input type="hidden" name="isEnrolled" value="<?= $isEnrolled ?>">
+                            <button id="enroll-button" class="button1" type="submit"><?=$isEnrolled?></button>
+                        </form>
+
+                        <dialog id="enroll-popup" data-open="<?= !empty($popupInfo) ? 'true' : 'false' ?>">
+                            <p><?= htmlspecialchars($popupInfo, ENT_QUOTES, 'UTF-8') ?></p>
+                            <button id="close-popup" class="button1">Ok</button>
+                        </dialog>
+                        <?php
+                    }
+                ?>
+                
             </div>
         </main>
 

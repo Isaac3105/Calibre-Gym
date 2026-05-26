@@ -10,7 +10,7 @@ INSERT INTO plans (code, name, monthly_fee_cents, max_active_bookings, max_class
 VALUES
   ('cabo',      'Cabo',      1999, 1,  3),
   ('sargento',  'Sargento',  2999, 5,  7),
-  ('almirante', 'Almirante', 3999, 999999, NULL);
+  ('almirante', 'Almirante', 3999, 999999, 999999);
 
 -- ---------------------------------------------------------------------------
 -- USERS (password_hash values are placeholders for development)

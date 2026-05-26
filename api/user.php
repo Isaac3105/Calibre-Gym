@@ -44,6 +44,15 @@ function getUserByEmail($db, $email) {
   return $stmt->fetch();
 }
 
+function getUserPlanById($db, $user_id){
+  $stmt = $db->prepare('SELECT p.*
+                        FROM plans p
+                        JOIN members m ON p.id = m.plan_id
+                        WHERE m.user_id = ?');
+  $stmt->execute(array($user_id));
+  return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
 function createUser($db, $role, $name, $username, $email, $password_hash, $phone = null) {
   $stmt = $db->prepare('INSERT INTO users (role, name, username, email, password_hash, phone, active, created_at)
                         VALUES (?, ?, ?, ?, ?, ?, 1, datetime("now"))');

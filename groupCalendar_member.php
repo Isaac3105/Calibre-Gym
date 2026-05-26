@@ -1,3 +1,24 @@
+<?php
+    require_once(__DIR__ . '/api/dbConnection.php');
+    require_once(__DIR__ . '/api/user.php');
+    require_once(__DIR__ . '/api/lesson.php');
+    
+    session_start();
+
+    $user = null;
+    $profilePicture = '';
+    $userRole = '';
+    if (isset($_SESSION['user_id'])) {
+        $userId = (int)$_SESSION['user_id'];
+        $db = getDatabaseConnection();
+        $user = getUserById($db, $userId);
+        if (is_array($user)) {
+            $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
+            $userRole = $user['role'] ?? '';
+        }
+    }
+?>
+
 <!DOCTYPE html>
 <html>
     <head>
@@ -12,11 +33,6 @@
         <script src="./js/components.js" defer></script>
 
         <title>Calendar</title>
-
-        <?php
-            require_once('./api/dbConnection.php');
-            require_once('./api/lesson.php');
-        ?>
 
     </head>
     <body>
@@ -48,7 +64,7 @@
             $jsonData = json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
         ?>
 
-        <c-header></c-header>
+        <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
 
         <main id="groupcalendar-main">
             <c-back-button onclick="window.history.back();"></c-back-button>
