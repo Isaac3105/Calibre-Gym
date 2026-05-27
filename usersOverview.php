@@ -50,6 +50,7 @@
         
         <title>Calibre Gymnasium - Users</title>
     </head>
+
     <body>
         <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
         <main id="users-list-main">
@@ -57,39 +58,39 @@
 
             <p>Check and update the status of our users</p>
 
+            <input type="text" id="user-search" placeholder="Search users">
+
             <section id="users-list">
-                <?php foreach($users as $us): ?>
-                    <article class="user-overview-card" onclick="window.location.href='profile.php?id=<?= $us['id'] ?>';">
+                <?php foreach ($users as $us): ?>
+                    <?php 
+                        $photoUrl = !empty($us["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($us["photo_path"], '/') : "./images/profilePlaceholder.png";
+                        $roleCapitalized = ucfirst($us["role"]);
+                        $statusText = $us["active"] ? 'Active' : 'Inactive';
+                    ?>
+                    <article class="user-overview-card" onclick="window.location.href = 'profile.php?id=<?=$us['id']?>'">
                         <div class="user-info">
-                            <img src="<?= htmlspecialchars(!empty($us['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($us['photo_path'], '/') : './images/profilePlaceholder.png') ?>" alt="User Photo" class="user-photo">
-                            <h3><?= htmlspecialchars($us['name']) ?></h3>
-                            <p><strong>Username:</strong> <?= htmlspecialchars($us['username']) ?></p>
-                            <p><strong>Role:</strong> <?= htmlspecialchars(ucfirst($us['role'])) ?></p>
-                            <?php if ($us['role'] === 'member'): ?>
-                                <p><strong>Plan:</strong> <?= htmlspecialchars($us['plan_name'] ?? 'None') ?></p>
+                            <img src="<?=$photoUrl?>" alt="User Photo" class="user-photo">
+                            <h3><?=htmlspecialchars($us["name"])?></h3>
+                            <p><strong>Username:</strong> <?=htmlspecialchars($us["username"])?></p>
+                            <p><strong>Role:</strong> <?=$roleCapitalized?></p>
+                            <?php if ($us["role"] === 'member'): ?>
+                                <p><strong>Plan:</strong> <?=htmlspecialchars($us["plan_name"] ?? 'None')?></p>
                             <?php endif; ?>
-                            <p><strong>Status:</strong> <?= $us['active'] ? 'Active' : 'Inactive' ?></p>
+                            <p><strong>Status:</strong> <?=$statusText?></p>
                         </div>
                         <div class="user-actions">
-                            <?php if ($us['role'] !== 'admin'): ?>
+                            <?php if ($us["role"] !== 'admin'): ?>
                                 <form action="php/elevate_user_action.php" method="POST" onclick="event.stopPropagation();">
-                                    <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
+                                    <input type="hidden" name="user_id" value="<?=$us['id']?>">
                                     <button type="submit" class="button2">Elevate to Admin</button>
                                 </form>
                             <?php endif; ?>
-                            <?php if ($us['active']): ?>
-                                <form action="php/deactivate_user_action.php" method="POST" onclick="event.stopPropagation();">
-                                    <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
-                                    <button type="submit" class="button2">Deactivate</button>
-                                </form>
-                            <?php else: ?>
-                                <form action="php/activate_user_action.php" method="POST" onclick="event.stopPropagation();">
-                                    <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
-                                    <button type="submit" class="button2">Activate</button>
-                                </form>
-                            <?php endif; ?>
+                            <form action="php/<?=$us["active"] ? 'deactivate' : 'activate'?>_user_action.php" method="POST" onclick="event.stopPropagation();">
+                                <input type="hidden" name="user_id" value="<?=$us['id']?>">
+                                <button type="submit" class="button2"><?=$us["active"] ? 'Deactivate' : 'Activate'?></button>
+                            </form>
                             <form action="php/delete_user_action.php" method="POST" onclick="event.stopPropagation();">
-                                <input type="hidden" name="user_id" value="<?= $us['id'] ?>">
+                                <input type="hidden" name="user_id" value="<?=$us['id']?>">
                                 <button type="submit" class="button2">Delete</button>
                             </form>
                         </div>
@@ -98,5 +99,69 @@
             </section>
         </main>
         <c-footer></c-footer>
+
+        <script>
+            const searchBar = document.getElementById("user-search");
+            const results = document.getElementById("users-list");
+            let timeoutId;
+
+            searchBar.addEventListener("input", () => {
+                const current = searchBar.value.trim();
+                clearTimeout(timeoutId);
+
+                timeoutId = setTimeout(() => {
+                    fetch(`./api/searchUsers.php?query=${encodeURIComponent(current)}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            results.innerHTML = '';
+                            data.forEach(us => {
+                                const userCard = document.createElement("article");
+                                userCard.className = "user-overview-card";
+                                userCard.onclick = () => window.location.href = `profile.php?id=${us.id}`;
+                                
+                                const roleCapitalized = us.role.charAt(0).toUpperCase() + us.role.slice(1);
+                                const planHtml = us.role === 'member' ? `<p><strong>Plan:</strong> ${us.plan_name || 'None'}</p>` : '';
+                                const statusText = parseInt(us.active) ? 'Active' : 'Inactive';
+                                
+                                let actionsHtml = '';
+                                if (us.role !== 'admin') {
+                                    actionsHtml += `
+                                        <form action="php/elevate_user_action.php" method="POST" onclick="event.stopPropagation();">
+                                            <input type="hidden" name="user_id" value="${us.id}">
+                                            <button type="submit" class="button2">Elevate to Admin</button>
+                                        </form>`;
+                                }
+                                
+                                actionsHtml += `
+                                    <form action="php/${parseInt(us.active) ? 'deactivate' : 'activate'}_user_action.php" method="POST" onclick="event.stopPropagation();">
+                                        <input type="hidden" name="user_id" value="${us.id}">
+                                        <button type="submit" class="button2">${parseInt(us.active) ? 'Deactivate' : 'Activate'}</button>
+                                    </form>
+                                    <form action="php/delete_user_action.php" method="POST" onclick="event.stopPropagation();">
+                                        <input type="hidden" name="user_id" value="${us.id}">
+                                        <button type="submit" class="button2">Delete</button>
+                                    </form>`;
+
+                                userCard.innerHTML = `
+                                    <div class="user-info">
+                                        <img src="${us.photo_url}" alt="User Photo" class="user-photo">
+                                        <h3>${us.name}</h3>
+                                        <p><strong>Username:</strong> ${us.username}</p>
+                                        <p><strong>Role:</strong> ${roleCapitalized}</p>
+                                        ${planHtml}
+                                        <p><strong>Status:</strong> ${statusText}</p>
+                                    </div>
+                                    <div class="user-actions">
+                                        ${actionsHtml}
+                                    </div>
+                                `;
+                                results.appendChild(userCard);
+                            });
+                        })
+                        .catch(error => console.error("Error searching for users:", error));
+                }, 300)
+                
+            });
+        </script>
     </body>
 </html>
