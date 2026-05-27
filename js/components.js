@@ -756,6 +756,20 @@ class InfoCard extends HTMLElement {
     if (adminMode) wrapperClasses.push('flip-card--admin');
     if (reserveMode) wrapperClasses.push('flip-card--reserve');
 
+    let adminStatusBlock = '';
+    if (adminMode) {
+      const operationalStatus = status === 'broken' ? 'broken' : 'available';
+      adminStatusBlock = `
+                  <p class="flip-card__admin-status-error" hidden></p>
+                  <label class="flip-card__admin-status-field">
+                    <span>Status</span>
+                    <select class="flip-card__admin-status-select" name="equipment_status">
+                      <option value="available"${operationalStatus === 'available' ? ' selected' : ''}>Available</option>
+                      <option value="broken"${operationalStatus === 'broken' ? ' selected' : ''}>Broken</option>
+                    </select>
+                  </label>`;
+    }
+
     return `
       <article class="${wrapperClasses.join(' ')}">
           <div class="flip-card-inner">
@@ -771,6 +785,7 @@ class InfoCard extends HTMLElement {
                       ${this.escapeAttr(p.description)}
                   </p>
                   ${showsPurchased ? `<p class="purchase-date"><strong>Purchased:</strong> ${this.escapeAttr(p.purchasedDate)}</p>` : ''}
+                  ${adminStatusBlock}
                   ${reserveActions ? `<div class="flip-card__actions">${reserveActions}</div>` : ''}
               </div>
           </div>
@@ -828,6 +843,62 @@ class InfoCard extends HTMLElement {
         confirm.disabled = false;
       }
     };
+  }
+
+  bindAdminStatusUi() {
+    const select = this.querySelector('.flip-card__admin-status-select');
+    if (!select) return;
+
+    const errEl = this.querySelector('.flip-card__admin-status-error');
+    const setErr = (msg) => {
+      if (!errEl) return;
+      errEl.textContent = msg || '';
+      errEl.hidden = !msg;
+    };
+
+    const operationalStatus = () => {
+      const s = String(this.customProperty.status || '').toLowerCase();
+      return s === 'broken' ? 'broken' : 'available';
+    };
+
+    select.addEventListener('change', async (e) => {
+      e.stopPropagation();
+      const previous = operationalStatus();
+      const next = select.value;
+      if (next === previous) {
+        return;
+      }
+
+      const id = this.parseItemId();
+      if (id == null) return;
+
+      const action = next === 'broken' ? 'mark_broken' : 'mark_available';
+      setErr('');
+      select.disabled = true;
+      try {
+        const res = await fetch('./api/equipment_admin_item_status.php', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ item_id: id, action }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          select.value = previous;
+          setErr(data.error || 'Could not update equipment status.');
+          return;
+        }
+        const updated = String(data.status || next).toLowerCase();
+        this.setAttribute('status', updated);
+      } catch {
+        select.value = previous;
+        setErr('Network error. Try again.');
+      } finally {
+        select.disabled = false;
+      }
+    });
+
+    select.addEventListener('click', (e) => e.stopPropagation());
   }
 
   bindReserveUi() {
@@ -923,6 +994,7 @@ class InfoCard extends HTMLElement {
   render() {
     this.innerHTML = this.buildMarkup();
     this.bindDeleteUi();
+    this.bindAdminStatusUi();
     this.bindReserveUi();
   }
 
