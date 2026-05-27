@@ -43,9 +43,12 @@
             $stmt = getGroupLessonsByTrainerInWeek($db, $user['id'], $date);
 
             $jsonData = json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
+
+            $profilePicture = !empty($user['profile_photo']) ? USER_PHOTOS_WEB_DIR . ltrim($user['profile_photo'], '/') : './images/profilePlaceholder.png';
+            $userRole = $user['role'];
         ?>
 
-        <c-header></c-header>
+        <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
 
         <main id="groupcalendar-main">
             <c-back-button onclick="window.history.back();"></c-back-button>

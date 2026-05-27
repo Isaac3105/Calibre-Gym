@@ -163,6 +163,9 @@ class Header extends HTMLElement {
       const adminOption = this.properties.userRole === 'admin'
         ? `<a href="./adminDashboard.php" class="dropdown-item">View Account Requests</a>`
         : '';
+      const trainerOption = this.properties.userRole === 'trainer'
+        ? `<a href="./trainerCalendar.php" class="dropdown-item">My Schedule</a>`
+        : '';
 
       this.innerHTML = `
         <header>
@@ -182,6 +185,7 @@ class Header extends HTMLElement {
               <div id="user-dropdown" class="user-dropdown hidden">
                 <a href="./profile.php" class="dropdown-item">View Profile</a>
                 ${adminOption}
+                ${trainerOption}
                 <a href="./php/logout_action.php" class="dropdown-item">Logout</a>
               </div>
             </div>
