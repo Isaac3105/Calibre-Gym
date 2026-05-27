@@ -1,6 +1,7 @@
 <?php
     require_once(__DIR__ . '/api/dbConnection.php');
     require_once(__DIR__ . '/api/user.php');
+    require_once(__DIR__ . '/includes/config.php');
     require_once(__DIR__ . '/api/lesson.php');
     
     session_start();
@@ -50,7 +51,7 @@
                     buttontext="View"
                     title="All" 
                     description="A collection of all types of classes we have available at the moment." 
-                    img="./images/group_lessons/lesson1.png"
+                    img="<?=GROUP_LESSONS_PHOTOS_WEB_DIR . 'lesson1.png'?>"
                     onclick="window.location.href='groupCalendar_member.php'">
                 </c-class-section>
                 <?php
@@ -63,7 +64,7 @@
                             buttontext="View"
                             title="<?= htmlspecialchars($lessonType['type']) ?>" 
                             description="<?= htmlspecialchars($lessonType['description']) ?>" 
-                            img="<?= './images/group_lessons/' . $lessonType['image'] ?>"
+                            img="<?= GROUP_LESSONS_PHOTOS_WEB_DIR . $lessonType['image'] ?>"
                             onclick="window.location.href='groupCalendar_member.php?type=' + encodeURIComponent('<?= htmlspecialchars($lessonType['type'], ENT_QUOTES, 'UTF-8') ?>')">
                         </c-class-section>
                 <?php 
