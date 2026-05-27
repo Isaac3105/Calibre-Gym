@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function uploadImage(?array $file, string $targetDir, string $fileNamePrefix, ?string $oldPhotoPath = null): ?string {
+function uploadImage(?array $file, string $absoluteTargetDir, string $fileNamePrefix, ?string $oldFileName = null): ?string {
     if (!$file || $file['error'] !== UPLOAD_ERR_OK) {
         return null;
     }
@@ -9,7 +9,10 @@ function uploadImage(?array $file, string $targetDir, string $fileNamePrefix, ?s
     if ($check === false) {
         return null;
     }
-    $absoluteTargetDir = __DIR__ . '/../' . ltrim($targetDir, '/');
+    
+    // Ensure trailing slash
+    $absoluteTargetDir = rtrim($absoluteTargetDir, '/') . '/';
+    
     if (!is_dir($absoluteTargetDir)) {
         mkdir($absoluteTargetDir, 0777, true);
     }
@@ -25,15 +28,14 @@ function uploadImage(?array $file, string $targetDir, string $fileNamePrefix, ?s
     $destination = $absoluteTargetDir . $newFileName;
 
     if (move_uploaded_file($file['tmp_name'], $destination)) {
-        if (!empty($oldPhotoPath)) {
-            $normalizedOldPath = ltrim($oldPhotoPath, './');
-            $absoluteOldPath = __DIR__ . '/../' . $normalizedOldPath;
+        if (!empty($oldFileName)) {
+            $absoluteOldPath = $absoluteTargetDir . ltrim($oldFileName, '/');
             if (file_exists($absoluteOldPath) && is_file($absoluteOldPath)) {
                 unlink($absoluteOldPath);
             }
         }
         
-        return './' . ltrim($targetDir, '/') . $newFileName;
+        return $newFileName;
     }
 
     return null;

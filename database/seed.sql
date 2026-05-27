@@ -315,7 +315,7 @@ VALUES
 
 INSERT INTO equipment_types (zone_id, name, description, image_path, image_alt)
 VALUES
-  ((SELECT id FROM zones WHERE code='cardio'),       'Treadmill',     'Cardio running machine', 'images/treadmill.png', 'treadmill'),
+  ((SELECT id FROM zones WHERE code='cardio'),       'Treadmill',     'Cardio running machine', 'treadmill.png', 'treadmill'),
   ((SELECT id FROM zones WHERE code='cardio'),       'Exercise Bike', 'Stationary bike',        NULL,                   NULL),
   ((SELECT id FROM zones WHERE code='free_weights'), 'Bench',         'Weight bench',           NULL,                   NULL);
 
