@@ -46,11 +46,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $dateTimeString = $l_date . ' ' . $l_time;
             $dateTime = strtotime($dateTimeString);
         }
-        //check if vars are actually filled
-        //protect against malicious input
-        //call createLesson with the right parameters
-        //handle errors correctly
-        //make sure the lesson data updates for the calendar after a lesson is created
 
         if ($dateTime && $dateTime < $time) {
             $_SESSION['scheduleError'] = "Error: Cannot schedule classes in the past.";
