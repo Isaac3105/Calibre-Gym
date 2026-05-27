@@ -193,7 +193,7 @@ class Header extends HTMLElement {
         <header>
             <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
             <a href="./index.php"><span id="plan">Plans</span></a> 
-            <a href="./index.php"><span id="classes">Classes</span></a> 
+            <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
             <a href="./equipmentList_pov.php"><span id="train">Train</span></a> 
             <a href="#about-us"><span class="about-us">About Us</span></a> 
             <a href="./logIn.php"><span class="about-us">Login</span></a> 

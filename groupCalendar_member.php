@@ -5,12 +5,13 @@
     
     session_start();
 
+    $db = getDatabaseConnection();
+
     $user = null;
     $profilePicture = '';
     $userRole = '';
     if (isset($_SESSION['user_id'])) {
         $userId = (int)$_SESSION['user_id'];
-        $db = getDatabaseConnection();
         $user = getUserById($db, $userId);
         if (is_array($user)) {
             $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
