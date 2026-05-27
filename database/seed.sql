@@ -91,36 +91,42 @@ VALUES
 -- LESSONS (group/private)
 -- ---------------------------------------------------------------------------
 
-INSERT INTO lesson_types (type, short, description) VALUES -- lesson types
+INSERT INTO lesson_types (type, short, description, image) VALUES -- lesson types
 (
   'Yoga & Mindfulness', 
   'YM', 
-  'A centering mind-body class focusing on breath control, flexibility, and fluid movement patterns. Perfect for recovery, core stabilization, and reducing everyday stress.'
+  'A centering mind-body class focusing on breath control, flexibility, and fluid movement patterns. Perfect for recovery, core stabilization, and reducing everyday stress.',
+  'YM.png'
 ),
 (
   'HIIT Blast', 
   'HB', 
-  'High-Intensity Interval Training designed to spike your heart rate and torch calories. Utilizes explosive functional movements, kettlebells, and bodyweight exercises with short rest periods.'
+  'High-Intensity Interval Training designed to spike your heart rate and torch calories. Utilizes explosive functional movements, kettlebells, and bodyweight exercises with short rest periods.',
+  'HB.png'
 ),
 (
   'Indoor Spinning', 
   'IS', 
-  'An immersive, high-energy cardio endurance workout set to rhythm-driven playlists. Features simulated climbs, sprints, and interval tracks tailored to challenge all fitness levels.'
+  'An immersive, high-energy cardio endurance workout set to rhythm-driven playlists. Features simulated climbs, sprints, and interval tracks tailored to challenge all fitness levels.',
+  'IS.png'
 ),
 (
   'Strength & Conditioning', 
   'SC', 
-  'Focuses on fundamental compound movements—squats, deadlifts, and presses—to build lean muscle mass, improve bone density, and perfect your heavy lifting mechanics.'
+  'Focuses on fundamental compound movements—squats, deadlifts, and presses—to build lean muscle mass, improve bone density, and perfect your heavy lifting mechanics.',
+  'SC.png'
 ),
 (
   'Pilates Reformer', 
   'PR', 
-  'Low-impact resistance training that targets deep core muscles, pelvic alignment, and overall muscular balance. Enhances postural control and fine-tunes total-body stability.'
+  'Low-impact resistance training that targets deep core muscles, pelvic alignment, and overall muscular balance. Enhances postural control and fine-tunes total-body stability.',
+  'PR.png'
 ),
 (
   'Kickboxing Basics', 
   'KB', 
-  'A dynamic, martial-arts-inspired cardio workout teaching correct striking, kicking, and footwork techniques. Great for agility, coordination, and building upper body endurance.'
+  'A dynamic, martial-arts-inspired cardio workout teaching correct striking, kicking, and footwork techniques. Great for agility, coordination, and building upper body endurance.',
+  'KB.png'
 );
 
 -- Scheduled group lessons (future)

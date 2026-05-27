@@ -65,6 +65,7 @@ CREATE TABLE lesson_types (
   type            TEXT NOT NULL UNIQUE, -- yoga/spinning/hiit/...
   short           TEXT NOT NULL UNIQUE,
   description     TEXT,
+  image           TEXT,
   created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

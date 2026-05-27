@@ -98,7 +98,7 @@
     color: var(--text-main, #303133);
 }
 
-#enroll-forms {
+#enroll-forms, #cancel-class-forms {
     display: flex;
     justify-content: right;
     width: 100%;
@@ -106,7 +106,7 @@
     padding: 2.5rem 0rem; 
 }
 
-#enroll-popup {
+#enroll-popup, #cancel-class-popup {
     position: fixed;
     margin: auto;
     width: min(90%, 400px);
@@ -119,17 +119,17 @@
     gap: 0.5rem;
 }
 
-#enroll-popup::backdrop {
+#enroll-popup::backdrop, #cancel-class-popup::backdrop {
     background: rgba(0, 0, 0, 0.7);
     backdrop-filter: blur(4px);
 }
 
-#enroll-popup p {
+#enroll-popup p, #cancel-class-popup p {
     margin-bottom: 2em;
     font-weight: 400;
 }
 
-#close-popup {
+#close-popup, #close-cancel-class-popup {
     display: flex;
     gap: 1rem;
     margin-top: 1rem;

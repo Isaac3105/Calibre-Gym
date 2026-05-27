@@ -63,7 +63,7 @@
                             buttontext="View"
                             title="<?= htmlspecialchars($lessonType['type']) ?>" 
                             description="<?= htmlspecialchars($lessonType['description']) ?>" 
-                            img="./images/group_lessons/lesson1.png"
+                            img="<?= './images/group_lessons/' . $lessonType['image'] ?>"
                             onclick="window.location.href='groupCalendar_member.php?type=' + encodeURIComponent('<?= htmlspecialchars($lessonType['type'], ENT_QUOTES, 'UTF-8') ?>')">
                         </c-class-section>
                 <?php 

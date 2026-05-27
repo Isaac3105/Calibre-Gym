@@ -59,25 +59,47 @@
             document.addEventListener("DOMContentLoaded", () => {
                 const popUp = document.getElementById("enroll-popup");
                 const closeButton = document.getElementById("close-popup");
+
+                const cancelClassPopUp = document.getElementById("cancel-class-popup");
+                const closeCancelClassButton = document.getElementById("close-cancel-class-popup");
             
                 if (popUp && popUp.dataset.open === "true") {
                     popUp.showModal();
                 }
 
-
-                if (closeButton) {
+                if (popUp && closeButton) {
                     closeButton.addEventListener('click', () => {
                         popUp.close();
                     });
                 }
 
-                popUp.addEventListener('click', (event) => {
-                    if(event.target === popUp) {
-                        popUp.close();
-                    }
-                });
+                if (popUp) {
+                    popUp.addEventListener('click', (event) => {
+                        if(event.target === popUp) {
+                            popUp.close();
+                        }
+                    });
+                }
+
+                if (cancelClassPopUp && cancelClassPopUp.dataset.open === "true") {
+                    cancelClassPopUp.showModal();
+                }
+
+                if (cancelClassPopUp && closeCancelClassButton) {
+                    closeCancelClassButton.addEventListener('click', () => {
+                        cancelClassPopUp.close();
+                    });
+                }
+
+                if (cancelClassPopUp) {
+                    cancelClassPopUp.addEventListener('click', (event) => {
+                        if(event.target === cancelClassPopUp) {
+                            cancelClassPopUp.close();
+                        }
+                    });
+                }
             });
-</script>
+        </script>
 
     </head>
     <body>
@@ -101,6 +123,12 @@
         if (isset($_SESSION['enroll_message'])) {
             $popupInfo = $_SESSION['enroll_message'];
             unset($_SESSION['enroll_message']);
+        }
+
+        $cancelClassPopupInfo = '';
+        if (isset($_SESSION['cancel_message'])){
+            $cancelClassPopupInfo = $_SESSION['cancel_message'];
+            unset($_SESSION['cancel_message']);
         }
         ?>
 
@@ -162,7 +190,7 @@
                 </section>
                 
                 <?php
-                    if ($role == 'member'){
+                    if ($role == 'member' && $lesson['status'] === 'scheduled') {
                         $enrollmentStmt = getLessonEnrollmentsByMemberByLesson($db, $_SESSION['user_id'], $lesson['id']);
                         $enrollment = $enrollmentStmt->fetchAll(PDO::FETCH_ASSOC);
                         $isEnrolled = (count($enrollment) >= 1) ? 'Cancel' : 'Enroll';
@@ -179,8 +207,27 @@
                             <p><?= htmlspecialchars($popupInfo, ENT_QUOTES, 'UTF-8') ?></p>
                             <button id="close-popup" class="button1">Ok</button>
                         </dialog>
+
+                        
                         <?php
                     }
+                ?>
+
+                <?php
+                    if ($role === 'admin' || ($role === 'trainer' && (int)$_SESSION['user_id'] === (int)$lesson['trainer_id'])){ ?>
+
+                        <form id="cancel-class-forms" action="./php/cancel_class_action.php" method="POST">
+                            <input type="hidden" name="userId" value="<?= $_SESSION['user_id']?>">
+                            <input type="hidden" name="lessonId" value="<?= $lesson['id'] ?>">
+                            <button id="cancel-class-button" class="button1" type="submit">Cancel</button>
+                        </form>
+
+                        <dialog id="cancel-class-popup" data-open="<?= !empty($cancelClassPopupInfo) ? 'true' : 'false' ?>">
+                            <p><?= htmlspecialchars($cancelClassPopupInfo, ENT_QUOTES, 'UTF-8') ?></p>
+                            <button id="close-cancel-class-popup" class="button1">Ok</button>
+                        </dialog>
+
+                    <?php }
                 ?>
                 
             </div>

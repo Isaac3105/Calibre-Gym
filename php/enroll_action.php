@@ -1,7 +1,4 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
 session_start();
 
 require_once(__DIR__ . '/../api/dbConnection.php');
@@ -33,6 +30,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($user['role'] === 'member'){
         if ($lessonStart < $curTime) {
             $_SESSION['enroll_message'] = "Error: This class has already started.";
+        } else if ($lesson['status'] !== 'scheduled') {
+            if ($lesson['status'] === 'completed'){
+                $_SESSION['enroll_message'] = "Error: This class has already been completed.";
+            }
+            if ($lesson['status'] === 'cancelled'){
+                $_SESSION['enroll_message'] = "Error: This class has been cancelled.";
+            }
+        
         } else if ($isEnroled === 'Enroll'){
             
             $enrollmentStmt = getLessonEnrollmentsInLesson($db, $lesson_id);

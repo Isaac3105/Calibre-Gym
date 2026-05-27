@@ -17,6 +17,9 @@
             $userRole = $user['role'] ?? '';
         }
     }
+
+    $lessonTypes = getTypesOfLessons($db);
+
 ?>
 
 <!DOCTYPE html>
@@ -33,6 +36,54 @@
         <script src="./js/components.js" defer></script>
 
         <title>Calendar</title>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                const popUp = document.getElementById("create-class-popup");
+                const infoPopup = document.getElementById("info-popup");
+                const openButton = document.getElementById('open-popup');
+                const closeButton = document.getElementById("close-popup");
+                const closeInfoButton = document.getElementById("close-info-popup");
+            
+                if (popUp && popUp.dataset.open === "true") {
+                    popUp.showModal();
+                }
+
+                if (openButton) {
+                    openButton.addEventListener('click', () => {
+                        popUp.showModal();
+                    });
+                }
+
+                if (closeButton) {
+                    closeButton.addEventListener('click', () => {
+                        popUp.close();
+                    });
+                }
+
+                if (infoPopup && infoPopup.dataset.open === "true") {
+                    infoPopup.showModal();
+                }
+
+                if (closeInfoButton && infoPopup) {
+                    closeInfoButton.addEventListener('click', () => {
+                        infoPopup.close();
+                    });
+                }
+
+                popUp.addEventListener('click', (event) => {
+                    if(event.target === popUp) {
+                        popUp.close();
+                    }
+                });
+
+                infoPopup.addEventListener('click', (event) => {
+                    if(event.target === infoPopup) {
+                        infoPopup.close();
+                    }
+                });
+            });
+        </script>
 
     </head>
     <body>
@@ -62,6 +113,16 @@
             $trainers = $trainerStmt->fetchAll(PDO::FETCH_ASSOC);
 
             $jsonData = json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
+
+            $popupInfo = '';
+            if (isset($_SESSION['scheduleError'])) {
+                $popupInfo = $_SESSION['scheduleError'];
+                unset($_SESSION['scheduleError']);
+            }
+            if (isset($_SESSION['scheduleSuccess'])) {
+                $popupInfo = $_SESSION['scheduleSuccess'];
+                unset($_SESSION['scheduleSuccess']);
+            }
         ?>
 
         <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
@@ -70,7 +131,7 @@
             <c-back-button onclick="window.history.back();"></c-back-button>
             <h1 id="page-title"><?= htmlspecialchars($selectedType, ENT_QUOTES, 'UTF-8') ?></h1>
             <section id="filters">
-                <form method="GET" action="" class="filter-form">
+                <form class="filter-form">
                     <?php if (isset($_GET['type'])): ?>
                         <input type="hidden" name="type" value="<?= htmlspecialchars($_GET['type'], ENT_QUOTES, 'UTF-8') ?>">
                     <?php endif; ?>
@@ -111,6 +172,89 @@
                     lessonsdata="<?= htmlspecialchars($jsonData, ENT_QUOTES, 'UTF-8') ?>">
                 </c-week-calendar>
             </section>
+
+            <?php
+                if ($userRole === 'admin'){
+                    
+            ?>  
+                    <button id="open-popup" class="button1">Schedule Class</button>
+
+                    <dialog id="create-class-popup">
+                        <form id="create-class-form" action="./php/schedule_class_action.php" method="POST">
+                            <h2>Schedule new Class</h2>
+                            <input name="page_type" type="hidden" value="<?= $selectedType ?>">
+                            <input name="kind" type="hidden" value="group">
+
+                            <div class="form-group">
+                                <label for="date">Date</label>
+                                <input name="date" type="date" min="<?php echo date('Y-m-d')?>" max="<?php echo date('Y-m-d', strtotime('+1 year')) ?>" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="time">Time</label>
+                                <input name="time" type="time" step="3600">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="type_">Type</label>
+                                <select name="type_">
+                                    <option value="Other">Select Type</option>
+                                    
+                                    <?php foreach($lessonTypes as $lessonType): ?>
+                                        <option value="<?= htmlspecialchars($lessonType['id'], ENT_QUOTES, 'UTF-8') ?>">
+                                            <?= htmlspecialchars($lessonType['type'], ENT_QUOTES, 'UTF-8') ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="trainer">Trainer</label>
+                                <select name="trainer">
+                                    <option value="">Select a Trainer</option>
+                                    
+                                    <?php foreach ($trainers as $trainer): ?>
+                                        <option value="<?= htmlspecialchars($trainer['id'], ENT_QUOTES, 'UTF-8') ?>">
+                                            <?= htmlspecialchars($trainer['name'], ENT_QUOTES, 'UTF-8') ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="title">Title</label>
+                                <input name="title" type="text" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="description">Description</label>
+                                <input name="description" type="text">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="capacity">Capacity</label>
+                                <input name="capacity" type="number" min="1" step="1" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="location">Location</label>
+                                <input name="location" type="text" required>
+                            </div>
+
+                            <div class="dialog-actions">
+                                <button type="button" id="close-popup" class="button1">Cancel</button>
+                                <button type="submit" class="button1">Schedule</button>
+                            </div>
+                        </form>
+                    </dialog>
+
+                    <dialog id="info-popup" data-open="<?= !empty($popupInfo) ? 'true' : 'false' ?>">
+                        <p><?= htmlspecialchars($popupInfo, ENT_QUOTES, 'UTF-8') ?></p>
+                        <button id="close-info-popup" class="button1">Ok</button>
+                    </dialog>
+                    <?php
+                }
+            ?>
         </main>
 
         <c-footer></c-footer>
