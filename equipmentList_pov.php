@@ -5,8 +5,6 @@ require_once(__DIR__ . '/api/dbConnection.php');
 require_once(__DIR__ . '/api/user.php');
 require_once(__DIR__ . '/api/equipment.class.php');
 require_once(__DIR__ . '/includes/config.php');
-require_once(__DIR__ . '/api/equipment_reservation_config.php');
-
 require_once(__DIR__ . '/templates/common.tpl.php');
 require_once(__DIR__ . '/templates/equipmentList_pov.tpl.php');
 
@@ -43,8 +41,11 @@ if (is_array($user)) {
   $active = ((int)($user['active'] ?? 0)) === 1;
 
   if ($active && $role === 'trainer') {
-    $canReserve = true;
-    $maxConcurrent = EQUIPMENT_RESERVATION_TRAINER_MAX_CONCURRENT;
+    $trainerInfo = EquipmentRepository::getTrainerReservationInfo($db, $userId);
+    if ($trainerInfo !== null && $trainerInfo['max_concurrent'] > 0) {
+      $canReserve = true;
+      $maxConcurrent = $trainerInfo['max_concurrent'];
+    }
   } elseif ($active && $role === 'member') {
     $planInfo = EquipmentRepository::getMemberPlanInfo($db, $userId);
     if ($planInfo !== null && $planInfo['max_concurrent'] > 0) {

@@ -21,6 +21,8 @@ CREATE TABLE trainers (
   bio             TEXT,
   specializations TEXT,   -- (se quiserem normalizar, criar tabela trainer_specializations)
   certifications  TEXT,
+  max_concurrent_equipment_reservations INTEGER NOT NULL DEFAULT 10
+    CHECK (max_concurrent_equipment_reservations >= 0),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
@@ -415,13 +417,17 @@ BEGIN
     END;
 END;
 
--- Equipment reservations: per-user concurrent cap (overlap with NEW window; trainers use fixed cap in SQL — keep in sync with api/equipment_reservation_config.php). Skipped when limit is 0 so eligibility trigger reports plan errors.
+-- Equipment reservations: per-user concurrent cap (overlap with NEW window; trainers from trainers.max_concurrent_equipment_reservations, members from plans). Skipped when limit is 0 so eligibility trigger reports plan errors.
 CREATE TRIGGER trg_equipment_reservation_user_concurrency_cap_insert
 BEFORE INSERT ON equipment_reservations
 WHEN NEW.cancelled_at IS NULL
 AND (
   SELECT CASE u.role
-    WHEN 'trainer' THEN 10
+    WHEN 'trainer' THEN COALESCE((
+      SELECT t.max_concurrent_equipment_reservations
+      FROM trainers t
+      WHERE t.user_id = NEW.member_id
+    ), 0)
     ELSE COALESCE((
       SELECT p.max_concurrent_equipment_reservations
       FROM members m
@@ -444,7 +450,11 @@ BEGIN
           AND datetime(NEW.ends_at) > datetime(er.starts_at)
       ) >= (
         SELECT CASE u.role
-          WHEN 'trainer' THEN 10
+          WHEN 'trainer' THEN COALESCE((
+            SELECT t.max_concurrent_equipment_reservations
+            FROM trainers t
+            WHERE t.user_id = NEW.member_id
+          ), 0)
           ELSE COALESCE((
             SELECT p.max_concurrent_equipment_reservations
             FROM members m
@@ -465,7 +475,11 @@ FOR EACH ROW
 WHEN NEW.cancelled_at IS NULL
 AND (
   SELECT CASE u.role
-    WHEN 'trainer' THEN 10
+    WHEN 'trainer' THEN COALESCE((
+      SELECT t.max_concurrent_equipment_reservations
+      FROM trainers t
+      WHERE t.user_id = NEW.member_id
+    ), 0)
     ELSE COALESCE((
       SELECT p.max_concurrent_equipment_reservations
       FROM members m
@@ -489,7 +503,11 @@ BEGIN
           AND datetime(NEW.ends_at) > datetime(er.starts_at)
       ) >= (
         SELECT CASE u.role
-          WHEN 'trainer' THEN 10
+          WHEN 'trainer' THEN COALESCE((
+            SELECT t.max_concurrent_equipment_reservations
+            FROM trainers t
+            WHERE t.user_id = NEW.member_id
+          ), 0)
           ELSE COALESCE((
             SELECT p.max_concurrent_equipment_reservations
             FROM members m

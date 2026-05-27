@@ -445,6 +445,23 @@ class EquipmentRepository
     ];
   }
 
+  public static function getTrainerReservationInfo(PDO $db, int $userId): ?array
+  {
+    $stmt = $db->prepare(
+      'SELECT max_concurrent_equipment_reservations AS max_concurrent
+         FROM trainers
+        WHERE user_id = ?'
+    );
+    $stmt->execute([$userId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row === false) {
+      return null;
+    }
+    return [
+      'max_concurrent' => (int)$row['max_concurrent'],
+    ];
+  }
+
   public static function getCurrentReservationsByItem(PDO $db, ?int $forUserId = null): array
   {
     $nowStr = (new \DateTimeImmutable('now'))->format('Y-m-d H:i:s');
