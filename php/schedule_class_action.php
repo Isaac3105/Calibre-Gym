@@ -45,6 +45,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $dateTimeString = $l_date . ' ' . $l_time;
             $dateTime = strtotime($dateTimeString);
+
+            if ($dateTime === false) {
+                $_SESSION['scheduleError'] = "Error: Invalid date or time format provided.";
+                $willReturn = true;
+            }
         }
 
         if ($dateTime && $dateTime < $time) {

@@ -78,7 +78,7 @@ function getTypeOfLessonsById($db, $type_id){ //returns one type of lessons
                         WHERE lt.id = ?
                         ORDER BY lt.type ASC');
   $stmt->execute(array($type_id));
-  return $stmt;
+  return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
 function getGroupLessonsByTypeByKindInWeek($db, $type, $kind, $date) { //returns all lessons of one type and one kind in the next 7 days

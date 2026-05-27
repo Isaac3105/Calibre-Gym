@@ -234,7 +234,7 @@
 
                             <div class="form-group">
                                 <label for="capacity">Capacity</label>
-                                <input name="capacity" type="number" min="1" step="1" required>
+                                <input name="capacity" type="number" min="2" step="1" required>
                             </div>
 
                             <div class="form-group">
