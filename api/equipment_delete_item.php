@@ -1,4 +1,4 @@
-WW<?php
+<?php
 
 require_once __DIR__ . '/dbConnection.php';
 require_once __DIR__ . '/user.php';

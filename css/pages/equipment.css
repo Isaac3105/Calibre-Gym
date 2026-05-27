@@ -287,6 +287,46 @@
     margin-top: 0.5rem;
 }
 
+.flip-card__admin-status-error {
+    margin: 0.5rem 0 0;
+    color: #f87171;
+    font-size: 0.9rem;
+}
+
+.flip-card__admin-status-error[hidden] {
+    display: none;
+}
+
+.flip-card__admin-status-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+}
+
+.flip-card__admin-status-field span {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.7rem;
+}
+
+.flip-card__admin-status-select {
+    width: 100%;
+    padding: 0.45em 0.5em;
+    font-size: 0.85rem;
+    border: 1px solid var(--accent, #c9a227);
+    border-radius: 4px;
+    background: var(--bg-dark, #1a1a1a);
+    color: inherit;
+}
+
+.flip-card__admin-status-select:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
 
 .flip-card__actions {
     margin-top: auto;
