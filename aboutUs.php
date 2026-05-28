@@ -40,7 +40,6 @@
         </section>
 
         <section class="about-timeline-container">
-            <h2 class="section-title">The Journey</h2>
             <div class="about-timeline">
                 
                 <div class="about-timeline-item">

@@ -47,6 +47,12 @@
         flex-direction: column;
         gap: 8px;
     }
+
+    /* About Us Responsive */
+    #about-us-main h1{
+        font-size: 2.5rem;
+        margin-top: 2em;
+    }
 }
 
 @media (min-width: 30em) {
@@ -207,6 +213,11 @@
         flex-direction: row;
     }
 
+    /* About Us Responsive */
+    #about-us-main h1{
+        font-size: 2.5rem;
+    }
+
 }
 
 @media (min-width: 60em) {
@@ -354,6 +365,12 @@
     /* Admin Dashboard Responsive */
     #admin-dashboard-card {
         padding: 3rem 4rem;
+    }
+
+    /* About Us Responsive */
+    #about-us-main {
+        padding-top: 9em;
+        padding-bottom: 5%;
     }
 
 }
