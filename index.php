@@ -33,6 +33,40 @@
     <script src="./js/components.js" defer></script>
 
     <title>Calibre Gymnasium</title>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+        const popUp = document.getElementById("plan-pop-up");
+        
+        const planForms = document.querySelectorAll("#pricing form");
+
+        planForms.forEach(form => {
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                const formData = new FormData(this);
+
+                fetch(this.action, {
+                    method: this.method,
+                    body: formData
+                })
+                .then(response => {
+                    if (response.ok) {
+                        popUp.showModal();
+                    } else {
+                        console.error("Server error during submission.");
+                    }
+                })
+                .catch(error => {
+                    console.error("Fetch error:", error);
+                });
+            });
+        });
+
+        popUp.addEventListener('click', () => {
+            popUp.close();
+        });
+    });
+    </script>
 </head>
 
 <body>
@@ -134,7 +168,7 @@
                         <li>1 free class per week</li>
                         <li>1 equipment resevation at a time</li>
                     </ul>
-                    <form method="POST" action="/php/update_plan_action.php">
+                    <form id="coisa" method="POST" action="/php/update_plan_action.php">
                         <input type="hidden" name="plan" value="1">
                         <button id="plan1" type="submit" class="button1">XX/mo</button>
                     </form>
@@ -163,6 +197,9 @@
                         <button id="plan3" type="submit" class="button1">XX/mo</button>
                     </form>
                 </article>
+                <dialog class="" id="plan-pop-up">
+                    <p>Plan changed successfully</p>
+                </dialog>
             </div>
         </section>
         
