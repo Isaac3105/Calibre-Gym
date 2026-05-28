@@ -1,4 +1,4 @@
-<?php //not sure if this works xd
+<?php
 
 function getLessons($db) { //returns all lessons
   $stmt = $db->prepare('SELECT l.*
@@ -63,6 +63,24 @@ function getTypesOfLessons($db){ //returns all types of lessons
   return $stmt;
 }
 
+function getTypeOfLessonsByType($db, $type){ //returns one type of lessons
+  $stmt = $db->prepare('SELECT lt.*
+                        FROM lesson_types lt
+                        WHERE lt.type = ?
+                        ORDER BY lt.type ASC');
+  $stmt->execute(array($type));
+  return $stmt;
+}
+
+function getTypeOfLessonsById($db, $type_id){ //returns one type of lessons
+  $stmt = $db->prepare('SELECT lt.*
+                        FROM lesson_types lt
+                        WHERE lt.id = ?
+                        ORDER BY lt.type ASC');
+  $stmt->execute(array($type_id));
+  return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
 function getGroupLessonsByTypeByKindInWeek($db, $type, $kind, $date) { //returns all lessons of one type and one kind in the next 7 days
   $startDate = date('Y-m-d', strtotime($date));
   $endDate = date('Y-m-d', strtotime($date . ' +6 days'));
@@ -96,8 +114,8 @@ function getPrivateLessons($db) { //returns all private lessons
 function getGroupLessonByDate($db, $date){ //returns all group lessons that start on date
   $stmt = $db->prepare('SELECT l.* 
                         FROM lessons l
-                        WHERE date(starts_at) = date(?) AND l.kind = "group"
-                        ORDER BY starts_at ASC');
+                        WHERE l.starts_at = ? AND l.kind = "group"
+                        ORDER BY l.starts_at ASC');
   $stmt->execute([$date]);
   return $stmt;
 }
@@ -160,10 +178,59 @@ function getLessonEnrollmentsInLesson($db, $lesson_id){
   return $stmt;
 }
 
-function createLesson($db, $title, $description, $kind, $trainer_id) {
-  $stmt = $db->prepare('INSERT INTO lessons (title, description, kind, trainer_id)
-                        VALUES (?, ?, ?, ?)');
-  return $stmt->execute(array($title, $description, $kind, $trainer_id));
+function getLessonEnrollmentsByMember($db, $user_id){
+  $stmt = $db->prepare('SELECT ce.*, u.name, l.title
+                        FROM class_enrollments ce
+                        JOIN users u ON ce.member_id = u.id
+                        JOIN lessons l ON ce.lesson_id = l.id
+                        WHERE u.id = ? AND ce.cancelled_at IS NULL AND l.starts_at > DATETIME("now")
+                        ORDER BY u.name ASC');
+                        
+  $stmt->execute(array($user_id));
+  
+  return $stmt;
+}
+
+function getLessonEnrollmentsByMemberByLesson($db, $user_id, $lesson_id){
+  $stmt = $db->prepare('SELECT ce.*, u.name, l.title
+                        FROM class_enrollments ce
+                        JOIN users u ON ce.member_id = u.id
+                        JOIN lessons l ON ce.lesson_id = l.id
+                        WHERE u.id = ? AND l.id = ? AND ce.cancelled_at IS NULL AND l.starts_at > DATETIME("now")
+                        ORDER BY u.name ASC');
+                        
+  $stmt->execute(array($user_id, $lesson_id));
+  
+  return $stmt;
+}
+
+function createLesson($db, $kind, $title, $description, $type_id, $trainer_id, $starts_at, $ends_at, $capacity, $location) {
+    
+    if ($kind === 'private') {
+        $capacity = null; 
+    } else {
+        $capacity = (empty($capacity) || $capacity < 1) ? null : (int)$capacity;
+    }
+
+    $description = empty($description) ? null : $description;
+    $location = empty($location) ? null : $location;
+
+    $stmt = $db->prepare('
+        INSERT INTO lessons (kind, title, description, type_id, trainer_id, starts_at, ends_at, capacity, location, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, "scheduled")
+    ');
+
+    return $stmt->execute([
+        $kind,
+        $title,
+        $description,
+        $type_id,
+        $trainer_id,
+        $starts_at,
+        $ends_at,
+        $capacity,
+        $location
+    ]);
 }
 
 function updateLesson($db, $id, $title, $description, $kind, $trainer_id) {
@@ -171,6 +238,83 @@ function updateLesson($db, $id, $title, $description, $kind, $trainer_id) {
                         SET title = ?, description = ?, kind = ?, trainer_id = ?
                         WHERE id = ?');
   return $stmt->execute(array($title, $description, $kind, $trainer_id, $id));
+}
+
+function cancelLesson($db, $id) {
+    try {
+        $db->beginTransaction();
+
+        try {
+            $stmtLesson = $db->prepare('UPDATE lessons SET status = "cancelled" WHERE id = ?');
+            $stmtLesson->execute([$id]);
+        } catch (PDOException $e) {
+            $stmtLesson = $db->prepare('UPDATE lessons SET status = "cancelled" WHERE lesson_id = ?');
+            $stmtLesson->execute([$id]);
+        }
+
+        $stmtEnrollments = $db->prepare('
+            UPDATE class_enrollments 
+            SET cancelled_at = DATETIME("now") 
+            WHERE lesson_id = ? AND cancelled_at IS NULL
+        ');
+        $stmtEnrollments->execute([$id]);
+
+        return $db->commit();
+
+    } catch (PDOException $e) {
+        $db->rollBack();
+        return false;
+    }
+}
+
+function createEnrollment($db, $user_id, $lesson_id) {
+  $checkStmt = $db->prepare('SELECT id
+                             FROM lessons
+                             WHERE id = ? AND starts_at > DATETIME("now")');
+  $checkStmt->execute([$lesson_id]);
+  
+  if (!$checkStmt->fetch()) {
+    return false; 
+  }
+  
+  $stmt = $db->prepare('SELECT cancelled_at
+                        FROM class_enrollments 
+                        WHERE member_id = ? AND lesson_id = ?');
+  $stmt->execute([$user_id, $lesson_id]);
+  $existing = $stmt->fetch(PDO::FETCH_ASSOC);
+
+  if ($existing) {
+    if ($existing['cancelled_at'] !== null) {
+      $updateStmt = $db->prepare("UPDATE class_enrollments 
+                                  SET cancelled_at = NULL, enrolled_at = DATETIME('now') 
+                                  WHERE member_id = ? AND lesson_id = ?");
+      return $updateStmt->execute([$user_id, $lesson_id]);
+    }
+    return true; 
+  }
+
+  $insertStmt = $db->prepare("INSERT INTO class_enrollments (lesson_id, member_id, enrolled_at) 
+                              VALUES (?, ?, DATETIME('now'))");
+  return $insertStmt->execute([$lesson_id, $user_id]);
+}
+
+function cancelEnrollment($db, $user_id, $lesson_id) {
+  $stmt = $db->prepare("UPDATE class_enrollments 
+                        SET cancelled_at = DATETIME('now') 
+                        WHERE member_id = ? 
+                        AND lesson_id = ? 
+                        AND cancelled_at IS NULL
+                        AND lesson_id IN (SELECT id
+                                          FROM lessons
+                                          WHERE starts_at > DATETIME('now'))");
+                          
+  return $stmt->execute(array($user_id, $lesson_id));
+}
+
+function deleteEnrollment($db, $user_id, $lesson_id) {
+  $stmt = $db->prepare('DELETE FROM class_enrollments
+                        WHERE member_id = ? AND lesson_id = ?');
+  $stmt->execute(array($user_id, $lesson_id));
 }
 
 ?>

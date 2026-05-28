@@ -97,3 +97,46 @@
     font-weight: 700;
     color: var(--text-main, #303133);
 }
+
+#enroll-forms, #cancel-class-forms {
+    display: flex;
+    justify-content: right;
+    width: 100%;
+    max-width: 800px;
+    padding: 2.5rem 0rem; 
+}
+
+#enroll-popup, #cancel-class-popup {
+    position: fixed;
+    margin: auto;
+    width: min(90%, 400px);
+    background: linear-gradient(120deg, var(--card-bg), var(--card-bg-dim), var(--card-bg));
+    border: 1px solid var(--border-subtle);
+    border-radius: 1em;
+    box-shadow: var(--shadow-card);
+    padding: 2.5rem;
+    color: var(--text-main);
+    gap: 0.5rem;
+}
+
+#enroll-popup::backdrop, #cancel-class-popup::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+}
+
+#enroll-popup p, #cancel-class-popup p {
+    margin-bottom: 2em;
+    font-weight: 400;
+}
+
+#close-popup, #close-cancel-class-popup {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    justify-self: center;
+    margin-left: auto;
+    margin-right: auto;
+    align-self: center;
+}
+
+
