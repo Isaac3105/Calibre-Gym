@@ -7,6 +7,7 @@ require_once(__DIR__ . '/../api/member.php');
 require_once(__DIR__ . '/../api/trainer.php');
 require_once(__DIR__ . '/../api/upload.php');
 require_once(__DIR__ . '/../includes/config.php');
+require_once(__DIR__ . '/../includes/validationRegex.php');
 
 if (!isset($_SESSION["user_id"])) {
     header('Location: ../logIn.php');
@@ -33,14 +34,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? $user['email']);
     $phone = trim($_POST['phone'] ?? $user['phone']);
     $password = $_POST['password'] ?? '';
-    
-    $usernameRegex = '/^[a-zA-Z0-9_]{3,16}$/';
-    $emailRegex = '/^[^\s@]+@[^\s@]+\.[^\s@]+$/';
-    $passwordRegex = '/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/';
 
-    if (!preg_match($usernameRegex, $username) || 
-        !preg_match($emailRegex, $email) || 
-        (!empty($password) && !preg_match($passwordRegex, $password))) {
+    if (!preg_match(REGEX_USERNAME, $username) || 
+        !preg_match(REGEX_EMAIL, $email) || 
+        !preg_match(REGEX_PHONE, $phone) ||
+        (!empty($password) && !preg_match(REGEX_PASSWORD_SIMPLE, $password))) {
         
         $queryString = ($targetUserId === $loggedInUserId) ? '?error=invalid_format' : '?id=' . $targetUserId . '&error=invalid_format';
         header('Location: ../profile.php' . $queryString);

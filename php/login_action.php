@@ -3,11 +3,11 @@ session_start();
 
 require_once(__DIR__ . '/../api/dbConnection.php');
 require_once(__DIR__ . '/../api/user.php');
+require_once(__DIR__ . '/../includes/validationRegex.php');
 
 $db = getDatabaseConnection();
-$usernameRegex = '/^[a-zA-Z0-9_]{3,16}$/';
 
-if (!preg_match($usernameRegex, $_POST["username"] ?? '')) {
+if (!preg_match(REGEX_USERNAME, $_POST["username"] ?? '')) {
     header('Location: ../logIn.php?error=1');
     exit();
 }

@@ -6,5 +6,8 @@ export const REGEX = {
     PASSWORD_SIMPLE: /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/,
     
     //basic email validation
-    EMAIL: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    EMAIL: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+
+    //weird phone number validation
+    PHONE: /^\+?[0-9\s\-()]{9,20}$/
 };

@@ -117,7 +117,8 @@ if (isset($_SESSION["user_id"])) {
         setupValidation('signin-forms', [
             { id: 'username', regex: REGEX.USERNAME, message: 'Username must be 3-16 characters and contain only letters, numbers, and underscores.' },
             { id: 'email', regex: REGEX.EMAIL, message: 'Please enter a valid email address.' },
-            { id: 'password', regex: REGEX.PASSWORD_SIMPLE, message: 'Password must be at least 8 characters long and contain at least one letter and one number.' }
+            { id: 'password', regex: REGEX.PASSWORD_SIMPLE, message: 'Password must be at least 8 characters long and contain at least one letter and one number.' },
+            { id: 'phone', regex: REGEX.PHONE, message: 'Please enter a valid phone number.' }
         ]);
     </script>
 </body>

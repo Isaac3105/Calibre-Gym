@@ -6,6 +6,7 @@ require_once(__DIR__ . '/../api/user.php');
 require_once(__DIR__ . '/../api/member.php');
 require_once(__DIR__ . '/../api/trainer.php');
 require_once(__DIR__ . '/../api/request.php');
+require_once(__DIR__ . '/../includes/validationRegex.php');
 
 $db = getDatabaseConnection();
 
@@ -19,13 +20,10 @@ if (getUserByUsername($db, $_POST["username"]) != null || getUserByEmail($db, $_
   exit();
 }
 
-$usernameRegex = '/^[a-zA-Z0-9_]{3,16}$/';
-$emailRegex = '/^[^\s@]+@[^\s@]+\.[^\s@]+$/';
-$passwordRegex = '/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/';
-
-if (!preg_match($usernameRegex, $_POST["username"]) || 
-    !preg_match($emailRegex, $_POST["email"]) || 
-    !preg_match($passwordRegex, $_POST["password"])) {
+if (!preg_match(REGEX_USERNAME, $_POST["username"]) || 
+    !preg_match(REGEX_EMAIL, $_POST["email"]) || 
+    !preg_match(REGEX_PASSWORD_SIMPLE, $_POST["password"]) ||
+    !preg_match(REGEX_PHONE, $_POST["phone"])) {
   header('Location: ../signIn.php?error=3'); //invalid format
   exit();
 }
