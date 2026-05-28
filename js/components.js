@@ -1,3 +1,14 @@
+/** Match PHP `equipment_type_image_web_url` in includes/config.php (legacy DB paths). */
+function equipmentTypeImageWebUrl(imagePath) {
+  let p = String(imagePath ?? '').trim().replace(/^\/+/, '');
+  if (!p) return './images/imagePath.png';
+  if (/^https?:\/\//i.test(p)) return p;
+  if (p.startsWith('images/equipment/')) return `/${p}`;
+  if (p.startsWith('images/')) p = p.slice('images/'.length);
+  if (p.startsWith('equipment/')) p = p.slice('equipment/'.length);
+  return `/images/equipment/${p.replace(/^\/+/, '')}`;
+}
+
 class BotaoBonitao extends HTMLElement {
   constructor() {
     super();
@@ -168,7 +179,7 @@ class Header extends HTMLElement {
         <header>
             <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
             <a href="./index.php"><span id="plan">Plans</span></a> 
-            <a href="./index.php"><span id="classes">Classes</span></a> 
+            <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
             <a href="./equipmentList_pov.php"><span id="train">Train</span></a> 
             <a href="#about-us"><span class="about-us">About Us</span></a> 
             <div class="user-menu-container">
@@ -193,7 +204,7 @@ class Header extends HTMLElement {
         <header>
             <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
             <a href="./index.php"><span id="plan">Plans</span></a> 
-            <a href="./index.php"><span id="classes">Classes</span></a> 
+            <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
             <a href="./equipmentList_pov.php"><span id="train">Train</span></a> 
             <a href="#about-us"><span class="about-us">About Us</span></a> 
             <a href="./logIn.php"><span class="about-us">Login</span></a> 
@@ -354,7 +365,6 @@ class addEquipment extends HTMLElement {
               <span>Status</span>
               <select name="status" required>
                 <option value="available">Available</option>
-                <option value="reserved">Reserved</option>
                 <option value="broken">Broken</option>
               </select>
             </label>
@@ -403,10 +413,11 @@ class addEquipment extends HTMLElement {
     const card = document.createElement('c-info-card');
     const purchased = item.purchased_at ? String(item.purchased_at).slice(0, 10) : this.todayIso();
 
+    card.setAttribute('mode', 'admin');
     if (item.id != null && Number(item.id) > 0) {
       card.setAttribute('item-id', String(item.id));
     }
-    card.setAttribute('img', type.image_path || 'images/imagePath.png');
+    card.setAttribute('img', equipmentTypeImageWebUrl(type.image_path ?? ''));
     card.setAttribute('alt', type.image_alt || 'equipment');
     card.setAttribute('title', type.name || '');
     card.setAttribute('status', item.status || 'available');
@@ -545,7 +556,7 @@ class addCustomEquipment extends HTMLElement {
             </label>
             <label class="add-custom-equipment__field">
               <span>Image path</span>
-              <input type="text" name="image_path" maxlength="500" placeholder="images/example.png" />
+              <input type="text" name="image_path" maxlength="500" placeholder="treadmill.png (under images/equipment/)" />
             </label>
             <label class="add-custom-equipment__field">
               <span>Image alt</span>
@@ -652,7 +663,10 @@ class InfoCard extends HTMLElement {
   }
 
   static get observedAttributes() {
-    return ['img', 'alt', 'title', 'status', 'description', 'purchasedDate', 'item-id'];
+    return [
+      'img', 'alt', 'title', 'status', 'description', 'purchasedDate',
+      'item-id', 'mode', 'can-reserve', 'reserved-by-other',
+    ];
   }
 
   parseItemId() {
@@ -660,6 +674,24 @@ class InfoCard extends HTMLElement {
     if (raw == null || String(raw).trim() === '') return null;
     const n = Number(raw);
     return Number.isFinite(n) && n > 0 ? n : null;
+  }
+
+  isReserveMode() {
+    return (this.getAttribute('mode') || '').toLowerCase() === 'reserve';
+  }
+
+  isAdminMode() {
+    return (this.getAttribute('mode') || '').toLowerCase() === 'admin';
+  }
+
+  canReserve() {
+    const raw = (this.getAttribute('can-reserve') || '').toLowerCase();
+    return raw === 'true' || raw === '1';
+  }
+
+  reservedByOther() {
+    const raw = (this.getAttribute('reserved-by-other') || '').toLowerCase();
+    return raw === 'true' || raw === '1';
   }
 
   escapeAttr(text) {
@@ -672,10 +704,14 @@ class InfoCard extends HTMLElement {
   buildMarkup() {
     const p = this.customProperty;
     const itemId = this.parseItemId();
-    const deleteBtn = itemId !== null
+    const adminMode = this.isAdminMode() && itemId !== null;
+    const reserveMode = this.isReserveMode() && itemId !== null;
+    const status = String(p.status || '').toLowerCase();
+
+    const adminBack = adminMode
       ? `<button type="button" class="flip-card__delete" aria-label="Remove equipment" title="Remove">×</button>`
       : '';
-    const deleteDialog = itemId !== null
+    const adminDialog = adminMode
       ? `<dialog class="flip-card__delete-dialog">
            <p class="flip-card__delete-prompt">Remove this equipment from the list?</p>
            <p class="flip-card__delete-error" hidden></p>
@@ -685,8 +721,57 @@ class InfoCard extends HTMLElement {
            </div>
          </dialog>`
       : '';
+
+    let reserveActions = '';
+    let reserveDialogs = '';
+    if (reserveMode) {
+      if (this.canReserve() && status !== 'broken') {
+        reserveActions = `<button type="button" class="flip-card__action flip-card__reserve button1">Reserve</button>`;
+        reserveDialogs += `
+          <dialog class="flip-card__reserve-dialog">
+            <form class="flip-card__reserve-form" method="dialog">
+              <h3 class="flip-card__reserve-title">Reserve ${this.escapeAttr(p.title)}</h3>
+              <p class="flip-card__reserve-error" hidden></p>
+              <label class="flip-card__reserve-field">
+                <span>Starts at</span>
+                <input type="datetime-local" name="starts_at" required />
+              </label>
+              <label class="flip-card__reserve-field">
+                <span>Ends at</span>
+                <input type="datetime-local" name="ends_at" required />
+              </label>
+              <div class="flip-card__reserve-actions">
+                <button type="button" class="flip-card__reserve-cancel button1">Cancel</button>
+                <button type="submit" class="flip-card__reserve-submit button1">Reserve</button>
+              </div>
+            </form>
+          </dialog>`;
+      } else if (this.canReserve() && status === 'broken') {
+        reserveActions = `<button type="button" class="flip-card__action button1" disabled>Out of service</button>`;
+      }
+    }
+
+    const showsPurchased = adminMode || reserveMode;
+    const wrapperClasses = ['flip-card'];
+    if (adminMode) wrapperClasses.push('flip-card--admin');
+    if (reserveMode) wrapperClasses.push('flip-card--reserve');
+
+    let adminStatusBlock = '';
+    if (adminMode) {
+      const operationalStatus = status === 'broken' ? 'broken' : 'available';
+      adminStatusBlock = `
+                  <p class="flip-card__admin-status-error" hidden></p>
+                  <label class="flip-card__admin-status-field">
+                    <span>Status</span>
+                    <select class="flip-card__admin-status-select" name="equipment_status">
+                      <option value="available"${operationalStatus === 'available' ? ' selected' : ''}>Available</option>
+                      <option value="broken"${operationalStatus === 'broken' ? ' selected' : ''}>Broken</option>
+                    </select>
+                  </label>`;
+    }
+
     return `
-      <article class="flip-card${itemId !== null ? ' flip-card--admin' : ''}">
+      <article class="${wrapperClasses.join(' ')}">
           <div class="flip-card-inner">
               <div class="flip-card-front">
                   <img src="${this.escapeAttr(p.img)}" alt="${this.escapeAttr(p.alt)}" />
@@ -694,15 +779,18 @@ class InfoCard extends HTMLElement {
                   <c-status status="${this.escapeAttr(p.status)}"></c-status>
               </div>
               <div class="flip-card-back">
-                  ${deleteBtn}
+                  ${adminBack}
                   <p class="title">${this.escapeAttr(p.title)}</p>
                   <p class="description">
                       ${this.escapeAttr(p.description)}
                   </p>
-                  ${itemId !== null ? `<p class="purchase-date"><strong>Purchased:</strong> ${this.escapeAttr(p.purchasedDate)}</p>` : ''}
+                  ${showsPurchased ? `<p class="purchase-date"><strong>Purchased:</strong> ${this.escapeAttr(p.purchasedDate)}</p>` : ''}
+                  ${adminStatusBlock}
+                  ${reserveActions ? `<div class="flip-card__actions">${reserveActions}</div>` : ''}
               </div>
           </div>
-          ${deleteDialog}
+          ${adminDialog}
+          ${reserveDialogs}
       </article>
     `;
   }
@@ -757,9 +845,157 @@ class InfoCard extends HTMLElement {
     };
   }
 
+  bindAdminStatusUi() {
+    const select = this.querySelector('.flip-card__admin-status-select');
+    if (!select) return;
+
+    const errEl = this.querySelector('.flip-card__admin-status-error');
+    const setErr = (msg) => {
+      if (!errEl) return;
+      errEl.textContent = msg || '';
+      errEl.hidden = !msg;
+    };
+
+    const operationalStatus = () => {
+      const s = String(this.customProperty.status || '').toLowerCase();
+      return s === 'broken' ? 'broken' : 'available';
+    };
+
+    select.addEventListener('change', async (e) => {
+      e.stopPropagation();
+      const previous = operationalStatus();
+      const next = select.value;
+      if (next === previous) {
+        return;
+      }
+
+      const id = this.parseItemId();
+      if (id == null) return;
+
+      const action = next === 'broken' ? 'mark_broken' : 'mark_available';
+      setErr('');
+      select.disabled = true;
+      try {
+        const res = await fetch('./api/equipment_admin_item_status.php', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ item_id: id, action }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          select.value = previous;
+          setErr(data.error || 'Could not update equipment status.');
+          return;
+        }
+        const updated = String(data.status || next).toLowerCase();
+        this.setAttribute('status', updated);
+      } catch {
+        select.value = previous;
+        setErr('Network error. Try again.');
+      } finally {
+        select.disabled = false;
+      }
+    });
+
+    select.addEventListener('click', (e) => e.stopPropagation());
+  }
+
+  bindReserveUi() {
+    const reserveBtn = this.querySelector('.flip-card__reserve');
+    const dialog = this.querySelector('.flip-card__reserve-dialog');
+    if (reserveBtn && dialog) {
+      const form = this.querySelector('.flip-card__reserve-form');
+      const cancelBtn = this.querySelector('.flip-card__reserve-cancel');
+      const errEl = this.querySelector('.flip-card__reserve-error');
+      const submitBtn = this.querySelector('.flip-card__reserve-submit');
+      const startInput = form?.querySelector('input[name="starts_at"]');
+      const endInput = form?.querySelector('input[name="ends_at"]');
+
+      const setErr = (msg) => {
+        if (!errEl) return;
+        errEl.textContent = msg || '';
+        errEl.hidden = !msg;
+      };
+
+      reserveBtn.onclick = (e) => {
+        e.stopPropagation();
+        setErr('');
+        const now = new Date();
+        now.setSeconds(0, 0);
+        const minutes = now.getMinutes();
+        const roundedMinutes = Math.ceil((minutes + 1) / 15) * 15;
+        const start = new Date(now);
+        start.setMinutes(roundedMinutes);
+        const end = new Date(start.getTime() + 60 * 60 * 1000);
+        if (startInput) {
+          startInput.value = InfoCard.toLocalDateTime(start);
+          startInput.min = InfoCard.toLocalDateTime(new Date());
+        }
+        if (endInput) {
+          endInput.value = InfoCard.toLocalDateTime(end);
+        }
+        dialog.showModal();
+      };
+
+      cancelBtn?.addEventListener('click', () => {
+        setErr('');
+        dialog.close();
+      });
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setErr('');
+        const itemId = this.parseItemId();
+        if (itemId == null) return;
+        const startsAt = startInput?.value || '';
+        const endsAt = endInput?.value || '';
+        if (!startsAt || !endsAt) {
+          setErr('Please choose a start and end time.');
+          return;
+        }
+        if (new Date(endsAt) <= new Date(startsAt)) {
+          setErr('End time must be after start time.');
+          return;
+        }
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          const res = await fetch('./api/equipment_reservation_create.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              item_id: itemId,
+              starts_at: startsAt,
+              ends_at: endsAt,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            setErr(data.error || 'Could not reserve this equipment.');
+            return;
+          }
+          dialog.close();
+          window.location.reload();
+        } catch {
+          setErr('Network error. Try again.');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+  }
+
+  static toLocalDateTime(date) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
   render() {
     this.innerHTML = this.buildMarkup();
     this.bindDeleteUi();
+    this.bindAdminStatusUi();
+    this.bindReserveUi();
   }
 
   connectedCallback() {
@@ -1099,6 +1335,172 @@ class WeekCalendar extends HTMLElement {
 
 
 
+class MyReservations extends HTMLElement {
+  static get observedAttributes() {
+    return ['max', 'reservations-json'];
+  }
+
+  connectedCallback() {
+    if (this.dataset.initialized === 'true') return;
+    this.dataset.initialized = 'true';
+    this.render();
+    this.bind();
+  }
+
+  attributeChangedCallback() {
+    if (this.dataset.initialized !== 'true') return;
+    this.render();
+    this.bind();
+  }
+
+  escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  getReservations() {
+    const raw = this.getAttribute('reservations-json');
+    if (!raw) return [];
+    try {
+      const list = JSON.parse(raw);
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  }
+
+  getMax() {
+    const n = Number(this.getAttribute('max'));
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  formatRange(startsAt, endsAt) {
+    const start = this.parseDate(startsAt);
+    const end = this.parseDate(endsAt);
+    if (!start || !end) {
+      return `${this.escapeHtml(startsAt)} → ${this.escapeHtml(endsAt)}`;
+    }
+    const dateFmt = new Intl.DateTimeFormat(undefined, {
+      year: 'numeric', month: 'short', day: '2-digit',
+      hour: '2-digit', minute: '2-digit',
+    });
+    const endFmt = new Intl.DateTimeFormat(undefined, {
+      hour: '2-digit', minute: '2-digit',
+    });
+    const sameDay = start.getFullYear() === end.getFullYear()
+      && start.getMonth() === end.getMonth()
+      && start.getDate() === end.getDate();
+    return sameDay
+      ? `${dateFmt.format(start)} – ${endFmt.format(end)}`
+      : `${dateFmt.format(start)} → ${dateFmt.format(end)}`;
+  }
+
+  parseDate(value) {
+    if (!value) return null;
+    const iso = String(value).replace(' ', 'T');
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  computeState(reservation) {
+    const now = new Date();
+    const start = this.parseDate(reservation.starts_at);
+    const end = this.parseDate(reservation.ends_at);
+    if (!start || !end) return { label: '', key: '' };
+    if (now < start) return { label: 'Upcoming', key: 'upcoming' };
+    if (now >= start && now < end) return { label: 'In progress', key: 'now' };
+    return { label: 'Past', key: 'past' };
+  }
+
+  render() {
+    const reservations = this.getReservations()
+      .slice()
+      .sort((a, b) => String(a.starts_at).localeCompare(String(b.starts_at)));
+    const max = this.getMax();
+    const active = reservations.filter((r) => !r.cancelled_at);
+    const count = active.length;
+
+    const items = active.length === 0
+      ? `<li class="my-reservations__empty">No active equipment reservations.</li>`
+      : active.map((r) => {
+          const type = r.type || {};
+          const name = this.escapeHtml(type.name || 'Equipment');
+          const range = this.formatRange(r.starts_at, r.ends_at);
+          const state = this.computeState(r);
+          const resId = Number(r.id);
+          const idAttr = Number.isFinite(resId) && resId > 0 ? resId : '';
+          return `
+            <li class="my-reservations__item" data-reservation-id="${this.escapeHtml(String(idAttr))}">
+              <div class="my-reservations__info">
+                <p class="my-reservations__name">${name}</p>
+                <p class="my-reservations__range">${this.escapeHtml(range)}</p>
+                ${state.label ? `<span class="my-reservations__state my-reservations__state--${this.escapeHtml(state.key)}">${this.escapeHtml(state.label)}</span>` : ''}
+              </div>
+              <button type="button" class="my-reservations__cancel button1" ${idAttr === '' ? 'disabled' : ''}>Cancel</button>
+              <p class="my-reservations__error" hidden></p>
+            </li>
+          `;
+        }).join('');
+
+    const counter = max > 0
+      ? `<span class="my-reservations__counter">${count} / ${max} active</span>`
+      : '';
+
+    this.innerHTML = `
+      <section class="my-reservations">
+        <header class="my-reservations__header">
+          <h2 class="my-reservations__title">My equipment reservations</h2>
+          ${counter}
+        </header>
+        <ul class="my-reservations__list">
+          ${items}
+        </ul>
+      </section>
+    `;
+  }
+
+  bind() {
+    this.querySelectorAll('.my-reservations__item').forEach((li) => {
+      const btn = li.querySelector('.my-reservations__cancel');
+      const errEl = li.querySelector('.my-reservations__error');
+      const setErr = (msg) => {
+        if (!errEl) return;
+        errEl.textContent = msg || '';
+        errEl.hidden = !msg;
+      };
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        const id = Number(li.dataset.reservationId);
+        if (!Number.isFinite(id) || id <= 0) return;
+        setErr('');
+        btn.disabled = true;
+        try {
+          const res = await fetch('./api/equipment_reservation_cancel.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reservation_id: id }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            setErr(data.error || 'Could not cancel reservation.');
+            return;
+          }
+          window.location.reload();
+        } catch {
+          setErr('Network error. Try again.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+}
+
+
 customElements.define("c-button1", BotaoBonitao);
 customElements.define('c-back-button', BackButton);
 customElements.define("c-button2", BotaoBonitinho);
@@ -1111,3 +1513,4 @@ customElements.define('c-day-timeline', DayTimeline);
 customElements.define('c-week-calendar', WeekCalendar);
 customElements.define("c-add-equipment", addEquipment);
 customElements.define("c-add-custom-equipment", addCustomEquipment);
+customElements.define("c-my-reservations", MyReservations);

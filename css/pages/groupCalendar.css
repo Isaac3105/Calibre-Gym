@@ -31,3 +31,121 @@
     margin-right: auto;
     display: block;
 }
+
+#groupcalendar-main #open-popup {
+    display: block;
+    margin-left: auto; 
+    margin-right: 5%; 
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    width: auto;
+    max-width: max-content;
+}
+
+#create-class-popup {
+    position: fixed;
+    margin: auto;
+    width: min(90%, 400px);
+    background: linear-gradient(120deg, var(--card-bg), var(--card-bg-dim), var(--card-bg));
+    border: 1px solid var(--border-subtle);
+    border-radius: 1em;
+    box-shadow: var(--shadow-card);
+    padding: 2.5rem;
+    color: var(--text-main);
+}
+
+#create-class-popup::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+}
+
+#create-class-form{
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+#create-class-form h2 {
+    font-size: 1.5rem;
+    font-family: 'Times New Roman', Times, serif;
+    color: var(--accent);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin: 0 0 0.5rem 0;
+    text-align: center;
+}
+
+#create-class-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+#create-class-form .form-group label {
+    color: var(--text-dim);
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#create-class-form input,
+#create-class-form select {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 1rem;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+#create-class-form input:focus,
+#create-class-form select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+}
+
+.dialog-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.dialog-actions > button {
+    flex: 1;
+}
+
+#info-popup {
+    position: fixed;
+    margin: auto;
+    width: min(90%, 400px);
+    background: linear-gradient(120deg, var(--card-bg), var(--card-bg-dim), var(--card-bg));
+    border: 1px solid var(--border-subtle);
+    border-radius: 1em;
+    box-shadow: var(--shadow-card);
+    padding: 2.5rem;
+    color: var(--text-main);
+    gap: 0.5rem;
+}
+
+#info-popup::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+}
+
+#info-popup p {
+    margin-bottom: 2em;
+    font-weight: 400;
+}
+
+#close-info-popup {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    justify-self: center;
+    margin-left: auto;
+    margin-right: auto;
+    align-self: center;
+}

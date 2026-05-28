@@ -21,6 +21,8 @@ CREATE TABLE trainers (
   bio             TEXT,
   specializations TEXT,   -- (se quiserem normalizar, criar tabela trainer_specializations)
   certifications  TEXT,
+  max_concurrent_equipment_reservations INTEGER NOT NULL DEFAULT 10
+    CHECK (max_concurrent_equipment_reservations >= 0),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
@@ -48,6 +50,8 @@ CREATE TABLE plans (
   monthly_fee_cents INTEGER NOT NULL CHECK (monthly_fee_cents >= 0),
   max_active_bookings INTEGER NOT NULL,          -- 1 | 5 | -1 (ou use NULL) para ilimitado
   max_classes_per_week INTEGER,                  -- NULL = ilimitado (ou definam)
+  max_concurrent_equipment_reservations INTEGER NOT NULL DEFAULT 0
+    CHECK (max_concurrent_equipment_reservations >= 0),  -- 0 = no equipment reservations; Sargento/Almirante > 0
   created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -65,6 +69,7 @@ CREATE TABLE lesson_types (
   type            TEXT NOT NULL UNIQUE, -- yoga/spinning/hiit/...
   short           TEXT NOT NULL UNIQUE,
   description     TEXT,
+  image           TEXT,
   created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -146,7 +151,7 @@ CREATE TABLE equipment_types (
   zone_id     INTEGER NOT NULL,                 -- home zone for this type (Bench → free weights, etc.)
   name        TEXT NOT NULL UNIQUE,             -- "Treadmill"
   description TEXT,
-  image_path  TEXT,                            -- e.g. 'images/treadmill.png'
+  image_path  TEXT,                            -- filename under images/equipment/ (e.g. treadmill.png); legacy paths like images/treadmill.png are normalized in PHP
   image_alt   TEXT,                             -- e.g. 'treadmill'
   FOREIGN KEY (zone_id) REFERENCES zones(id) ON DELETE CASCADE
 );
@@ -384,8 +389,8 @@ BEGIN
     END;
 END;
 
--- Equipment reservations: member_id can be an ACTIVE member OR trainer
-CREATE TRIGGER trg_equipment_reservation_member_must_be_member
+-- Equipment reservations: only active trainers, or active members on Sargento/Almirante plans
+CREATE TRIGGER trg_equipment_reservation_actor_eligible
 BEFORE INSERT ON equipment_reservations
 BEGIN
   SELECT
@@ -395,9 +400,126 @@ BEGIN
         FROM users u
         WHERE u.id = NEW.member_id
           AND u.active = 1
-          AND u.role IN ('member','trainer')
+          AND (
+            u.role = 'trainer'
+            OR (
+              u.role = 'member'
+              AND EXISTS (
+                SELECT 1
+                FROM members m
+                JOIN plans p ON p.id = m.plan_id
+                WHERE m.user_id = u.id
+                  AND p.code IN ('sargento', 'almirante')
+              )
+            )
+          )
       )
-      THEN RAISE(ABORT, 'equipment_reservations.member_id must be an active member/trainer')
+      THEN RAISE(ABORT, 'equipment reservation not allowed for this account or plan')
+    END;
+END;
+
+-- Equipment reservations: per-user concurrent cap (overlap with NEW window; trainers from trainers.max_concurrent_equipment_reservations, members from plans). Skipped when limit is 0 so eligibility trigger reports plan errors.
+CREATE TRIGGER trg_equipment_reservation_user_concurrency_cap_insert
+BEFORE INSERT ON equipment_reservations
+WHEN NEW.cancelled_at IS NULL
+AND (
+  SELECT CASE u.role
+    WHEN 'trainer' THEN COALESCE((
+      SELECT t.max_concurrent_equipment_reservations
+      FROM trainers t
+      WHERE t.user_id = NEW.member_id
+    ), 0)
+    ELSE COALESCE((
+      SELECT p.max_concurrent_equipment_reservations
+      FROM members m
+      JOIN plans p ON p.id = m.plan_id
+      WHERE m.user_id = NEW.member_id
+    ), 0)
+  END
+  FROM users u
+  WHERE u.id = NEW.member_id
+) > 0
+BEGIN
+  SELECT
+    CASE
+      WHEN (
+        SELECT COUNT(*)
+        FROM equipment_reservations er
+        WHERE er.member_id = NEW.member_id
+          AND er.cancelled_at IS NULL
+          AND datetime(NEW.starts_at) < datetime(er.ends_at)
+          AND datetime(NEW.ends_at) > datetime(er.starts_at)
+      ) >= (
+        SELECT CASE u.role
+          WHEN 'trainer' THEN COALESCE((
+            SELECT t.max_concurrent_equipment_reservations
+            FROM trainers t
+            WHERE t.user_id = NEW.member_id
+          ), 0)
+          ELSE COALESCE((
+            SELECT p.max_concurrent_equipment_reservations
+            FROM members m
+            JOIN plans p ON p.id = m.plan_id
+            WHERE m.user_id = NEW.member_id
+          ), 0)
+        END
+        FROM users u
+        WHERE u.id = NEW.member_id
+      )
+      THEN RAISE(ABORT, 'equipment reservation exceeds per-user concurrent limit')
+    END;
+END;
+
+CREATE TRIGGER trg_equipment_reservation_user_concurrency_cap_update
+BEFORE UPDATE OF starts_at, ends_at, cancelled_at, member_id ON equipment_reservations
+FOR EACH ROW
+WHEN NEW.cancelled_at IS NULL
+AND (
+  SELECT CASE u.role
+    WHEN 'trainer' THEN COALESCE((
+      SELECT t.max_concurrent_equipment_reservations
+      FROM trainers t
+      WHERE t.user_id = NEW.member_id
+    ), 0)
+    ELSE COALESCE((
+      SELECT p.max_concurrent_equipment_reservations
+      FROM members m
+      JOIN plans p ON p.id = m.plan_id
+      WHERE m.user_id = NEW.member_id
+    ), 0)
+  END
+  FROM users u
+  WHERE u.id = NEW.member_id
+) > 0
+BEGIN
+  SELECT
+    CASE
+      WHEN (
+        SELECT COUNT(*)
+        FROM equipment_reservations er
+        WHERE er.member_id = NEW.member_id
+          AND er.id != NEW.id
+          AND er.cancelled_at IS NULL
+          AND datetime(NEW.starts_at) < datetime(er.ends_at)
+          AND datetime(NEW.ends_at) > datetime(er.starts_at)
+      ) >= (
+        SELECT CASE u.role
+          WHEN 'trainer' THEN COALESCE((
+            SELECT t.max_concurrent_equipment_reservations
+            FROM trainers t
+            WHERE t.user_id = NEW.member_id
+          ), 0)
+          ELSE COALESCE((
+            SELECT p.max_concurrent_equipment_reservations
+            FROM members m
+            JOIN plans p ON p.id = m.plan_id
+            WHERE m.user_id = NEW.member_id
+          ), 0)
+        END
+        FROM users u
+        WHERE u.id = NEW.member_id
+      )
+      THEN RAISE(ABORT, 'equipment reservation exceeds per-user concurrent limit')
     END;
 END;
 

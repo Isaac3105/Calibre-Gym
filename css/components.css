@@ -1,6 +1,6 @@
 /* Header Component */
 
-header {
+c-header header {
     background: linear-gradient(180deg, color-mix(in srgb, var(--card-bg) 92%, transparent) 0%, color-mix(in srgb, var(--card-bg-dim) 92%, transparent) 100%);
     padding: 1rem 5%;
     display: flex;

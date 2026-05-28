@@ -24,10 +24,10 @@ if (!is_array($user)) {
   exit;
 }
 
-$userRole = $user['role'];
-$userPicture = !empty($user["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($user["photo_path"], '/') : "./images/profilePlaceholder.png";
+$profilePicture = !empty($user['photo_path']) ? USER_PHOTOS_WEB_DIR . $user['photo_path'] : './images/profilePlaceholder.png';
+$userRole = (string)($user['role'] ?? '');
 
-if (($userRole ?? '') !== 'admin') {
+if (($user['role'] ?? '') !== 'admin') {
   header('Location: equipmentList_pov.php', true, 302);
   exit;
 }
@@ -38,8 +38,10 @@ foreach ($zones as $i => $zone) {
   $zones[$i]['types'] = EquipmentRepository::getEquipmentTypes($db, (int)$zone['id']);
 }
 
-drawHtmlHead('Equipment List');
-drawPageStart('equip-body', $userPicture, $userRole);
-drawEquipmentList($zones);
+$currentReservations = EquipmentRepository::getCurrentReservationsByItem($db, null);
+
+drawHtmlHead('Equipment List', $profilePicture);
+drawPageStart('equip-body', $profilePicture, $userRole);
+drawEquipmentList($zones, $currentReservations);
 drawPageEnd();
 ?>

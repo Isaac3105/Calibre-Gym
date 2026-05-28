@@ -5,7 +5,6 @@ require_once(__DIR__ . '/api/dbConnection.php');
 require_once(__DIR__ . '/api/user.php');
 require_once(__DIR__ . '/api/equipment.class.php');
 require_once(__DIR__ . '/includes/config.php');
-
 require_once(__DIR__ . '/templates/common.tpl.php');
 require_once(__DIR__ . '/templates/equipmentList_pov.tpl.php');
 
@@ -30,9 +29,54 @@ if (isset($_SESSION['user_id']) && is_array($user) && (($user['role'] ?? '') ===
   exit;
 }
 
+$canReserve = false;
+$maxConcurrent = 0;
+$planInfo = null;
+$userId = null;
+$myReservations = [];
+
+if (is_array($user)) {
+  $userId = (int)$user['id'];
+  $role = (string)($user['role'] ?? '');
+  $active = ((int)($user['active'] ?? 0)) === 1;
+
+  if ($active && $role === 'trainer') {
+    $trainerInfo = EquipmentRepository::getTrainerReservationInfo($db, $userId);
+    if ($trainerInfo !== null && $trainerInfo['max_concurrent'] > 0) {
+      $canReserve = true;
+      $maxConcurrent = $trainerInfo['max_concurrent'];
+    }
+  } elseif ($active && $role === 'member') {
+    $planInfo = EquipmentRepository::getMemberPlanInfo($db, $userId);
+    if ($planInfo !== null && $planInfo['max_concurrent'] > 0) {
+      $canReserve = true;
+      $maxConcurrent = $planInfo['max_concurrent'];
+    }
+  }
+
+  if ($canReserve) {
+    $allMine = EquipmentRepository::listEquipmentReservationsForUser($db, $userId, false);
+    $nowStr = (new DateTimeImmutable('now'))->format('Y-m-d H:i:s');
+    $myReservations = array_values(array_filter(
+      $allMine,
+      static fn(array $r): bool => isset($r['ends_at']) && (string)$r['ends_at'] > $nowStr
+    ));
+  }
+}
+
 $zones = EquipmentRepository::getEquipmentByZone($db);
+$currentReservations = EquipmentRepository::getCurrentReservationsByItem($db, $userId);
+
+$viewer = [
+  'logged_in' => is_array($user),
+  'role' => $userRole,
+  'user_id' => $userId,
+  'can_reserve' => $canReserve,
+  'max_concurrent' => $maxConcurrent,
+  'plan_info' => $planInfo,
+];
 
 drawHtmlHead('Equipment List', $profilePicture);
 drawPageStart('equip-body', $profilePicture, $userRole);
-drawEquipmentList($zones);
+drawEquipmentList($zones, $viewer, $currentReservations, $myReservations);
 drawPageEnd();

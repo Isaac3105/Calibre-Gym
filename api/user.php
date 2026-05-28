@@ -32,6 +32,26 @@ function requireAdminJson(PDO $db): void {
   }
 }
 
+function requireSessionUserJson(PDO $db): array {
+  if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+  }
+  if (!isset($_SESSION['user_id'])) {
+    http_response_code(403);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => 'Forbidden: sign in required']);
+    exit;
+  }
+  $user = getUserById($db, (int)$_SESSION['user_id']);
+  if (!is_array($user)) {
+    http_response_code(403);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => 'Forbidden: sign in required']);
+    exit;
+  }
+  return $user;
+}
+
 function getUserByUsername($db, $username) {
   $stmt = $db->prepare('SELECT * FROM users WHERE username = ?');
   $stmt->execute(array($username));
@@ -42,6 +62,15 @@ function getUserByEmail($db, $email) {
   $stmt = $db->prepare('SELECT * FROM users WHERE email = ?');
   $stmt->execute(array($email));
   return $stmt->fetch();
+}
+
+function getUserPlanById($db, $user_id){
+  $stmt = $db->prepare('SELECT p.*
+                        FROM plans p
+                        JOIN members m ON p.id = m.plan_id
+                        WHERE m.user_id = ?');
+  $stmt->execute(array($user_id));
+  return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
 function createUser($db, $role, $name, $username, $email, $password_hash, $phone = null) {
