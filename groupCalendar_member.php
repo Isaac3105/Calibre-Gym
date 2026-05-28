@@ -21,6 +21,23 @@
 
     $lessonTypes = getTypesOfLessons($db);
 
+    $dateString = isset($_GET['date']) ? $_GET['date'] : date('Y-m-d');
+    
+    try {
+        $currentDateTime = new DateTime($dateString);
+    } catch (Exception $e) {
+        $currentDateTime = new DateTime();
+    }
+
+    $date = $currentDateTime->format('Y-m-d');
+
+    $prevWeekObj = clone $currentDateTime;
+    $prevWeekObj->modify('-7 days');
+    $prevWeekDateString = $prevWeekObj->format('Y-m-d');
+
+    $nextWeekObj = clone $currentDateTime;
+    $nextWeekObj->modify('+7 days');
+    $nextWeekDateString = $nextWeekObj->format('Y-m-d');
 ?>
 
 <!DOCTYPE html>
@@ -45,7 +62,10 @@
                 const openButton = document.getElementById('open-popup');
                 const closeButton = document.getElementById("close-popup");
                 const closeInfoButton = document.getElementById("close-info-popup");
-            
+
+                const leftArrow = document.getElementById('left-arrow');
+                const rightArrow = document.getElementById('right-arrow');
+
                 if (popUp && popUp.dataset.open === "true") {
                     popUp.showModal();
                 }
@@ -72,17 +92,39 @@
                     });
                 }
 
-                popUp.addEventListener('click', (event) => {
-                    if(event.target === popUp) {
-                        popUp.close();
-                    }
-                });
+                if (popUp) {
+                    popUp.addEventListener('click', (event) => {
+                        if(event.target === popUp) {
+                            popUp.close();
+                        }
+                    });
+                }
 
-                infoPopup.addEventListener('click', (event) => {
-                    if(event.target === infoPopup) {
-                        infoPopup.close();
-                    }
-                });
+                if (infoPopup) {
+                    infoPopup.addEventListener('click', (event) => {
+                        if(event.target === infoPopup) {
+                            infoPopup.close();
+                        }
+                    });
+                }
+
+                function changeCalendarWeek(targetDate) {
+                    const currentUrl = new URL(window.location.href);
+                    currentUrl.searchParams.set('date', targetDate);
+                    window.location.href = currentUrl.toString();
+                }
+
+                if (leftArrow) {
+                    leftArrow.addEventListener('click', () => {
+                        changeCalendarWeek("<?= $prevWeekDateString ?>");
+                    });
+                }
+
+                if (rightArrow) {
+                    rightArrow.addEventListener('click', () => {
+                        changeCalendarWeek("<?= $nextWeekDateString ?>");
+                    });
+                }
             });
         </script>
 
@@ -90,9 +132,6 @@
     <body>
         
         <?php
-            $date = date('Y-m-d');
-            $db = getDatabaseConnection();
-
             $selectedTrainerId = isset($_GET['trainer_id']) ? $_GET['trainer_id'] : '';
             $selectedType = isset($_GET['type']) ? $_GET['type'] : 'All';
 
@@ -137,9 +176,7 @@
                         <input type="hidden" name="type" value="<?= htmlspecialchars($_GET['type'], ENT_QUOTES, 'UTF-8') ?>">
                     <?php endif; ?>
                     
-                    <?php if (isset($_GET['date'])): ?>
-                        <input type="hidden" name="date" value="<?= htmlspecialchars($_GET['date'], ENT_QUOTES, 'UTF-8') ?>">
-                    <?php endif; ?>
+                    <input type="hidden" name="date" value="<?= htmlspecialchars($date, ENT_QUOTES, 'UTF-8') ?>">
 
                     <div id="trainer-filter" class="filter">
                         <label for="trainer-select" class="filter-label">Filter by Trainer:</label>
@@ -172,11 +209,22 @@
                     startdate="<?= htmlspecialchars($date, ENT_QUOTES, 'UTF-8') ?>"
                     lessonsdata="<?= htmlspecialchars($jsonData, ENT_QUOTES, 'UTF-8') ?>">
                 </c-week-calendar>
+
+                <div id="calendar-arrows">
+                    <button id="left-arrow" class="button2"> < </button>
+                    <span id="date-displayer"><?php
+                    $endWeekDateTime = clone $currentDateTime;
+                    $endWeekDateTime->modify('+6 days');
+                    $endWeek = $endWeekDateTime->format('Y-m-d');
+                    echo $date . ' - ' . $endWeek;
+                    ?></span>
+                    <button id="right-arrow" class="button2"> > </button>
+                </div>
+
             </section>
 
             <?php
                 if ($userRole === 'admin'){
-                    
             ?>  
                     <button id="open-popup" class="button1">Schedule Class</button>
 
@@ -253,12 +301,11 @@
                         <p><?= htmlspecialchars($popupInfo, ENT_QUOTES, 'UTF-8') ?></p>
                         <button id="close-info-popup" class="button1">Ok</button>
                     </dialog>
-                    <?php
+            <?php
                 }
             ?>
         </main>
 
         <c-footer></c-footer>
-        
     </body>
 </html>
