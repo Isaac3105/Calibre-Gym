@@ -86,7 +86,7 @@
             <div class="content">
                 <h2 class="section-title">Check out our gyms</h2>
                 <p id="desc">We have all equipment you might need</p>
-                <c-button1 textvalue="About Us" onclick="window.location.href='trainersList.php';"/>
+                <c-button1 textvalue="About Us" onclick="window.location.href='aboutUs.php';"/>
             </div>
             
             <img src="./images/gymPhoto.png" alt="Gym Interior">

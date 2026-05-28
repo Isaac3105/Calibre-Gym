@@ -7,6 +7,7 @@ require_once(__DIR__ . '/../api/member.php');
 require_once(__DIR__ . '/../api/trainer.php');
 require_once(__DIR__ . '/../api/upload.php');
 require_once(__DIR__ . '/../includes/config.php');
+require_once(__DIR__ . '/../includes/validationRegex.php');
 
 if (!isset($_SESSION["user_id"])) {
     header('Location: ../logIn.php');
@@ -32,6 +33,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? $user['username']);
     $email = trim($_POST['email'] ?? $user['email']);
     $phone = trim($_POST['phone'] ?? $user['phone']);
+    $password = $_POST['password'] ?? '';
+
+    if (!preg_match(REGEX_USERNAME, $username) || 
+        !preg_match(REGEX_EMAIL, $email) || 
+        !preg_match(REGEX_PHONE, $phone) ||
+        (!empty($password) && !preg_match(REGEX_PASSWORD_SIMPLE, $password))) {
+        
+        $queryString = ($targetUserId === $loggedInUserId) ? '?error=invalid_format' : '?id=' . $targetUserId . '&error=invalid_format';
+        header('Location: ../profile.php' . $queryString);
+        exit();
+    }
     
     $stmt = $db->prepare('SELECT id FROM users WHERE email = ? AND id != ?');
     $stmt->execute([$email, $user['id']]);

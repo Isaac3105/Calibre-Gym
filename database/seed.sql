@@ -8,8 +8,8 @@ BEGIN TRANSACTION;
 
 INSERT INTO plans (code, name, monthly_fee_cents, max_active_bookings, max_classes_per_week, max_concurrent_equipment_reservations)
 VALUES
-  ('cabo',      'Cabo',      1999, 1,  3, 1),
-  ('sargento',  'Sargento',  2999, 5,  7, 3),
+  ('cabo',      'Cabo',      1999, 1,  3, 0),
+  ('sargento',  'Sargento',  2999, 5,  7, 2),
   ('almirante', 'Almirante', 3999, 999999, 999999, 5);
 
 -- ---------------------------------------------------------------------------

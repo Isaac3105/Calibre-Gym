@@ -99,42 +99,42 @@ class BotaoBonitinho extends HTMLElement {
 }
 
 class BackButton extends HTMLElement {
-    constructor() {
-        super();
-        this.properties = {
-            textvalue: "Back",
-            onclick: null
-        };
-        this.buttonElement = document.createElement('button');
-        this.buttonElement.className = "back-button";
+  constructor() {
+    super();
+    this.properties = {
+      textvalue: "Back",
+      onclick: null
+    };
+    this.buttonElement = document.createElement('button');
+    this.buttonElement.className = "back-button";
+  }
+
+  static observedAttributes = ["textvalue", "onclick"];
+
+  connectedCallback() {
+
+    if (!this.contains(this.buttonElement)) {
+      this.appendChild(this.buttonElement);
+    }
+    this.render();
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (oldValue === newValue) return;
+
+    if (name === "textvalue") {
+      this.properties.textvalue = newValue;
+    } else if (name === "onclick") {
+      this.properties.onclick = newValue;
     }
 
-    static observedAttributes = ["textvalue", "onclick"];
+    this.render();
+  }
 
-    connectedCallback() {
+  render() {
+    this.buttonElement.innerHTML = `&larr; ${this.properties.textvalue}`;
 
-        if (!this.contains(this.buttonElement)) {
-            this.appendChild(this.buttonElement);
-        }
-        this.render();
-    }
-
-    attributeChangedCallback(name, oldValue, newValue) {
-        if (oldValue === newValue) return;
-
-        if (name === "textvalue") {
-            this.properties.textvalue = newValue;
-        } else if (name === "onclick") {
-            this.properties.onclick = newValue;
-        }
-        
-        this.render();
-    }
-
-    render() {
-        this.buttonElement.innerHTML = `&larr; ${this.properties.textvalue}`;
-        
-    }
+  }
 }
 
 
@@ -181,7 +181,7 @@ class Header extends HTMLElement {
             <a href="./index.php"><span id="plan">Plans</span></a> 
             <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
             <a href="./equipmentList_pov.php"><span id="train">Train</span></a> 
-            <a href="#about-us"><span class="about-us">About Us</span></a> 
+            <a href="./aboutUs.php"><span class="about-us">About Us</span></a> 
             <div class="user-menu-container">
               <button id="user-menu-btn" class="hamburger-btn" aria-label="User menu">
                 <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -206,7 +206,7 @@ class Header extends HTMLElement {
             <a href="./index.php"><span id="plan">Plans</span></a> 
             <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
             <a href="./equipmentList_pov.php"><span id="train">Train</span></a> 
-            <a href="#about-us"><span class="about-us">About Us</span></a> 
+            <a href="./aboutUs.php"><span class="about-us">About Us</span></a> 
             <a href="./logIn.php"><span class="about-us">Login</span></a> 
         </header>
       `;
@@ -1022,7 +1022,7 @@ class InfoCard extends HTMLElement {
 }
 
 class ClassSection extends HTMLElement {
-  constructor(){
+  constructor() {
     super();
     this.customProperty = {
       img: "./images/imagePath.png",
@@ -1034,37 +1034,37 @@ class ClassSection extends HTMLElement {
     }
   }
 
-  static get observedAttributes(){
+  static get observedAttributes() {
     return ['img', 'alt', 'title', 'description', 'buttontext', 'onclick'];
   }
 
-  connectedCallback(){
+  connectedCallback() {
     this.render();
   }
 
-  attributeChangedCallback(name, oldValue, newValue){
-    if(name === 'img'){
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (name === 'img') {
       this.customProperty.img = newValue;
     }
-    else if(name === 'alt'){
+    else if (name === 'alt') {
       this.customProperty.alt = newValue;
     }
-    else if(name === 'title'){
+    else if (name === 'title') {
       this.customProperty.title = newValue;
     }
-    else if(name === 'description'){
+    else if (name === 'description') {
       this.customProperty.description = newValue;
     }
-    else if(name === 'buttontext'){
+    else if (name === 'buttontext') {
       this.customProperty.buttontext = newValue;
     }
-    else if(name === 'onclick'){
+    else if (name === 'onclick') {
       this.customProperty.onclick = newValue;
     }
     this.render()
   }
 
-  render(){
+  render() {
     this.innerHTML = `<section class="class-section">
             <div class="class-section-img-div">
                 <img src="${this.customProperty.img}" alt="${this.customProperty.alt}">
@@ -1101,10 +1101,10 @@ class DayTimeline extends HTMLElement {
   attributeChangedCallback(name, oldValue, newValue) {
     if (name === 'lessonsdata') {
       this.customProperty.lessonsdata = newValue;
-    } 
+    }
     else if (name === 'starthour') {
       this.customProperty.starthour = newValue;
-    } 
+    }
     else if (name === 'endhour') {
       this.customProperty.endhour = newValue;
     }
@@ -1125,7 +1125,7 @@ class DayTimeline extends HTMLElement {
     let lessons = [];
     try {
       lessons = JSON.parse(this.customProperty.lessonsdata || "[]");
-    } catch(e) {
+    } catch (e) {
       console.error("Invalid JSON string passed to lessonsdata attribute:", e);
     }
 
@@ -1136,7 +1136,7 @@ class DayTimeline extends HTMLElement {
 
     const baseDateStr = this.customProperty.startdate || new Date().toISOString().split('T')[0];
     const baseDate = new Date(baseDateStr.replace(/-/g, '/'));
-    
+
     const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const daysOfWeek = [];
     for (let i = 0; i < 7; i++) {
@@ -1151,11 +1151,11 @@ class DayTimeline extends HTMLElement {
           <div class="timeline-legend-space"></div>
           <div class="timeline-axis">
     `;
-    
+
     for (let h = startH; h <= endH; h++) {
       innerHtml += `<span>${h.toString().padStart(2, '0')}:00</span>`;
     }
-    
+
     innerHtml += `
           </div>
         </div>
@@ -1199,7 +1199,7 @@ class DayTimeline extends HTMLElement {
 
         if (gridRow >= 1 && gridRow <= 7) {
           innerHtml += `
-            <a class="lesson-node" href="lesson_member.php?lesson=${encodeURIComponent(lesson.id)}" style="grid-column: ${startColumn} / span ${columnSpan}; grid-row: ${gridRow};">
+            <a class="lesson-node" href="lesson.php?lesson=${encodeURIComponent(lesson.id)}" style="grid-column: ${startColumn} / span ${columnSpan}; grid-row: ${gridRow};">
               <strong>${lesson.type}</strong>
               <span>${lesson.title}</span>
             </a>
@@ -1252,12 +1252,12 @@ class WeekCalendar extends HTMLElement {
       console.error("Invalid JSON for lessonsdata:", e);
     }
 
-    const startH    = parseInt(this.customProperty.starthour, 10) || 8;
-    const endH      = parseInt(this.customProperty.endhour, 10)   || 22;
+    const startH = parseInt(this.customProperty.starthour, 10) || 8;
+    const endH = parseInt(this.customProperty.endhour, 10) || 22;
     const totalRows = endH - startH;
 
     const baseDateStr = this.customProperty.startdate || new Date().toISOString().split('T')[0];
-    const baseDate    = new Date(baseDateStr.replace(/-/g, '/'));
+    const baseDate = new Date(baseDateStr.replace(/-/g, '/'));
 
     const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -1292,10 +1292,10 @@ class WeekCalendar extends HTMLElement {
 
     lessons.forEach(lesson => {
       const startParts = lesson.starts_at.split(' ');
-      const endParts   = lesson.ends_at.split(' ');
-      const datePart   = startParts[0];
-      const startHour  = parseInt((startParts[1] || '').split(':')[0], 10);
-      const endHour    = parseInt((endParts[1]   || '').split(':')[0], 10);
+      const endParts = lesson.ends_at.split(' ');
+      const datePart = startParts[0];
+      const startHour = parseInt((startParts[1] || '').split(':')[0], 10);
+      const endHour = parseInt((endParts[1] || '').split(':')[0], 10);
 
       if (isNaN(startHour) || isNaN(endHour)) return;
       if (startHour < startH || endHour > endH) return;
@@ -1312,7 +1312,7 @@ class WeekCalendar extends HTMLElement {
       ].filter(Boolean).join(' · ');
 
       gridHtml += `
-          <a class="wc-lesson${statusClass}" href="lesson_member.php?lesson=${encodeURIComponent(lesson.id)}"
+          <a class="wc-lesson${statusClass}" href="lesson.php?lesson=${encodeURIComponent(lesson.id)}"
             style="grid-column: ${diffDays + 1}; grid-row: ${(startHour - startH) + 1} / span ${Math.max(1, endHour - startHour)};"
             title="${lesson.title}${meta ? ' — ' + meta : ''}">
             <strong>${lesson.short}</strong>

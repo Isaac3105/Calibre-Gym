@@ -48,7 +48,7 @@
         <link rel="stylesheet" href="./css/reset.css">
         <link rel="stylesheet" href="./css/base.css">
         <link rel="stylesheet" href="./css/components.css">
-        <link rel="stylesheet" href="./css/pages/groupCalendar_member.css">
+        <link rel="stylesheet" href="./css/pages/groupCalendar.css">
         <link rel="stylesheet" href="./css/responsive.css">
 
         <script src="./js/components.js" defer></script>
@@ -196,7 +196,7 @@
             </section>
             
             <section id="calendar">
-                <c-day-timeline 
+                <c-day-timeline
                     starthour="8" 
                     endhour="20" 
                     startdate="<?= htmlspecialchars($date, ENT_QUOTES, 'UTF-8') ?>"

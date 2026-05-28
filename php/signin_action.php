@@ -6,6 +6,7 @@ require_once(__DIR__ . '/../api/user.php');
 require_once(__DIR__ . '/../api/member.php');
 require_once(__DIR__ . '/../api/trainer.php');
 require_once(__DIR__ . '/../api/request.php');
+require_once(__DIR__ . '/../includes/validationRegex.php');
 
 $db = getDatabaseConnection();
 
@@ -18,6 +19,15 @@ if (getUserByUsername($db, $_POST["username"]) != null || getUserByEmail($db, $_
   header('Location: ../signIn.php?error=1'); //email or username alrady in use
   exit();
 }
+
+if (!preg_match(REGEX_USERNAME, $_POST["username"]) || 
+    !preg_match(REGEX_EMAIL, $_POST["email"]) || 
+    !preg_match(REGEX_PASSWORD_SIMPLE, $_POST["password"]) ||
+    !preg_match(REGEX_PHONE, $_POST["phone"])) {
+  header('Location: ../signIn.php?error=3'); //invalid format
+  exit();
+}
+
 
 createUser($db, $_POST["role"], $_POST["name"], $_POST["username"], $_POST["email"], $_POST["password"], $_POST["phone"]);
 
