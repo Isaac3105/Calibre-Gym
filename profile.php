@@ -2,6 +2,7 @@
     require_once(__DIR__ . '/api/dbConnection.php');
     require_once(__DIR__ . '/api/user.php');
     require_once(__DIR__ . '/includes/config.php');
+    require_once(__DIR__ . '/api/lesson.php');
     
     session_start();
 
@@ -44,6 +45,10 @@
         $stmt = $db->prepare('SELECT bio, specializations, certifications FROM trainers WHERE user_id = ?');
         $stmt->execute([$targetUserId]);
         $trainerData = $stmt->fetch();
+        
+        $date = date('Y-m-d');
+        $lessonsStmt = getGroupLessonsByTrainerInWeek($db, $targetUserId, $date);
+        $jsonData = json_encode($lessonsStmt->fetchAll(PDO::FETCH_ASSOC));
     } elseif ($role === 'member') {
         $stmt = $db->prepare('SELECT m.plan_id, p.name as plan_name FROM members m JOIN plans p ON m.plan_id = p.id WHERE m.user_id = ?');
         $stmt->execute([$targetUserId]);
@@ -67,6 +72,7 @@
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/components.css" />
   <link rel="stylesheet" href="css/pages/profile.css" />
+  <link rel="stylesheet" href="./css/pages/groupCalendar_member.css">
   <link rel="stylesheet" href="./css/responsive.css" />
   <script src="./js/components.js" defer></script>
   <title>Profile</title>
@@ -152,6 +158,26 @@
         </section>
         <?php endif; ?>
       </section>
+
+      <?php if ($role === 'trainer' && isset($jsonData)): ?>
+      <section id="calendar" style="margin-top: 2rem;">
+        <h2 style="margin-bottom: 1rem;">Trainer Calendar</h2>
+        <c-day-timeline
+            starthour="8"
+            endhour="20"
+            startdate="<?= htmlspecialchars($date, ENT_QUOTES, 'UTF-8') ?>"
+            lessonsdata="<?= htmlspecialchars($jsonData, ENT_QUOTES, 'UTF-8') ?>">
+        </c-day-timeline>
+
+        <c-week-calendar
+            starthour="8"
+            endhour="20"
+            startdate="<?= htmlspecialchars($date, ENT_QUOTES, 'UTF-8') ?>"
+            lessonsdata="<?= htmlspecialchars($jsonData, ENT_QUOTES, 'UTF-8') ?>">
+        </c-week-calendar>
+      </section>
+      <?php endif; ?>
+      
       <section id="profile-details" aria-labelledby="contact-title">
         <h2 id="contact-title">Get in contact</h2>
         <dl>
@@ -161,6 +187,7 @@
           <dd><?=htmlspecialchars($user['phone'] ?? 'N/A')?></dd>
         </dl>
       </section>
+
       <?php if ($permission): ?>
       <div id="edit-profile">
         <button id="edit-profile-button" class="button1">Edit</button>
