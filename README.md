@@ -43,7 +43,12 @@
 
 ## Running
 
-    sqlite3 database/database.db < database/database.sql
+Initialize the SQLite database (required after clone; `gym.sqlite` is not committed):
+
+    ./database/reset_db.sh
+
+Then start the built-in server from the project root:
+
     php -S localhost:9000
 
 ## Credentials
