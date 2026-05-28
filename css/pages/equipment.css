@@ -286,3 +286,305 @@
     gap: 0.5rem;
     margin-top: 0.5rem;
 }
+
+.flip-card__admin-status-error {
+    margin: 0.5rem 0 0;
+    color: #f87171;
+    font-size: 0.9rem;
+}
+
+.flip-card__admin-status-error[hidden] {
+    display: none;
+}
+
+.flip-card__admin-status-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+}
+
+.flip-card__admin-status-field span {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.7rem;
+}
+
+.flip-card__admin-status-select {
+    width: 100%;
+    padding: 0.45em 0.5em;
+    font-size: 0.85rem;
+    border: 1px solid var(--accent, #c9a227);
+    border-radius: 4px;
+    background: var(--bg-dark, #1a1a1a);
+    color: inherit;
+}
+
+.flip-card__admin-status-select:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+
+.flip-card__actions {
+    margin-top: auto;
+    display: flex;
+    justify-content: stretch;
+}
+
+.flip-card__action {
+    width: 100%;
+    padding: 0.5em 0.75em;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.flip-card__action[disabled] {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.flip-card__action[disabled]:hover {
+    background-color: var(--bg-dark);
+    color: var(--accent);
+    box-shadow: none;
+    letter-spacing: 0.05em;
+}
+
+.flip-card > .flip-card__reserve-dialog:not([open]),
+.flip-card > .flip-card__cancel-dialog:not([open]) {
+    display: none;
+}
+
+.flip-card__reserve-dialog,
+.flip-card__cancel-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(22rem, calc(100vw - 2rem));
+    max-width: 22rem;
+    height: fit-content;
+    max-height: calc(100vh - 2rem);
+    margin: auto;
+    padding: 1.25rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--card-bg);
+    color: var(--text-main);
+    overflow: auto;
+}
+
+.flip-card__reserve-dialog::backdrop,
+.flip-card__cancel-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.flip-card__reserve-title {
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+}
+
+.flip-card__reserve-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.85rem;
+}
+
+.flip-card__reserve-field span {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+}
+
+.flip-card__reserve-field input {
+    padding: 0.45rem 0.55rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: inherit;
+    color-scheme: white;
+}
+
+.flip-card__reserve-field input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.95;
+    filter: invert(1) brightness(1.15);
+}
+
+.flip-card__reserve-actions,
+.flip-card__cancel-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.flip-card__reserve-error,
+.flip-card__cancel-error {
+    margin: 0 0 0.75rem 0;
+    color: #f87171;
+    font-size: 0.9rem;
+}
+
+.flip-card__reserve-error[hidden],
+.flip-card__cancel-error[hidden] {
+    display: none;
+}
+
+.flip-card__cancel-prompt {
+    margin: 0 0 1rem 0;
+    font-size: 1rem;
+    line-height: 1.45;
+}
+
+
+.reserve-eligibility {
+    margin-bottom: 1.5rem;
+    padding: 0.85rem 1.25rem;
+    background: linear-gradient(180deg, var(--card-bg) 0%, var(--card-bg-dim) 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+    color: var(--text-dim);
+}
+
+.reserve-eligibility p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.reserve-eligibility strong {
+    color: var(--text-main);
+}
+
+.reserve-eligibility a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.reserve-eligibility a:hover {
+    text-decoration: underline;
+}
+
+
+.my-reservations {
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    background: linear-gradient(180deg, var(--card-bg) 0%, var(--card-bg-dim) 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+}
+
+.my-reservations__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.my-reservations__title {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--text-main);
+}
+
+.my-reservations__counter {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+}
+
+.my-reservations__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.my-reservations__item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.6rem 0.85rem;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+}
+
+.my-reservations__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.my-reservations__name {
+    margin: 0;
+    font-weight: 600;
+    color: var(--text-main);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.my-reservations__range {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+}
+
+.my-reservations__state {
+    align-self: flex-start;
+    margin-top: 0.15rem;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.75rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-dim);
+}
+
+.my-reservations__state--now {
+    color: #f0b14a;
+    background: rgba(240, 177, 74, 0.12);
+    border-color: rgba(240, 177, 74, 0.26);
+}
+
+.my-reservations__state--upcoming {
+    color: #35d07f;
+    background: rgba(53, 208, 127, 0.12);
+    border-color: rgba(53, 208, 127, 0.26);
+}
+
+.my-reservations__cancel {
+    padding: 0.55em 1em;
+    font-size: 0.75rem;
+}
+
+.my-reservations__error {
+    grid-column: 1 / -1;
+    margin: 0.25rem 0 0;
+    color: #f87171;
+    font-size: 0.85rem;
+}
+
+.my-reservations__error[hidden] {
+    display: none;
+}
+
+.my-reservations__empty {
+    list-style: none;
+    padding: 0.85rem 0;
+    text-align: center;
+    color: var(--text-dim);
+}

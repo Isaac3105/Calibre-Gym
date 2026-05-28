@@ -218,6 +218,295 @@ class EquipmentRepository
     }
   }
 
+
+  public static function insertEquipmentReservation(
+    PDO $db,
+    int $userId,
+    int $itemId,
+    string $startsAt,
+    string $endsAt
+  ): int {
+    $startNorm = self::normalizeReservationDatetime($startsAt);
+    $endNorm = self::normalizeReservationDatetime($endsAt);
+    if ($startNorm === null || $endNorm === null) {
+      throw new InvalidArgumentException(
+        'starts_at and ends_at must be valid date/time values (e.g. ISO 8601 or YYYY-MM-DD HH:MM:SS).'
+      );
+    }
+    if ($startNorm >= $endNorm) {
+      throw new InvalidArgumentException('ends_at must be after starts_at.');
+    }
+
+    $status = self::getEquipmentItemStatus($db, $itemId);
+    if ($status === null) {
+      throw new InvalidArgumentException('Unknown equipment item.');
+    }
+    if ($status === 'broken') {
+      throw new InvalidArgumentException('This equipment is out of service and cannot be reserved.');
+    }
+
+    $stmt = $db->prepare(
+      'INSERT INTO equipment_reservations (item_id, member_id, starts_at, ends_at)
+       VALUES (?, ?, ?, ?)'
+    );
+    $stmt->execute([$itemId, $userId, $startNorm, $endNorm]);
+
+    return (int)$db->lastInsertId();
+  }
+
+  public static function cancelEquipmentReservation(PDO $db, int $reservationId, int $userId): bool
+  {
+    $stmt = $db->prepare(
+      'UPDATE equipment_reservations
+       SET cancelled_at = datetime(\'now\')
+       WHERE id = ? AND member_id = ? AND cancelled_at IS NULL'
+    );
+    $stmt->execute([$reservationId, $userId]);
+    return $stmt->rowCount() > 0;
+  }
+
+  public static function listEquipmentReservationsForUser(
+    PDO $db,
+    int $userId,
+    bool $includeCancelled = false
+  ): array {
+    $sql = 'SELECT er.id,
+                   er.item_id,
+                   er.starts_at,
+                   er.ends_at,
+                   er.created_at,
+                   er.cancelled_at,
+                   ei.status AS item_status,
+                   et.id AS type_id,
+                   et.name AS type_name,
+                   et.image_path AS type_image_path,
+                   et.image_alt AS type_image_alt
+            FROM equipment_reservations er
+            INNER JOIN equipment_items ei ON ei.id = er.item_id
+            INNER JOIN equipment_types et ON et.id = ei.equipment_type_id
+            WHERE er.member_id = ?';
+    if (!$includeCancelled) {
+      $sql .= ' AND er.cancelled_at IS NULL';
+    }
+    $sql .= ' ORDER BY er.starts_at DESC';
+    $stmt = $db->prepare($sql);
+    $stmt->execute([$userId]);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $out = [];
+    foreach ($rows as $row) {
+      $out[] = [
+        'id' => (int)$row['id'],
+        'item_id' => (int)$row['item_id'],
+        'starts_at' => (string)$row['starts_at'],
+        'ends_at' => (string)$row['ends_at'],
+        'created_at' => (string)$row['created_at'],
+        'cancelled_at' => $row['cancelled_at'] !== null ? (string)$row['cancelled_at'] : null,
+        'item_status' => (string)$row['item_status'],
+        'type' => [
+          'id' => (int)$row['type_id'],
+          'name' => (string)$row['type_name'],
+          'image_path' => $row['type_image_path'] !== null ? (string)$row['type_image_path'] : null,
+          'image_alt' => $row['type_image_alt'] !== null ? (string)$row['type_image_alt'] : null,
+        ],
+      ];
+    }
+    return $out;
+  }
+
+  public static function getEquipmentReservationByIdForUser(
+    PDO $db,
+    int $reservationId,
+    int $userId
+  ): ?array {
+    $stmt = $db->prepare(
+      'SELECT er.id,
+              er.item_id,
+              er.starts_at,
+              er.ends_at,
+              er.created_at,
+              er.cancelled_at,
+              ei.status AS item_status,
+              et.id AS type_id,
+              et.name AS type_name,
+              et.image_path AS type_image_path,
+              et.image_alt AS type_image_alt
+       FROM equipment_reservations er
+       INNER JOIN equipment_items ei ON ei.id = er.item_id
+       INNER JOIN equipment_types et ON et.id = ei.equipment_type_id
+       WHERE er.id = ? AND er.member_id = ?'
+    );
+    $stmt->execute([$reservationId, $userId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row === false) {
+      return null;
+    }
+    return [
+      'id' => (int)$row['id'],
+      'item_id' => (int)$row['item_id'],
+      'starts_at' => (string)$row['starts_at'],
+      'ends_at' => (string)$row['ends_at'],
+      'created_at' => (string)$row['created_at'],
+      'cancelled_at' => $row['cancelled_at'] !== null ? (string)$row['cancelled_at'] : null,
+      'item_status' => (string)$row['item_status'],
+      'type' => [
+        'id' => (int)$row['type_id'],
+        'name' => (string)$row['type_name'],
+        'image_path' => $row['type_image_path'] !== null ? (string)$row['type_image_path'] : null,
+        'image_alt' => $row['type_image_alt'] !== null ? (string)$row['type_image_alt'] : null,
+      ],
+    ];
+  }
+
+  public static function getEquipmentItemStatus(PDO $db, int $itemId): ?string
+  {
+    $stmt = $db->prepare('SELECT status FROM equipment_items WHERE id = ?');
+    $stmt->execute([$itemId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row === false) {
+      return null;
+    }
+    return (string)$row['status'];
+  }
+
+  public static function adminMarkItemBroken(PDO $db, int $itemId): void
+  {
+    $current = self::getEquipmentItemStatus($db, $itemId);
+    if ($current === null) {
+      throw new InvalidArgumentException('Equipment item not found.');
+    }
+    if ($current === 'broken') {
+      throw new InvalidArgumentException('Equipment is already marked as broken.');
+    }
+
+    $db->beginTransaction();
+    try {
+      $cancel = $db->prepare(
+        'UPDATE equipment_reservations
+         SET cancelled_at = datetime(\'now\')
+         WHERE item_id = ? AND cancelled_at IS NULL'
+      );
+      $cancel->execute([$itemId]);
+
+      $update = $db->prepare(
+        "UPDATE equipment_items SET status = 'broken' WHERE id = ?"
+      );
+      $update->execute([$itemId]);
+      if ($update->rowCount() !== 1) {
+        throw new InvalidArgumentException('Equipment item not found.');
+      }
+
+      $db->commit();
+    } catch (Throwable $e) {
+      if ($db->inTransaction()) {
+        $db->rollBack();
+      }
+      throw $e;
+    }
+  }
+
+  public static function adminMarkItemAvailable(PDO $db, int $itemId): void
+  {
+    $stmt = $db->prepare(
+      "UPDATE equipment_items SET status = 'available' WHERE id = ? AND status = 'broken'"
+    );
+    $stmt->execute([$itemId]);
+    if ($stmt->rowCount() === 1) {
+      return;
+    }
+
+    $current = self::getEquipmentItemStatus($db, $itemId);
+    if ($current === null) {
+      throw new InvalidArgumentException('Equipment item not found.');
+    }
+    throw new InvalidArgumentException(
+      'Equipment can only be marked available when it is broken.'
+    );
+  }
+
+  public static function getMemberPlanInfo(PDO $db, int $userId): ?array
+  {
+    $stmt = $db->prepare(
+      'SELECT p.code AS plan_code,
+              p.name AS plan_name,
+              p.max_concurrent_equipment_reservations AS max_concurrent
+         FROM members m
+         JOIN plans p ON p.id = m.plan_id
+        WHERE m.user_id = ?'
+    );
+    $stmt->execute([$userId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row === false) {
+      return null;
+    }
+    return [
+      'plan_code' => (string)$row['plan_code'],
+      'plan_name' => (string)$row['plan_name'],
+      'max_concurrent' => (int)$row['max_concurrent'],
+    ];
+  }
+
+  public static function getTrainerReservationInfo(PDO $db, int $userId): ?array
+  {
+    $stmt = $db->prepare(
+      'SELECT max_concurrent_equipment_reservations AS max_concurrent
+         FROM trainers
+        WHERE user_id = ?'
+    );
+    $stmt->execute([$userId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row === false) {
+      return null;
+    }
+    return [
+      'max_concurrent' => (int)$row['max_concurrent'],
+    ];
+  }
+
+  public static function getCurrentReservationsByItem(PDO $db, ?int $forUserId = null): array
+  {
+    $nowStr = (new \DateTimeImmutable('now'))->format('Y-m-d H:i:s');
+    $stmt = $db->prepare(
+      "SELECT id, item_id, member_id
+         FROM equipment_reservations
+        WHERE cancelled_at IS NULL
+          AND datetime(?) >= datetime(starts_at)
+          AND datetime(?) <  datetime(ends_at)"
+    );
+    $stmt->execute([$nowStr, $nowStr]);
+    $out = [];
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+      $itemId = (int)$row['item_id'];
+      if (!isset($out[$itemId])) {
+        $out[$itemId] = [
+          'busy' => true,
+          'mine_id' => null,
+          'reserved_by_other' => false,
+        ];
+      }
+      if ($forUserId !== null && (int)$row['member_id'] === $forUserId) {
+        $out[$itemId]['mine_id'] = (int)$row['id'];
+      } else {
+        $out[$itemId]['reserved_by_other'] = true;
+      }
+    }
+    return $out;
+  }
+
+  private static function normalizeReservationDatetime(string $raw): ?string
+  {
+    $t = trim($raw);
+    if ($t === '') {
+      return null;
+    }
+    $tz = new \DateTimeZone(date_default_timezone_get() ?: 'UTC');
+    try {
+      $dt = new \DateTimeImmutable($t, $tz);
+      return $dt->format('Y-m-d H:i:s');
+    } catch (\Throwable $_) {
+      return null;
+    }
+  }
+
   private static function normalizeOptionalText(?string $value): ?string
   {
     if ($value === null) {

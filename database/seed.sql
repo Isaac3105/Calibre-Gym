@@ -6,7 +6,7 @@ BEGIN TRANSACTION;
 -- PLANS
 -- ---------------------------------------------------------------------------
 
-INSERT INTO plans (code, name, monthly_fee_cents, max_active_bookings, max_classes_per_week)
+INSERT INTO plans (code, name, monthly_fee_cents, max_active_bookings, max_classes_per_week, max_concurrent_equipment_reservations)
 VALUES
   ('cabo',      'Cabo',      1999, 1,  3),
   ('sargento',  'Sargento',  2999, 5,  7),
@@ -345,7 +345,7 @@ VALUES
     JOIN equipment_types et ON et.id = ei.equipment_type_id
     WHERE et.name='Bench' AND ei.status='available'
     LIMIT 1),
-   (SELECT id FROM users WHERE username='carla_m'),
+   (SELECT id FROM users WHERE username='diogo_m'),
    datetime('now','+1 day','12:00:00'), datetime('now','+1 day','12:30:00'));
 
 -- Trainer can also reserve equipment (as per your rule)
