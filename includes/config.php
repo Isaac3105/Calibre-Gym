@@ -13,6 +13,7 @@ define('EQUIPMENT_PHOTOS_DIR', UPLOAD_DIR . 'equipment/');
 // web paths for retrieving images
 define('USER_PHOTOS_WEB_DIR', BASE_URL . 'images/users/');
 define('EQUIPMENT_PHOTOS_WEB_DIR', BASE_URL . 'images/equipment/');
+define('GROUP_LESSONS_PHOTOS_WEB_DIR', BASE_URL . 'images/group_lessons/');
 
 
 function equipment_type_image_web_url(?string $imagePath): ?string
