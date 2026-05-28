@@ -4,13 +4,13 @@
     require_once(__DIR__ . '/includes/config.php');
     
     session_start();
-    
+
+    $db = getDatabaseConnection();    
     $user;    
     $profilePicture = "";
     $userRole = "";
     if (isset($_SESSION["user_id"])) {
         $userId = $_SESSION["user_id"];
-        $db = getDatabaseConnection();
         $user = getUserById($db, $userId);
         $profilePicture = !empty($user["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($user["photo_path"], '/') : "./images/profilePlaceholder.png";
         $userRole = $user["role"] ?? "";
@@ -31,8 +31,7 @@
     <link rel="stylesheet" href="./css/responsive.css">
 
     <script src="./js/components.js" defer></script>
-    
-    
+
     <title>Calibre Gymnasium</title>
 </head>
 
@@ -135,7 +134,10 @@
                         <li>1 free class per week</li>
                         <li>1 equipment resevation at a time</li>
                     </ul>
-                    <c-button1 textvalue="XX/mo"/>
+                    <form method="POST" action="/php/update_plan_action.php">
+                        <input type="hidden" name="plan" value="1">
+                        <button id="plan1" type="submit" class="button1">XX/mo</button>
+                    </form>
                 </article>
                 <article id="gold" class="price-card">
                     <h4 class="pricing-title">Gold</h4>
@@ -144,7 +146,10 @@
                         <li>3 free classes per week</li>
                         <li>5 equipment resevations at a time</li>
                     </ul>
-                    <c-button1 textvalue="XX/mo"/>
+                    <form method="POST" action="/php/update_plan_action.php">
+                        <input type="hidden" name="plan" value="2">
+                        <button id="plan2" type="submit" class="button1">XX/mo</button>
+                    </form>
                 </article>
                 <article id="platinum" class="price-card featured">
                     <h4 class="pricing-title">Platinum</h4>
@@ -153,7 +158,10 @@
                         <li>Unlimited free classes per week</li>
                         <li>Unlimited equipment resevations at a time</li>
                     </ul>
-                    <c-button1 textvalue="XX/mo"/>
+                    <form method="POST" action="/php/update_plan_action.php">
+                        <input type="hidden" name="plan" value="3">
+                        <button id="plan3" type="submit" class="button1">XX/mo</button>
+                    </form>
                 </article>
             </div>
         </section>
