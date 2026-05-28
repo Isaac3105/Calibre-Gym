@@ -53,6 +53,8 @@ if (isset($_SESSION["user_id"])) {
                     <div class="error-message">Username or email already in use. Please try again.</div>
                 <?php elseif (isset($_GET['error']) && $_GET["error"] == 2): ?>
                     <div class="error-message">Invalid role selected. Please try again.</div>
+                <?php elseif (isset($_GET['error']) && $_GET["error"] == 3): ?>
+                    <div class="error-message">Invalid format for username, email, or password. Please try again.</div>
                 <?php elseif (isset($_GET['success']) && $_GET["success"] == 1): ?>
                     <div class="error-message">We have sent a request for your registration. Please wait until an admin can accept your application.</div>
                 <?php endif; ?>
@@ -108,5 +110,15 @@ if (isset($_SESSION["user_id"])) {
     </main>
 
     <c-footer> </c-footer>
+    <script type="module">
+        import { REGEX } from './js/validationRegex.js';
+        import { setupValidation } from './js/formValidation.js';
+
+        setupValidation('signin-forms', [
+            { id: 'username', regex: REGEX.USERNAME, message: 'Username must be 3-16 characters and contain only letters, numbers, and underscores.' },
+            { id: 'email', regex: REGEX.EMAIL, message: 'Please enter a valid email address.' },
+            { id: 'password', regex: REGEX.PASSWORD_SIMPLE, message: 'Password must be at least 8 characters long and contain at least one letter and one number.' }
+        ]);
+    </script>
 </body>
 </html>

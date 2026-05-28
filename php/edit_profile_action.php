@@ -32,6 +32,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? $user['username']);
     $email = trim($_POST['email'] ?? $user['email']);
     $phone = trim($_POST['phone'] ?? $user['phone']);
+    $password = $_POST['password'] ?? '';
+    
+    $usernameRegex = '/^[a-zA-Z0-9_]{3,16}$/';
+    $emailRegex = '/^[^\s@]+@[^\s@]+\.[^\s@]+$/';
+    $passwordRegex = '/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/';
+
+    if (!preg_match($usernameRegex, $username) || 
+        !preg_match($emailRegex, $email) || 
+        (!empty($password) && !preg_match($passwordRegex, $password))) {
+        
+        $queryString = ($targetUserId === $loggedInUserId) ? '?error=invalid_format' : '?id=' . $targetUserId . '&error=invalid_format';
+        header('Location: ../profile.php' . $queryString);
+        exit();
+    }
     
     $stmt = $db->prepare('SELECT id FROM users WHERE email = ? AND id != ?');
     $stmt->execute([$email, $user['id']]);

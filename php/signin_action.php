@@ -19,6 +19,18 @@ if (getUserByUsername($db, $_POST["username"]) != null || getUserByEmail($db, $_
   exit();
 }
 
+$usernameRegex = '/^[a-zA-Z0-9_]{3,16}$/';
+$emailRegex = '/^[^\s@]+@[^\s@]+\.[^\s@]+$/';
+$passwordRegex = '/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/';
+
+if (!preg_match($usernameRegex, $_POST["username"]) || 
+    !preg_match($emailRegex, $_POST["email"]) || 
+    !preg_match($passwordRegex, $_POST["password"])) {
+  header('Location: ../signIn.php?error=3'); //invalid format
+  exit();
+}
+
+
 createUser($db, $_POST["role"], $_POST["name"], $_POST["username"], $_POST["email"], $_POST["password"], $_POST["phone"]);
 
 $user = getUserByUsername($db, $_POST["username"]);
