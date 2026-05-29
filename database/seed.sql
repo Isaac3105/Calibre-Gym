@@ -20,8 +20,8 @@ INSERT INTO users (id, role, name, username, email, phone, password_hash, photo_
 VALUES
   (1, 'admin',   'Admin One',       'admin1',    'admin1@gym.test',   '+351900000001', 'admin123', 'user_1_1717000000.jpeg', 1),
   (2, 'admin',   'Admin Two',       'admin2',    'admin2@gym.test',   '+351900000002', 'admin234', 'user_2_1717000000.jpeg', 1),
-  (3, 'trainer', 'Matilde Dias e Monteiro',       'matildemonteiroo_',     'matildediasmonteiro94@gmail.com',      '+351900000003', 'trainer1', 'user_3_1717000000.jpeg', 1),
-  (4, 'trainer', 'Bruno Santos',     'bruno_t',   'bruno@gym.test',    '+351900000004', 'trainer2', 'user_4_1717000000.jpeg', 1),
+  (3, 'trainer', 'Matilde Dias e Monteiro',       'matildemonteiroo_',     'matildediasmonteiro94@gmail.com', '+351900000003', 'trainer1', 'user_3_1717000000.png', 1),
+  (4, 'trainer', 'Lucas Jacinto Mitt',     'lucas_j',   'lucas@gym.test',    '+351900000004', 'trainer2', 'user_4_1717000000.png', 1),
   (5, 'trainer', 'Miguel Pereira',   'miguel_t',  'miguel@gym.test',   '+351900000005', 'trainer3', 'user_5_1717000000.jpeg', 1),
   (6, 'trainer', 'Sofia Costa',      'sofia_t',   'sofia@gym.test',    '+351900000006', 'trainer4', 'user_6_1717000000.jpeg', 1),
   (7, 'member',  'Carla Costa',      'carla_m',   'carla@gym.test',    '+351900000007', 'member12', 'user_7_1717000000.jpeg', 1),
@@ -38,7 +38,7 @@ VALUES
 INSERT INTO trainers (user_id, bio, specializations, certifications)
 VALUES
   (3, 'Former athlete focused on mobility and strength.', 'Yoga, Mobility, Strength', 'CPR; Functional Training L1'),
-  (4, 'High-intensity specialist. Loves HIIT and spinning.', 'HIIT, Spinning', 'Spin Coach L2'),
+  (4, 'Powerlifting coach. Focused on lifting heavy, hitting PRs, and mastering the squat, bench, and deadlift.', 'Powerlifting, Heavy Strength Training, Olympic Lifting', 'IPF Coach Level 2, Westside Barbell Specialist'),
   (5, 'Kettlebell enthusiast and strength coach.', 'Functional, Strength', 'RKC Level 1'),
   (6, 'Focus on posture, core alignment and recovery.', 'Pilates, Rehab', 'Stott Pilates');
 
