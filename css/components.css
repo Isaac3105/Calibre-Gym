@@ -46,7 +46,7 @@ nav img {
 /* Footer Component */
 
 footer {
-    padding: 3rem 10%;
+    padding: 1rem 10%;
     display: flex;
     justify-content: space-between;
     border-top: 1px solid rgba(255, 255, 255, 0.05);
@@ -255,8 +255,6 @@ c-back-button {
     padding: min(0.5rem, 2.2vw) min(0.8rem, 4.2vw);
     margin: 0.4em;
     margin-left: 7vw;
-    font-size: clamp(0.8rem, 2.2vw, 1.8rem);
-    font-weight: 500;
     border-radius: 6px;
     cursor: pointer;
     transition: all 0.2s ease-in-out;
