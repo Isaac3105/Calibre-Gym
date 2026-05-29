@@ -330,3 +330,20 @@
 .price-card c-button1 {
     margin-top: auto;
 }
+
+#plan-pop-up {
+    position: fixed;
+    margin: auto;
+    width: min(90%, 400px);
+    background: linear-gradient(120deg, var(--card-bg), var(--card-bg-dim), var(--card-bg));
+    border: 1px solid var(--border-subtle);
+    border-radius: 1em;
+    box-shadow: var(--shadow-card);
+    padding: 2.5rem;
+    color: var(--text-main);
+}
+
+#plan-pop-up::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+}

@@ -68,7 +68,7 @@
                             onclick="window.location.href='groupCalendar.php?type=' + encodeURIComponent('<?= htmlspecialchars($lessonType['type'], ENT_QUOTES, 'UTF-8') ?>')">
                         </c-class-section>
                 <?php 
-                    } 
+                    }
                 ?>
             </section>
         </main>
