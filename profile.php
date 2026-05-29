@@ -72,7 +72,7 @@
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/components.css" />
   <link rel="stylesheet" href="css/pages/profile.css" />
-  <link rel="stylesheet" href="./css/pages/groupCalendar_member.css">
+  <link rel="stylesheet" href="./css/pages/groupCalendar.css">
   <link rel="stylesheet" href="./css/responsive.css" />
   <script src="./js/components.js" defer></script>
   <title>Profile</title>

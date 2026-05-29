@@ -140,9 +140,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($willReturn) {
 
             if ($page_type === 'All'){
-                header('Location: ../lesson_member.php?lesson=' . urlencode($l_id));
+                header('Location: ../lesson.php?lesson=' . urlencode($l_id));
             } else {
-                header('Location: ../lesson_member.php?lesson=' . urlencode($l_id));
+                header('Location: ../lesson.php?lesson=' . urlencode($l_id));
             }
             exit();
         }
@@ -163,9 +163,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ((int)$simultaneousLesson['id'] !== (int)$l_id){
                     $_SESSION['editError'] = "Error: There is already a class happening at the selected time.";
                 if ($page_type === 'All'){
-                    header('Location: ../lesson_member.php?lesson=' . urlencode($l_id));
+                    header('Location: ../lesson.php?lesson=' . urlencode($l_id));
                 } else {
-                    header('Location: ../lesson_member.php?lesson=' . urlencode($l_id));
+                    header('Location: ../lesson.php?lesson=' . urlencode($l_id));
                 }
                 exit();
                     }
@@ -185,9 +185,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if ($page_type === 'All'){
-    header('Location: ../lesson_member.php?lesson=' . urlencode($l_id));
+    header('Location: ../lesson.php?lesson=' . urlencode($l_id));
 } else {
-    header('Location: ../lesson_member.php?lesson=' . urlencode($l_id));
+    header('Location: ../lesson.php?lesson=' . urlencode($l_id));
 }
 exit();
 ?>
