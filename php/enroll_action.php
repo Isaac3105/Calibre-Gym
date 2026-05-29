@@ -65,6 +65,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
 }
 
-header('Location: ../lesson_member.php?lesson=' . urlencode($lesson_id));
+header('Location: ../lesson.php?lesson=' . urlencode($lesson_id));
 exit();
 ?>

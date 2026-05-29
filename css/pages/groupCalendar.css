@@ -32,6 +32,30 @@
     display: block;
 }
 
+#calendar-arrows {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 1rem;
+    padding: 0 5vw;
+}
+
+#date-displayer {
+    font-size: min(1.2rem, 4vw);
+    font-weight: bold;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    flex-grow: 1;
+}
+
+#calendar-arrows .button2 {
+    min-width: 40px;
+    transform: scale(0.85);
+}
+
 #groupcalendar-main #open-popup {
     display: block;
     margin-left: auto; 

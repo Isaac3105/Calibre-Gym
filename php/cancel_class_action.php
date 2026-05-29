@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$lesson) {
         $_SESSION['cancel_message'] = "Error: Target lesson could not be identified.";
-        header('Location: ../groupCalendar_member.php');
+        header('Location: ../groupCalendar.php');
         exit();
     }
 
@@ -57,6 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
 }
 
-header('Location: ../lesson_member.php?lesson=' . urlencode($lesson_id));
+header('Location: ../lesson.php?lesson=' . urlencode($lesson_id));
 exit();
 ?>
