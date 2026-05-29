@@ -131,7 +131,7 @@
 
     /* Header Component Responsive */
 
-    header a {
+    nav a {
         color: var(--text-main);
         text-decoration: none;
         font-weight: 500;
@@ -141,7 +141,7 @@
         transition: color 0.3s;
     }
 
-    header img {
+    nav img {
         border-radius: 50%;
     }
 

@@ -56,4 +56,3 @@ function getAllPlans($db) {
   $stmt->execute();
   return $stmt->fetchAll();
 }
-?>

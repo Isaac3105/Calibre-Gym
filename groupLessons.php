@@ -6,12 +6,12 @@
     
     session_start();
 
+    $db = getDatabaseConnection();
     $user = null;
     $profilePicture = '';
     $userRole = '';
     if (isset($_SESSION['user_id'])) {
         $userId = (int)$_SESSION['user_id'];
-        $db = getDatabaseConnection();
         $user = getUserById($db, $userId);
         if (is_array($user)) {
             $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
@@ -55,7 +55,6 @@
                     onclick="window.location.href='groupCalendar.php'">
                 </c-class-section>
                 <?php
-                    $db = getDatabaseConnection();
                     $lessonTypes = getTypesOfLessons($db);
 
                     foreach($lessonTypes as $lessonType){ 

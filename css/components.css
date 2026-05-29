@@ -1,6 +1,6 @@
 /* Header Component */
 
-c-header header {
+c-header nav {
     background: linear-gradient(180deg, color-mix(in srgb, var(--card-bg) 92%, transparent) 0%, color-mix(in srgb, var(--card-bg-dim) 92%, transparent) 100%);
     padding: 1rem 5%;
     display: flex;
@@ -17,17 +17,17 @@ c-header header {
     box-shadow: var(--shadow-card);
 }
 
-header a:hover {
+nav a:hover {
     color: var(--accent);
 }
 
-header #plan {
+nav #plan {
     padding: 0.5em;
     border-radius: 6px;
     background: linear-gradient(120deg, var(--accent-dim), var(--border-accent), var(--accent-dim));
 }
 
-header a {
+nav a {
     color: var(--text-main);
     text-decoration: none;
     font-weight: 500;
@@ -37,7 +37,7 @@ header a {
     transition: color 0.3s;
 }
 
-header img {
+nav img {
     width: 4em;
     border-radius: 50%;
 }
@@ -616,4 +616,41 @@ c-week-calendar {
   transform: none;
   box-shadow: var(--shadow-none);
   color: rgba(255, 255, 255, 0.7);
+}
+
+input.form-file-input[type="file"] {
+  padding: 0.5rem;
+  color: var(--text-dim);
+  cursor: pointer;
+  background-color: var(--bg-dark);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+}
+
+input.form-file-input[type="file"]::file-selector-button {
+  margin-right: 1rem;
+  border: none;
+  background: var(--accent);
+  color: var(--text-main);
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all 0.3s ease;
+}
+
+input.form-file-input[type="file"]::file-selector-button:hover {
+  background: var(--accent-bright);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-accent);
+}
+
+input.form-file-input[type="file"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
 }

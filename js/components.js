@@ -178,7 +178,7 @@ class Header extends HTMLElement {
         : '';
 
       this.innerHTML = `
-        <header>
+        <nav>
             <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
             <a href="./index.php"><span id="plan">Plans</span></a> 
             <a href="./trainersList.php"><span id="trainers">Trainers</span></a> 
@@ -198,19 +198,19 @@ class Header extends HTMLElement {
                 <a href="./php/logout_action.php" class="dropdown-item">Logout</a>
               </div>
             </div>
-        </header>
+        </nav>
       `;
       this.setupDropdown();
     } else {
       this.innerHTML = `
-        <header>
+        <nav>
             <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
             <a href="./index.php"><span id="plan">Plans</span></a> 
             <a href="./trainersList.php"><span id="trainers">Trainers</span></a> 
             <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
             <a href="./equipmentList_pov.php"><span id="train">Equipments</span></a> 
             <a href="./logIn.php"><span class="about-us">Login</span></a> 
-        </header>
+        </nav>
       `;
     }
   }
@@ -559,8 +559,8 @@ class addCustomEquipment extends HTMLElement {
               <textarea name="description" rows="3" maxlength="2000"></textarea>
             </label>
             <label class="add-custom-equipment__field">
-              <span>Image path</span>
-              <input type="text" name="image_path" maxlength="500" placeholder="treadmill.png (under images/equipment/)" />
+              <span>Image (optional)</span>
+              <input type="file" name="equipment_image" class="form-file-input" accept="image/png,image/jpeg,image/gif" />
             </label>
             <label class="add-custom-equipment__field">
               <span>Image alt</span>
@@ -605,7 +605,6 @@ class addCustomEquipment extends HTMLElement {
     const zoneId = Number(form.zone_id.value);
     const name = (form.name.value || '').trim();
     const description = (form.description.value || '').trim();
-    const imagePath = (form.image_path.value || '').trim();
     const imageAlt = (form.image_alt.value || '').trim();
 
     if (!zoneId) {
@@ -621,17 +620,21 @@ class addCustomEquipment extends HTMLElement {
     if (submitBtn) submitBtn.disabled = true;
 
     try {
+      const formData = new FormData();
+      formData.append('zone_id', String(zoneId));
+      formData.append('name', name);
+      formData.append('description', description);
+      formData.append('image_alt', imageAlt);
+      const imageInput = form.querySelector('input[name="equipment_image"]');
+      const imageFile = imageInput && imageInput.files && imageInput.files[0];
+      if (imageFile) {
+        formData.append('equipment_image', imageFile);
+      }
+
       const response = await fetch('./api/equipment_add_custom_item.php', {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          zone_id: zoneId,
-          name,
-          description: description || null,
-          image_path: imagePath || null,
-          image_alt: imageAlt || null,
-        }),
+        body: formData,
       });
 
       const data = await response.json().catch(() => ({}));

@@ -352,4 +352,15 @@ function deleteEnrollment($db, $user_id, $lesson_id) {
   $stmt->execute(array($user_id, $lesson_id));
 }
 
+function completePastScheduledLessons($db) {
+  $stmt = $db->prepare('
+    UPDATE lessons
+    SET status = "completed"
+    WHERE status = "scheduled"
+      AND datetime(ends_at) < datetime("now")
+  ');
+  $stmt->execute();
+  return $stmt->rowCount();
+}
+
 ?>

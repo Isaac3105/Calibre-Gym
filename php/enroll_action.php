@@ -22,7 +22,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $lessonsStmt = getLessonById($db, $lesson_id);
     $lessons = $lessonsStmt->fetchAll(PDO::FETCH_ASSOC);
-    if (!empty($lessons)) {$lesson = $lessons[0];}
+    if (empty($lessons)) {
+        $_SESSION['enroll_message'] = 'Error: Class not found.';
+        header('Location: ../groupCalendar.php');
+        exit();
+    }
+    $lesson = $lessons[0];
 
     $lessonStart = strtotime($lesson['starts_at']); 
     $curTime = time();
@@ -47,13 +52,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $enrollmentsUser = $enrollmentUserStmt->fetchAll(PDO::FETCH_ASSOC);
 
             $plan = getUserPlanById($db, $user_id);
-            if ($lesson['capacity'] <= count($enrollments)){
+            if (!$plan) {
+                $_SESSION['enroll_message'] = 'Error: No membership plan found for your account.';
+            } elseif ($lesson['capacity'] !== null && (int)$lesson['capacity'] <= count($enrollments)) {
                 $_SESSION['enroll_message'] = "Error: No available slots left for this class.";
-            } else if ($plan['max_classes_per_week'] <= count($enrollmentsUser)) {
+            } elseif ($plan['max_classes_per_week'] !== null && (int)$plan['max_classes_per_week'] <= count($enrollmentsUser)) {
                 $_SESSION['enroll_message'] = "Error: You have exceeded maximum enrollments for your plan.";
-            } else {
-                createEnrollment($db, $user_id, $lesson_id);
+            } elseif (createEnrollment($db, $user_id, $lesson_id)) {
                 $_SESSION['enroll_message'] = "You have successfully enrolled in this class!";
+            } else {
+                $_SESSION['enroll_message'] = 'Error: Could not enroll in this class.';
             }
             
         } else {
