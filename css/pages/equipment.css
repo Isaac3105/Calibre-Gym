@@ -1,5 +1,3 @@
-/* Page Equipment List */
-
 .equip-main {
     margin-top: 8rem;
     padding-left: 1em;
@@ -57,7 +55,6 @@
     color: var(--text-dim);
     letter-spacing: 0.01em;
 }
-
 
 .section-status__label {
     color: var(--text-dim);
@@ -328,7 +325,6 @@
     cursor: wait;
 }
 
-
 .flip-card__actions {
     margin-top: auto;
     display: flex;
@@ -441,7 +437,6 @@
     line-height: 1.45;
 }
 
-
 .reserve-eligibility {
     margin-bottom: 1.5rem;
     padding: 0.85rem 1.25rem;
@@ -470,7 +465,6 @@
 .reserve-eligibility a:hover {
     text-decoration: underline;
 }
-
 
 .my-reservations {
     margin-bottom: 1.5rem;

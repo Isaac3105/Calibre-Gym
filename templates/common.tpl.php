@@ -1,26 +1,16 @@
 <?php
 declare(strict_types=1);
 
-/** @return non-empty-string Prefix for URLs in HTML (./ at project root, ../ under pages/) */
 function ltw_web_prefix(): string
 {
     return defined('LTW_WEB_PREFIX') ? LTW_WEB_PREFIX : './';
 }
 
-/** Path relative to web root segment (e.g. css/base.css), with correct prefix for current entry script. */
 function ltw_web_asset(string $path): string
 {
     return ltw_web_prefix() . ltrim($path, '/');
 }
 
-/**
- * Page shell aligned with the course pattern (cf. Chinook): logic in the PHP file,
- * then drawHtmlHead → drawPageStart → content → drawPageEnd.
- *
- * @param string[] $pageCss Paths to extra stylesheets after components.css (e.g. 'css/pages/homepage.css')
- * @param callable|null $extraHead Echo arbitrary tags inside <head> after <title> (e.g. inline scripts)
- * @param callable|null $beforeCloseBody Echo before </body> after <c-footer> (e.g. module scripts)
- */
 function drawHtmlHead(
     string $title,
     array $pageCss = [],

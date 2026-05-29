@@ -29,7 +29,6 @@
     margin-bottom: 3rem;
 }
 
-/* Timeline Styles */
 .about-timeline-container {
     margin-bottom: 3rem;
     max-width: 800px;
@@ -53,7 +52,6 @@
     width: 100%;
     box-sizing: border-box;
 }
-
 
 .about-timeline-item::before {
     content: '';

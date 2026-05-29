@@ -1,10 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * @param array<int, array<string, mixed>> $trainers
- * @param array<int, array<string, mixed>> $lessonTypes
- */
 function drawGroupCalendar(
     string $selectedType,
     string $date,

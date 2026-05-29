@@ -1,12 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * @param array<string, mixed> $user
- * @param array<string, mixed>|null $trainerData
- * @param array<string, mixed> $memberData
- * @param array<int, array<string, mixed>> $allPlans
- */
 function drawProfile(
     array $user,
     string $profilePicture,

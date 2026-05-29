@@ -3,9 +3,6 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/config.php';
 
-/**
- * @param array<int, array<string, mixed>> $trainers
- */
 function drawTrainersList(array $trainers): void
 {
     ?>

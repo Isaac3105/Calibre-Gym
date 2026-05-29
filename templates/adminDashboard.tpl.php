@@ -1,9 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * @param array<int, array<string, mixed>> $pendingRequests
- */
 function drawAdminDashboard(array $pendingRequests): void
 {
     ?>

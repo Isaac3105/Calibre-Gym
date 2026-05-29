@@ -25,7 +25,7 @@ if (isset($_SESSION['user_id'])) {
   }
 }
 
-// Admins use the dedicated admin list (add/remove); everyone else stays on POV.
+
 if (isset($_SESSION['user_id']) && is_array($user) && (($user['role'] ?? '') === 'admin')) {
   header('Location: equipmentList_admin.php', true, 302);
   exit;

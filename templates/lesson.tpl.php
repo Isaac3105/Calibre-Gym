@@ -3,15 +3,6 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/config.php';
 
-/**
- * @param array<string, mixed>|null $lesson
- * @param array<int, array<string, mixed>> $enrollments
- * @param array<int, array<string, mixed>> $members
- * @param array<int, array<string, mixed>> $lessonTypes
- * @param array<int, array<string, mixed>> $trainers
- * @param array<int, array<string, mixed>> $lessonReviews
- * @param array<string, mixed>|null $memberReview
- */
 function drawLessonPage(
     ?array $lesson,
     array $enrollments,

@@ -1,4 +1,3 @@
-/** Match PHP `equipment_type_image_web_url` in includes/config.php (legacy DB paths). */
 function ltwWp() {
   const p = typeof window !== 'undefined' && window.LTW_WEB_PREFIX;
   return typeof p === 'string' && p.length ? p : './';

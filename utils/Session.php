@@ -2,9 +2,6 @@
 
 declare(strict_types=1);
 
-/**
- * Session wrapper (course pattern). Keys match {@see actions/login_action.php}.
- */
 final class Session
 {
     public function __construct()

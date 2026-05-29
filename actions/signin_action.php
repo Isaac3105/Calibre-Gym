@@ -15,12 +15,12 @@ require_once(__DIR__ . '/../includes/validationRegex.php');
 $db = getDatabaseConnection();
 
 if ($_POST["role"] != "member" && $_POST["role"] != "trainer" && $_POST["role"] != "admin") {
-  header('Location: ../pages/signIn.php?error=2'); //unknown role
+  header('Location: ../pages/signIn.php?error=2'); 
   exit();
 }
 
 if (getUserByUsername($db, $_POST["username"]) != null || getUserByEmail($db, $_POST["email"]) != null) {
-  header('Location: ../pages/signIn.php?error=1'); //email or username alrady in use
+  header('Location: ../pages/signIn.php?error=1'); 
   exit();
 }
 
@@ -28,7 +28,7 @@ if (!preg_match(REGEX_USERNAME, $_POST["username"]) ||
     !preg_match(REGEX_EMAIL, $_POST["email"]) || 
     !preg_match(REGEX_PASSWORD_SIMPLE, $_POST["password"]) ||
     !preg_match(REGEX_PHONE, $_POST["phone"])) {
-  header('Location: ../pages/signIn.php?error=3'); //invalid format
+  header('Location: ../pages/signIn.php?error=3'); 
   exit();
 }
 
@@ -38,7 +38,7 @@ createUser($db, $_POST["role"], $_POST["name"], $_POST["username"], $_POST["emai
 $user = getUserByUsername($db, $_POST["username"]);
 
 if($_POST["role"] === "member") {
-  createMember($db, $user["id"], 1); //plano mais básico
+  createMember($db, $user["id"], 1); 
 } else if($_POST["role"] === "trainer") {
   createTrainer($db, $user["id"], $_POST["bio"] ?? null, $_POST["specializations"] ?? null, $_POST["certifications"] ?? null);
   deactivateUser($db, $user["id"]);
