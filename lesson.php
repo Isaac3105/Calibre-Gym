@@ -4,6 +4,7 @@
     require_once(__DIR__ . '/api/lesson.php');
     require_once(__DIR__ . '/api/trainer.php');
     require_once(__DIR__ . '/api/member.php');
+    require_once(__DIR__ . '/includes/config.php');
     
     session_start();
 
@@ -25,7 +26,7 @@
     if ($userId !== null) {
         $user = getUserById($db, $userId);
         if (is_array($user)) {
-            $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
+            $profilePicture = !empty($user['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($user['photo_path'], '/') : './images/profilePlaceholder.png';
             $userRole = $user['role'] ?? '';
         }
     }
@@ -36,6 +37,7 @@
     $planName = '';
     $allPlans = [];
     $isEnrolled = false;
+    $members = getMembersByClass($db, $lesson['id']);
 
     if ($role === 'trainer') {
         $trainerData = getTrainerById($db, $userId);
@@ -193,6 +195,14 @@
                     <div class="lesson-header">
                         <h1><?= htmlspecialchars($lesson['title'], ENT_QUOTES, 'UTF-8') ?></h1>
                         <span class="lesson-badge"><?= htmlspecialchars($lesson['type'] ?? 'Private', ENT_QUOTES, 'UTF-8') ?></span>
+                        <div id="members-container">
+                            <?php
+                                foreach ($members as $m) {
+                                    $mPhoto = !empty($m['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($m['photo_path'], '/') : './images/profilePlaceholder.png';
+                                    echo "<img width='40em' src='{$mPhoto}' alt='{$m['name']}'>";
+                                }
+                            ?>
+                        </div>
                     </div>
                     
                     <div class="lesson-meta-grid">
@@ -206,7 +216,7 @@
                         </article>
                         <article class="meta-item">
                             <span class="meta-label">Available Slots</span>
-                            <span class="meta-value"><?= $lesson['capacity'] - count($enrollments) ?> - <?= htmlspecialchars($lesson['capacity'] ?? 'Unlimited', ENT_QUOTES, 'UTF-8') ?></span>
+                            <span class="meta-value"><?= $lesson['capacity'] - count($enrollments) ?> / <?= htmlspecialchars($lesson['capacity'] ?? 'Unlimited', ENT_QUOTES, 'UTF-8') ?></span>
                         </article>
                         <article class="meta-item">
                             <span class="meta-label">Time</span>

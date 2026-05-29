@@ -22,11 +22,11 @@ function getMemberById($db, $id) {
 function getMembersByClass($db, $class_id){
   $stmt = $db->prepare('SELECT u.*
                         FROM users u
-                        JOIN members m ON u.id = m.user_id
-                        WHERE m.class_id = ? AND u.role = ?
+                        JOIN class_enrollments c ON u.id = c.member_id
+                        WHERE c.lesson_id = ? AND u.role = ? AND c.cancelled_at IS NULL
                         ORDER BY u.name ASC');
   $stmt->execute(array($class_id, 'member'));
-  return $stmt;
+  return $stmt->fetchAll();
 }
 
 function createMember($db, $user_id, $plan_id) {
