@@ -195,19 +195,21 @@
                     <div class="lesson-header">
                         <h1><?= htmlspecialchars($lesson['title'], ENT_QUOTES, 'UTF-8') ?></h1>
                         <span class="lesson-badge"><?= htmlspecialchars($lesson['type'] ?? 'Private', ENT_QUOTES, 'UTF-8') ?></span>
-                        <div id="members-container">
-                            <?php
-                                foreach ($members as $m) {
-                                    $mPhoto = !empty($m['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($m['photo_path'], '/') : './images/profilePlaceholder.png';
-                                    if ($userRole === "trainer" || $userRole === "admin") {
-                                        echo "<a href='./profile.php?user_id={$m['id']}'><img width='40em' src='{$mPhoto}' alt='{$m['name']}'> </a>";
+                        <?php
+                            if (($userRole === "trainer" && (int)$_SESSION['user_id'] === (int)$lesson['trainer_id']) || $userRole === "admin") { ?>
+                                <div id="members-container">
+                                <?php
+                                    foreach ($members as $m) {
+                                        $mPhoto = !empty($m['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($m['photo_path'], '/') : './images/profilePlaceholder.png';
+                                       
+                                        echo "<a href='./profile.php?id={$m['id']}'><img width='40em' src='{$mPhoto}' alt='{$m['name']}'> </a>";
+
                                     }
-                                    else {
-                                        echo "<img width='40em' src='{$mPhoto}' alt='{$m['name']}'>";
-                                    }
-                                }
-                            ?>
-                        </div>
+                                ?>
+                            </div>
+                            <?php }
+                        ?>
+                        
                     </div>
                     
                     <div class="lesson-meta-grid">
@@ -254,18 +256,19 @@
                 <?php
                     if ($role == 'member' && $lesson['status'] === 'scheduled') {
                         ?>
-                        <form id="enroll-forms" action="./php/enroll_action.php" method="POST">
-                            <input type="hidden" name="userId" value="<?= $_SESSION['user_id']?>">
-                            <input type="hidden" name="lessonId" value="<?= $lesson['id'] ?>">
-                            <input type="hidden" name="isEnrolled" value="<?= $isEnrolled ?>">
-                            <button id="enroll-button" class="button1" type="submit"><?=$isEnrolled?></button>
-                        </form>
+                        <div class="action-row">
+                            <form id="enroll-forms" action="./php/enroll_action.php" method="POST">
+                                <input type="hidden" name="userId" value="<?= $_SESSION['user_id']?>">
+                                <input type="hidden" name="lessonId" value="<?= $lesson['id'] ?>">
+                                <input type="hidden" name="isEnrolled" value="<?= $isEnrolled ?>">
+                                <button id="enroll-button" class="button1" type="submit"><?=$isEnrolled?></button>
+                            </form>
 
-                        <dialog id="enroll-popup" data-open="<?= !empty($popupInfo) ? 'true' : 'false' ?>">
-                            <p><?= htmlspecialchars($popupInfo, ENT_QUOTES, 'UTF-8') ?></p>
-                            <button id="close-popup" class="button1">Ok</button>
-                        </dialog>
-
+                            <dialog id="enroll-popup" data-open="<?= !empty($popupInfo) ? 'true' : 'false' ?>">
+                                <p><?= htmlspecialchars($popupInfo, ENT_QUOTES, 'UTF-8') ?></p>
+                                <button id="close-popup" class="button1">Ok</button>
+                            </dialog>
+                        </div>
                         
                         <?php
                     }
