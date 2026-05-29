@@ -199,7 +199,12 @@
                             <?php
                                 foreach ($members as $m) {
                                     $mPhoto = !empty($m['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($m['photo_path'], '/') : './images/profilePlaceholder.png';
-                                    echo "<img width='40em' src='{$mPhoto}' alt='{$m['name']}'>";
+                                    if ($userRole === "trainer" || $userRole === "admin") {
+                                        echo "<a href='./profile.php?user_id={$m['id']}'><img width='40em' src='{$mPhoto}' alt='{$m['name']}'> </a>";
+                                    }
+                                    else {
+                                        echo "<img width='40em' src='{$mPhoto}' alt='{$m['name']}'>";
+                                    }
                                 }
                             ?>
                         </div>
