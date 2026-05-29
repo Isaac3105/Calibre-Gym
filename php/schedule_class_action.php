@@ -132,9 +132,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($willReturn) {
 
             if ($page_type === 'All'){
-                header('Location: ../groupCalendar_member.php');
+                header('Location: ../groupCalendar.php');
             } else {
-                header('Location: ../groupCalendar_member.php?type=' . urlencode($page_type));
+                header('Location: ../groupCalendar.php?type=' . urlencode($page_type));
             }
             exit();
         }
@@ -153,9 +153,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!empty($simultaneousLessons)) {
             $_SESSION['scheduleError'] = "Error: There is already a class happening at the selected time.";
             if ($page_type === 'All'){
-                header('Location: ../groupCalendar_member.php');
+                header('Location: ../groupCalendar.php');
             } else {
-                header('Location: ../groupCalendar_member.php?type=' . urlencode($page_type));
+                header('Location: ../groupCalendar.php?type=' . urlencode($page_type));
             }
             exit();
         }
@@ -173,9 +173,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if ($page_type === 'All'){
-    header('Location: ../groupCalendar_member.php');
+    header('Location: ../groupCalendar.php');
 } else {
-    header('Location: ../groupCalendar_member.php?type=' . urlencode($page_type));
+    header('Location: ../groupCalendar.php?type=' . urlencode($page_type));
 }
 exit();
 ?>

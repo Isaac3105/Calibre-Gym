@@ -91,7 +91,6 @@
         
         <?php
             $date = date('Y-m-d');
-            $db = getDatabaseConnection();
 
             $selectedTrainerId = isset($_GET['trainer_id']) ? $_GET['trainer_id'] : '';
             $selectedType = isset($_GET['type']) ? $_GET['type'] : 'All';
