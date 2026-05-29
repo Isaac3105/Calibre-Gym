@@ -172,16 +172,18 @@ class Header extends HTMLElement {
   render() {
     if (this.properties.profilePhoto !== "") {
       const adminOption = this.properties.userRole === 'admin'
-        ? `<a href="./adminDashboard.php" class="dropdown-item">View Account Requests</a>`
+        ? `<a href="./usersOverview.php" class="dropdown-item">Manage Users</a>
+           <a href="./adminDashboard.php" class="dropdown-item">View Account Requests</a>
+           `
         : '';
 
       this.innerHTML = `
         <header>
             <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
             <a href="./index.php"><span id="plan">Plans</span></a> 
+            <a href="./trainersList.php"><span id="trainers">Trainers</span></a> 
             <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
-            <a href="./equipmentList_pov.php"><span id="train">Train</span></a> 
-            <a href="./aboutUs.php"><span class="about-us">About Us</span></a> 
+            <a href="./equipmentList_pov.php"><span id="train">Equipments</span></a> 
             <div class="user-menu-container">
               <button id="user-menu-btn" class="hamburger-btn" aria-label="User menu">
                 <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -204,9 +206,9 @@ class Header extends HTMLElement {
         <header>
             <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
             <a href="./index.php"><span id="plan">Plans</span></a> 
+            <a href="./trainersList.php"><span id="trainers">Trainers</span></a> 
             <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
-            <a href="./equipmentList_pov.php"><span id="train">Train</span></a> 
-            <a href="./aboutUs.php"><span class="about-us">About Us</span></a> 
+            <a href="./equipmentList_pov.php"><span id="train">Equipments</span></a> 
             <a href="./logIn.php"><span class="about-us">Login</span></a> 
         </header>
       `;
@@ -247,7 +249,9 @@ class Footer extends HTMLElement {
   connectedCallback() {
     this.innerHTML = `
       <footer>
-        <span id="trademark">Calibre © Limited</span> <span id="contact"><a href="./index.html">Contact us</a></span>
+        <p id="trademark">Calibre © Limited</p>
+        <p id="about"><a href="./aboutUs.php">About Us</a></p>
+        <p id="contact"><a href="./index.php">Contact us</a></p>
       </footer>
     `;
   }
@@ -1426,13 +1430,13 @@ class MyReservations extends HTMLElement {
     const items = active.length === 0
       ? `<li class="my-reservations__empty">No active equipment reservations.</li>`
       : active.map((r) => {
-          const type = r.type || {};
-          const name = this.escapeHtml(type.name || 'Equipment');
-          const range = this.formatRange(r.starts_at, r.ends_at);
-          const state = this.computeState(r);
-          const resId = Number(r.id);
-          const idAttr = Number.isFinite(resId) && resId > 0 ? resId : '';
-          return `
+        const type = r.type || {};
+        const name = this.escapeHtml(type.name || 'Equipment');
+        const range = this.formatRange(r.starts_at, r.ends_at);
+        const state = this.computeState(r);
+        const resId = Number(r.id);
+        const idAttr = Number.isFinite(resId) && resId > 0 ? resId : '';
+        return `
             <li class="my-reservations__item" data-reservation-id="${this.escapeHtml(String(idAttr))}">
               <div class="my-reservations__info">
                 <p class="my-reservations__name">${name}</p>
@@ -1443,7 +1447,7 @@ class MyReservations extends HTMLElement {
               <p class="my-reservations__error" hidden></p>
             </li>
           `;
-        }).join('');
+      }).join('');
 
     const counter = max > 0
       ? `<span class="my-reservations__counter">${count} / ${max} active</span>`

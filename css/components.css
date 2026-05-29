@@ -46,7 +46,7 @@ header img {
 /* Footer Component */
 
 footer {
-    padding: 3rem 10%;
+    padding: 1rem 10%;
     display: flex;
     justify-content: space-between;
     border-top: 1px solid rgba(255, 255, 255, 0.05);
