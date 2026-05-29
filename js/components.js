@@ -677,6 +677,7 @@ class InfoCard extends HTMLElement {
     return [
       'img', 'alt', 'title', 'status', 'description', 'purchasedDate',
       'item-id', 'mode', 'can-reserve', 'reserved-by-other',
+      'profile-href', 'profile-label',
     ];
   }
 
@@ -710,6 +711,19 @@ class InfoCard extends HTMLElement {
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/"/g, '&quot;');
+  }
+
+  buildProfileBackActions() {
+    const href = (this.getAttribute('profile-href') || '').trim();
+    if (!href) return '';
+    const rawLabel = this.getAttribute('profile-label');
+    const label = (rawLabel != null && String(rawLabel).trim() !== '')
+      ? String(rawLabel).trim()
+      : 'View profile';
+    return `
+                  <div class="flip-card__actions flip-card__actions--profile">
+                    <a class="button1 flip-card__profile-link" href="${this.escapeAttr(href)}">${this.escapeAttr(label)}</a>
+                  </div>`;
   }
 
   buildMarkup() {
@@ -795,6 +809,7 @@ class InfoCard extends HTMLElement {
                   <p class="description">
                       ${this.escapeAttr(p.description)}
                   </p>
+                  ${this.buildProfileBackActions()}
                   ${showsPurchased ? `<p class="purchase-date"><strong>Purchased:</strong> ${this.escapeAttr(p.purchasedDate)}</p>` : ''}
                   ${adminStatusBlock}
                   ${reserveActions ? `<div class="flip-card__actions">${reserveActions}</div>` : ''}
