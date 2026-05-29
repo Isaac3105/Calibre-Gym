@@ -179,12 +179,12 @@
 
     /* GroupLessons Responsive */
 
-    #grouplessons-main #page-title {
-        font-size: 5vw;
+    #grouplessons-main > h1 {
+        font-size: clamp(1.35rem, 4.5vw, 35px);
     }
 
-    #grouplessons-main #page-desc {
-        font-size: 3vw;
+    #grouplessons-main > p {
+        font-size: clamp(0.9rem, 2.8vw, 1.05rem);
     }
 
 
@@ -328,12 +328,12 @@
 
     /* GroupLessons Responsive */
 
-    #grouplessons-main #page-title {
-        font-size: 6vw;
+    #grouplessons-main > h1 {
+        font-size: clamp(1.25rem, 5vw, 35px);
     }
 
-    #grouplessons-main #page-desc {
-        font-size: 3vw;
+    #grouplessons-main > p {
+        font-size: clamp(0.85rem, 3vw, 1rem);
     }
 
     /* groupCalendar Responsive */
