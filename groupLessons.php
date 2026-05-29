@@ -14,7 +14,9 @@
         $userId = (int)$_SESSION['user_id'];
         $user = getUserById($db, $userId);
         if (is_array($user)) {
-            $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
+            $profilePicture = !empty($user['photo_path'])
+                ? USER_PHOTOS_WEB_DIR . ltrim((string)$user['photo_path'], '/')
+                : './images/profilePlaceholder.png';
             $userRole = $user['role'] ?? '';
         }
     }
@@ -33,7 +35,7 @@
 
         <script src="./js/components.js" defer></script>
 
-        <title>group-lessons</title>
+        <title>Classes - Calibre Gymnasium</title>
 
     </head>
     <body>
