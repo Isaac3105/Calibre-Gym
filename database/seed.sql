@@ -13,37 +13,23 @@ VALUES
   ('almirante', 'Almirante', 3999, 999999, 999999, 5);
 
 -- ---------------------------------------------------------------------------
--- USERS (password_hash values are placeholders for development)
+-- USERS (12 Users: 2 Admins, 4 Trainers, 6 Members)
 -- ---------------------------------------------------------------------------
 
-INSERT INTO users (role, name, username, email, phone, password_hash, photo_path, active)
+INSERT INTO users (id, role, name, username, email, phone, password_hash, photo_path, active)
 VALUES
-  ('admin',   'Admin One',        'admin1',  'admin1@gym.test',  '+351900000001', 'dev_hash_admin1',   NULL, 1),
-  ('trainer', 'Ana Trainer',      'ana_t',   'ana@gym.test',     '+351900000002', 'dev_hash_trainer1', NULL, 1),
-  ('trainer', 'Bruno Trainer',    'bruno_t', 'bruno@gym.test',   '+351900000003', 'dev_hash_trainer2', NULL, 1),
-  ('member',  'Carla Member',     'carla_m', 'carla@gym.test',   '+351900000004', 'dev_hash_member1',  NULL, 1),
-  ('member',  'Diogo Member',     'diogo_m', 'diogo@gym.test',   '+351900000005', 'dev_hash_member2',  NULL, 1),
-  ('member',  'Eva Member',       'eva_m',   'eva@gym.test',     '+351900000006', 'dev_hash_member3',  NULL, 1),
-  ('trainer', 'Miguel Silva',      'miguel_s',    'miguel.s@gym.test',    '+351910000011', 'hash_t11', NULL, 1),
-  ('trainer', 'Beatriz Costa',     'beatriz_c',   'beatriz.c@gym.test',   '+351910000012', 'hash_t12', NULL, 1),
-  ('trainer', 'João Pereira',      'joao_p',      'joao.p@gym.test',      '+351910000013', 'hash_t13', NULL, 1),
-  ('trainer', 'Margarida Santos',  'margarida_s', 'margarida.s@gym.test', '+351910000014', 'hash_t14', NULL, 1),
-  ('trainer', 'Tiago Oliveira',    'tiago_o',     'tiago.o@gym.test',     '+351910000015', 'hash_t15', NULL, 1),
-  ('trainer', 'Inês Ferreira',     'ines_f',      'ines.f@gym.test',      '+351910000016', 'hash_t16', NULL, 1),
-  ('trainer', 'Ricardo Rocha',     'ricardo_r',   'ricardo.r@gym.test',   '+351910000017', 'hash_t17', NULL, 1),
-  ('trainer', 'Catarina Martins',  'catarina_m',  'catarina.m@gym.test',  '+351910000018', 'hash_t18', NULL, 1),
-  ('trainer', 'Pedro Gomes',       'pedro_g',     'pedro.g@gym.test',     '+351910000019', 'hash_t19', NULL, 1),
-  ('trainer', 'Sara Lopes',        'sara_l',      'sara.l@gym.test',      '+351910000020', 'hash_t20', NULL, 1),
-  ('trainer', 'André Sousa',       'andre_s',     'andre.s@gym.test',     '+351910000021', 'hash_t21', NULL, 1),
-  ('trainer', 'Daniela Carvalho',  'daniela_c',   'daniela.c@gym.test',   '+351910000022', 'hash_t22', NULL, 1),
-  ('trainer', 'Francisco Melo',    'francisco_m', 'francisco.m@gym.test', '+351910000023', 'hash_t23', NULL, 1),
-  ('trainer', 'Patrícia Ribeiro',  'patricia_r',  'patricia.r@gym.test',  '+351910000024', 'hash_t24', NULL, 1),
-  ('trainer', 'Gonçalo Cruz',      'goncalo_c',   'goncalo.c@gym.test',   '+351910000025', 'hash_t25', NULL, 1),
-  ('trainer', 'Helena Pinto',      'helena_p',    'helena.p@gym.test',    '+351910000026', 'hash_t26', NULL, 1),
-  ('trainer', 'Nuno Fonseca',      'nuno_f',      'nuno.f@gym.test',      '+351910000027', 'hash_t27', NULL, 1),
-  ('trainer', 'Rita Almeida',      'rita_a',      'rita.a@gym.test',      '+351910000028', 'hash_t28', NULL, 1),
-  ('trainer', 'Vasco Duarte',      'vasco_d',     'vasco.d@gym.test',     '+351910000029', 'hash_t29', NULL, 1),
-  ('trainer', 'Sofia Guerreiro',   'sofia_g',     'sofia.g@gym.test',     '+351910000030', 'hash_t30', NULL, 1);
+  (1, 'admin',   'Admin One',       'admin1',    'admin1@gym.test',   '+351900000001', 'admin123', 'user_1_1717000000.jpeg', 1),
+  (2, 'admin',   'Admin Two',       'admin2',    'admin2@gym.test',   '+351900000002', 'admin234', 'user_2_1717000000.jpeg', 1),
+  (3, 'trainer', 'Matilde Dias e Monteiro',       'matildemonteiroo_',     'matildediasmonteiro94@gmail.com',      '+351900000003', 'trainer1', 'user_3_1717000000.jpeg', 1),
+  (4, 'trainer', 'Bruno Santos',     'bruno_t',   'bruno@gym.test',    '+351900000004', 'trainer2', 'user_4_1717000000.jpeg', 1),
+  (5, 'trainer', 'Miguel Pereira',   'miguel_t',  'miguel@gym.test',   '+351900000005', 'trainer3', 'user_5_1717000000.jpeg', 1),
+  (6, 'trainer', 'Sofia Costa',      'sofia_t',   'sofia@gym.test',    '+351900000006', 'trainer4', 'user_6_1717000000.jpeg', 1),
+  (7, 'member',  'Carla Costa',      'carla_m',   'carla@gym.test',    '+351900000007', 'member12', 'user_7_1717000000.jpeg', 1),
+  (8, 'member',  'Diogo Ferreira',   'diogo_m',   'diogo@gym.test',    '+351900000008', 'member34', 'user_8_1717000000.jpeg', 1),
+  (9, 'member',  'Eva Martins',      'eva_m',     'eva@gym.test',      '+351900000009', 'member56', 'user_9_1717000000.jpeg', 1),
+  (10, 'member', 'Fabio Rocha',      'fabio_m',   'fabio@gym.test',    '+351900000010', 'member78', 'user_10_1717000000.jpeg', 1),
+  (11, 'member', 'Gina Sousa',       'gina_m',    'gina@gym.test',     '+351900000011', 'member90', 'user_11_1717000000.jpeg', 1),
+  (12, 'member', 'Hugo Lima',        'hugo_m',    'hugo@gym.test',     '+351900000012', 'member99', 'user_12_1717000000.jpeg', 1);
 
 -- ---------------------------------------------------------------------------
 -- TRAINERS / MEMBERS (role-specific tables)
@@ -51,47 +37,25 @@ VALUES
 
 INSERT INTO trainers (user_id, bio, specializations, certifications)
 VALUES
-  ((SELECT id FROM users WHERE username = 'ana_t'),
-   'Former athlete focused on mobility and strength.',
-   'Yoga, Mobility, Strength',
-   'CPR; Functional Training L1'),
-  ((SELECT id FROM users WHERE username = 'bruno_t'),
-   'High-intensity specialist. Loves HIIT and spinning.',
-   'HIIT, Spinning',
-   'Spin Coach L2'),
-  ((SELECT id FROM users WHERE username = 'miguel_s'),    'Kettlebell enthusiast.', 'Functional, Strength', 'RKC Level 1'),
-  ((SELECT id FROM users WHERE username = 'beatriz_c'),   'Dance and rhythm expert.', 'Zumba, Cardio', 'ZIN Certified'),
-  ((SELECT id FROM users WHERE username = 'joao_p'),      'Focus on posture and recovery.', 'Pilates, Rehab', 'Stott Pilates'),
-  ((SELECT id FROM users WHERE username = 'margarida_s'), 'Yoga for mindfulness.', 'Yoga, Meditation', 'RYT-200'),
-  ((SELECT id FROM users WHERE username = 'tiago_o'),     'High performance coach.', 'Crossfit, HIIT', 'CF-L2'),
-  ((SELECT id FROM users WHERE username = 'ines_f'),      'Bodyweight training specialist.', 'Calisthenics', 'WCO Level 1'),
-  ((SELECT id FROM users WHERE username = 'ricardo_r'),   'Martial arts background.', 'Boxing, Kickboxing', 'WAKO Certified'),
-  ((SELECT id FROM users WHERE username = 'catarina_m'),  'Passionate about outdoor sports.', 'Running, Trail', 'Athletics Coach'),
-  ((SELECT id FROM users WHERE username = 'pedro_g'),     'Strength and conditioning.', 'Powerlifting', 'IPF Level 1'),
-  ((SELECT id FROM users WHERE username = 'sara_l'),      'Swimming and aqua-fitness.', 'Swimming, Aqua-gym', 'ASCA Level 2'),
-  ((SELECT id FROM users WHERE username = 'andre_s'),     'Senior fitness specialist.', 'Mobility, Longevity', 'NASM-SFS'),
-  ((SELECT id FROM users WHERE username = 'daniela_c'),   'Pre and postnatal fitness.', 'Prenatal, Postnatal', 'FitFor2 Certified'),
-  ((SELECT id FROM users WHERE username = 'francisco_m'), 'Indoor cycling pro.', 'Spinning', 'Schwinn Gold'),
-  ((SELECT id FROM users WHERE username = 'patricia_r'),  'Weight loss transformation.', 'Nutrition, Cardio', 'Precision Nutrition L1'),
-  ((SELECT id FROM users WHERE username = 'goncalo_c'),   'Basketball specialized coach.', 'Agility, Plyometrics', 'NSCA-CSCS'),
-  ((SELECT id FROM users WHERE username = 'helena_p'),    'Barre and flexibility.', 'Barre, Ballet', 'IBA Certified'),
-  ((SELECT id FROM users WHERE username = 'nuno_f'),      'Former professional rugby player.', 'Strength, Team Sports', 'World Rugby L2'),
-  ((SELECT id FROM users WHERE username = 'rita_a'),      'TRX and suspension expert.', 'Suspension Training', 'TRX Qualified'),
-  ((SELECT id FROM users WHERE username = 'vasco_d'),     'Rowing and endurance.', 'Rowing, Cardio', 'Concept2 Instructor'),
-  ((SELECT id FROM users WHERE username = 'sofia_g'),     'Holistic health coach.', 'Yoga, Wellness', 'Integrative Health Cert');
-
+  (3, 'Former athlete focused on mobility and strength.', 'Yoga, Mobility, Strength', 'CPR; Functional Training L1'),
+  (4, 'High-intensity specialist. Loves HIIT and spinning.', 'HIIT, Spinning', 'Spin Coach L2'),
+  (5, 'Kettlebell enthusiast and strength coach.', 'Functional, Strength', 'RKC Level 1'),
+  (6, 'Focus on posture, core alignment and recovery.', 'Pilates, Rehab', 'Stott Pilates');
 
 INSERT INTO members (user_id, plan_id)
 VALUES
-  ((SELECT id FROM users WHERE username = 'carla_m'), (SELECT id FROM plans WHERE code = 'cabo')),
-  ((SELECT id FROM users WHERE username = 'diogo_m'), (SELECT id FROM plans WHERE code = 'sargento')),
-  ((SELECT id FROM users WHERE username = 'eva_m'),   (SELECT id FROM plans WHERE code = 'almirante'));
+  (7, (SELECT id FROM plans WHERE code = 'cabo')),
+  (8, (SELECT id FROM plans WHERE code = 'sargento')),
+  (9, (SELECT id FROM plans WHERE code = 'almirante')),
+  (10, (SELECT id FROM plans WHERE code = 'cabo')),
+  (11, (SELECT id FROM plans WHERE code = 'sargento')),
+  (12, (SELECT id FROM plans WHERE code = 'almirante'));
 
 -- ---------------------------------------------------------------------------
 -- LESSONS (group/private)
 -- ---------------------------------------------------------------------------
 
-INSERT INTO lesson_types (type, short, description, image) VALUES -- lesson types
+INSERT INTO lesson_types (type, short, description, image) VALUES
 (
   'Yoga & Mindfulness', 
   'YM', 
@@ -130,176 +94,145 @@ INSERT INTO lesson_types (type, short, description, image) VALUES -- lesson type
 );
 
 -- Scheduled group lessons (future)
-INSERT INTO lessons (kind, title, description, type_id, trainer_id, starts_at, ends_at, capacity, location, status)
+INSERT INTO lessons (id, kind, title, description, type_id, trainer_id, starts_at, ends_at, capacity, location, status)
 VALUES
-  
-  -- ---------------------------------------------------------------------------
-  -- YOGA & MINDFULNESS (Trainer: Margarida Santos - margarida_s, Sofia Guerreiro - sofia_g)
-  -- ---------------------------------------------------------------------------
-  ('group', 'Morning Yoga', 'Flowing yoga sequence matching movement to breath.', 
+  -- YOGA & MINDFULNESS (Trainer: Sofia Costa - ID 6)
+  (1, 'group', 'Morning Yoga', 'Flowing yoga sequence matching movement to breath.', 
     (SELECT id FROM lesson_types WHERE type = 'Yoga & Mindfulness'),
-    (SELECT id FROM users WHERE username = 'margarida_s'),
+    6,
     datetime('now', '+1 day', 'start of day', '+18 hours'), 
     datetime('now', '+1 day', 'start of day', '+19 hours'),
     15, 'Studio A', 'scheduled'),
 
-  ('group', 'Mindful Alignment', 'Focus on breath control and core stabilization.', 
+  (2, 'group', 'Mindful Alignment', 'Focus on breath control and core stabilization.', 
     (SELECT id FROM lesson_types WHERE type = 'Yoga & Mindfulness'),
-    (SELECT id FROM users WHERE username = 'sofia_g'),
+    6,
     datetime('now', '+3 days', 'start of day', '+09 hours'), 
     datetime('now', '+3 days', 'start of day', '+10 hours'),
     12, 'Studio A', 'scheduled'),
 
-  -- ---------------------------------------------------------------------------
-  -- HIIT BLAST (Trainer: Tiago Oliveira - tiago_o)
-  -- ---------------------------------------------------------------------------
-  ('group', 'HIIT Blast', '20 seconds work, 10 seconds rest intervals targeting max fat burn.', 
+  -- HIIT BLAST (Trainer: Bruno Santos - ID 4)
+  (3, 'group', 'HIIT Blast', '20 seconds work, 10 seconds rest intervals targeting max fat burn.', 
     (SELECT id FROM lesson_types WHERE type = 'HIIT Blast'),
-    (SELECT id FROM users WHERE username = 'tiago_o'),
+    4,
     datetime('now', '+1 day', 'start of day', '+12 hours'), 
     datetime('now', '+1 day', 'start of day', '+13 hours'),
     10, 'Studio B', 'scheduled'),
 
-  ('group', 'Metabolic Shred', 'Explosive functional movements with kettlebells.', 
+  (4, 'group', 'Metabolic Shred', 'Explosive functional movements with kettlebells.', 
     (SELECT id FROM lesson_types WHERE type = 'HIIT Blast'),
-    (SELECT id FROM users WHERE username = 'tiago_o'),
+    4,
     datetime('now', '+4 days', 'start of day', '+17 hours'), 
     datetime('now', '+4 days', 'start of day', '+18 hours'),
     10, 'Studio B', 'scheduled'),
 
-  -- ---------------------------------------------------------------------------
-  -- INDOOR SPINNING (Trainer: Francisco Melo - francisco_m, Bruno Trainer - bruno_t)
-  -- ---------------------------------------------------------------------------
-  ('group', 'Rhythm Mountain Climb', 'Rhythm-driven simulated climbs and intense resistance intervals.', 
+  -- INDOOR SPINNING (Trainer: Bruno Santos - ID 4)
+  (5, 'group', 'Rhythm Mountain Climb', 'Rhythm-driven simulated climbs and intense resistance intervals.', 
     (SELECT id FROM lesson_types WHERE type = 'Indoor Spinning'),
-    (SELECT id FROM users WHERE username = 'francisco_m'),
+    4,
     datetime('now', '+2 days', 'start of day', '+08 hours'), 
     datetime('now', '+2 days', 'start of day', '+09 hours'),
     20, 'Cycling Studio', 'scheduled'),
 
-  ('group', 'Sprint Intervals', 'High-energy cardio endurance tracks built around top-speed intervals.', 
+  (6, 'group', 'Sprint Intervals', 'High-energy cardio endurance tracks built around top-speed intervals.', 
     (SELECT id FROM lesson_types WHERE type = 'Indoor Spinning'),
-    (SELECT id FROM users WHERE username = 'bruno_t'),
+    4,
     datetime('now', '+5 days', 'start of day', '+19 hours'), 
     datetime('now', '+5 days', 'start of day', '+20 hours'),
     20, 'Cycling Studio', 'scheduled'),
 
-  -- ---------------------------------------------------------------------------
-  -- STRENGTH & CONDITIONING (Trainer: Miguel Silva - miguel_s, Pedro Gomes - pedro_g)
-  -- ---------------------------------------------------------------------------
-  ('group', 'Barbell Compound Power', 'Perfecting mechanics for compound movements: squats and deadlifts.', 
+  -- STRENGTH & CONDITIONING (Trainer: Miguel Pereira - ID 5)
+  (7, 'group', 'Barbell Compound Power', 'Perfecting mechanics for compound movements: squats and deadlifts.', 
     (SELECT id FROM lesson_types WHERE type = 'Strength & Conditioning'),
-    (SELECT id FROM users WHERE username = 'pedro_g'),
+    5,
     datetime('now', '+2 days', 'start of day', '+11 hours'), 
     datetime('now', '+2 days', 'start of day', '+12 hours'),
     12, 'Main Gym Floor', 'scheduled'),
 
-  ('group', 'Kettlebell Strength Circuit', 'Building lean mass using heavy kettlebell circuits.', 
+  (8, 'group', 'Kettlebell Strength Circuit', 'Building lean mass using heavy kettlebell circuits.', 
     (SELECT id FROM lesson_types WHERE type = 'Strength & Conditioning'),
-    (SELECT id FROM users WHERE username = 'miguel_s'),
+    5,
     datetime('now', '+4 days', 'start of day', '+15 hours'), 
     datetime('now', '+4 days', 'start of day', '+16 hours'),
     15, 'Functional Zone', 'scheduled'),
 
-  -- ---------------------------------------------------------------------------
-  -- PILATES REFORMER (Trainer: João Pereira - joao_p)
-  -- ---------------------------------------------------------------------------
-  ('group', 'Postural Alignment', 'Low-impact resistance training focusing on core mechanics and pelvis setup.', 
+  -- PILATES REFORMER (Trainer: Sofia Costa - ID 6)
+  (9, 'group', 'Postural Alignment', 'Low-impact resistance training focusing on core mechanics and pelvis setup.', 
     (SELECT id FROM lesson_types WHERE type = 'Pilates Reformer'),
-    (SELECT id FROM users WHERE username = 'joao_p'),
+    6,
     datetime('now', '+3 days', 'start of day', '+10 hours'), 
     datetime('now', '+3 days', 'start of day', '+11 hours'),
     8, 'Pilates Room', 'scheduled'),
 
-  ('group', 'Total-Body Stability', 'Deep muscle activation strategies to optimize total stability loops.', 
+  (10, 'group', 'Total-Body Stability', 'Deep muscle activation strategies to optimize total stability loops.', 
     (SELECT id FROM lesson_types WHERE type = 'Pilates Reformer'),
-    (SELECT id FROM users WHERE username = 'joao_p'),
+    6,
     datetime('now', '+6 days', 'start of day', '+16 hours'), 
     datetime('now', '+6 days', 'start of day', '+17 hours'),
     8, 'Pilates Room', 'scheduled'),
 
-  -- ---------------------------------------------------------------------------
-  -- KICKBOXING BASICS (Trainer: Ricardo Rocha - ricardo_r)
-  -- ---------------------------------------------------------------------------
-  ('group', 'Striking & Footwork 101', 'Cardio workout targeting proper punching, kicking, and movement loops.', 
+  -- KICKBOXING BASICS (Trainer: Ana Silva - ID 3)
+  (11, 'group', 'Striking & Footwork 101', 'Cardio workout targeting proper punching, kicking, and movement loops.', 
     (SELECT id FROM lesson_types WHERE type = 'Kickboxing Basics'),
-    (SELECT id FROM users WHERE username = 'ricardo_r'),
+    3,
     datetime('now', '+2 days', 'start of day', '+18 hours'), 
     datetime('now', '+2 days', 'start of day', '+19 hours'),
     12, 'Combat Ring Zone', 'scheduled'),
 
-  ('group', 'Agility & Coordination Drills', 'High-tempo combos that push stamina boundaries and upper endurance.', 
+  (12, 'group', 'Agility & Coordination Drills', 'High-tempo combos that push stamina boundaries and upper endurance.', 
     (SELECT id FROM lesson_types WHERE type = 'Kickboxing Basics'),
-    (SELECT id FROM users WHERE username = 'ricardo_r'),
+    3,
     datetime('now', '+5 days', 'start of day', '+12 hours'), 
     datetime('now', '+5 days', 'start of day', '+13 hours'),
-    12, 'Combat Ring Zone', 'scheduled');
+    12, 'Combat Ring Zone', 'scheduled'),
     
-
--- Group lesson (past). We'll enroll while "scheduled" then mark it "completed"
--- so it satisfies both enrollment + review triggers.
-INSERT INTO lessons (kind, title, description, type_id, trainer_id, starts_at, ends_at, capacity, location, status)
-VALUES
-  ('group', 'Pilates Core', 'Core strength and posture.', 
-    (SELECT id FROM lesson_types WHERE type = 'Pilates Reformer'), -- Matches text exactly
-    (SELECT id FROM users WHERE username = 'ana_t'),
+  -- Group lesson (past) for completed / review (Trainer: Ana Silva - ID 3)
+  (13, 'group', 'Pilates Core', 'Core strength and posture.', 
+    (SELECT id FROM lesson_types WHERE type = 'Pilates Reformer'),
+    3,
     datetime('now', '-2 days', 'start of day', '+17 hours'), 
     datetime('now', '-2 days', 'start of day', '+18 hours'),
-    12, 'Studio A', 'scheduled');
+    12, 'Studio A', 'scheduled'),
 
--- Scheduled private lessons (future) to allow PT bookings
-INSERT INTO lessons (kind, title, description, type_id, trainer_id, starts_at, ends_at, capacity, location, status)
-VALUES
-  ('private', 'PT Session', '1-on-1 coaching session.', 
-    (SELECT id FROM lesson_types WHERE type = 'Strength & Conditioning'), -- Matches text exactly
-    (SELECT id FROM users WHERE username = 'bruno_t'),
+  -- Scheduled private lesson (future) for PT booking (Trainer: Bruno Santos - ID 4)
+  (14, 'private', 'PT Session', '1-on-1 coaching session.', 
+    (SELECT id FROM lesson_types WHERE type = 'Strength & Conditioning'),
+    4,
     datetime('now', '+3 days', 'start of day', '+11 hours'), 
     datetime('now', '+3 days', 'start of day', '+12 hours'),
     NULL, 'PT Room', 'scheduled');
 
 -- ---------------------------------------------------------------------------
--- CLASS ENROLLMENTS (group only, scheduled only, capacity enforced)
+-- CLASS ENROLLMENTS
 -- ---------------------------------------------------------------------------
 
--- Enroll members into the scheduled group lessons
 INSERT INTO class_enrollments (lesson_id, member_id)
 VALUES
-  ((SELECT id FROM lessons WHERE title = 'Morning Yoga' AND status = 'scheduled'),
-   (SELECT id FROM users WHERE username = 'carla_m')),
-  ((SELECT id FROM lessons WHERE title = 'Morning Yoga' AND status = 'scheduled'),
-   (SELECT id FROM users WHERE username = 'diogo_m')),
-  ((SELECT id FROM lessons WHERE title = 'HIIT Blast' AND status = 'scheduled'),
-   (SELECT id FROM users WHERE username = 'eva_m'));
+  ((SELECT id FROM lessons WHERE title = 'Morning Yoga' AND status = 'scheduled'), 7),
+  ((SELECT id FROM lessons WHERE title = 'Morning Yoga' AND status = 'scheduled'), 8),
+  ((SELECT id FROM lessons WHERE title = 'HIIT Blast' AND status = 'scheduled'), 9),
+  ((SELECT id FROM lessons WHERE title = 'Pilates Core' AND status = 'scheduled'), 7);
 
--- Enroll a member into the past lesson (still scheduled at this point)
-INSERT INTO class_enrollments (lesson_id, member_id)
-VALUES
-  ((SELECT id FROM lessons WHERE title = 'Pilates Core' AND status = 'scheduled'),
-   (SELECT id FROM users WHERE username = 'carla_m'));
-
--- Mark the lesson as completed (now reviews are allowed)
+-- Mark the past lesson as completed
 UPDATE lessons
 SET status = 'completed'
 WHERE title = 'Pilates Core';
+
 -- ---------------------------------------------------------------------------
--- REVIEWS (only for completed group lessons, requires attendance)
+-- REVIEWS
 -- ---------------------------------------------------------------------------
 
 INSERT INTO reviews (lesson_id, member_id, rating, text)
 VALUES
-  ((SELECT id FROM lessons WHERE title = 'Pilates Core' AND status = 'completed'),
-   (SELECT id FROM users WHERE username = 'carla_m'),
-   5,
-   'Great session, felt amazing afterwards!');
+  ((SELECT id FROM lessons WHERE title = 'Pilates Core' AND status = 'completed'), 7, 5, 'Great session, felt amazing afterwards!');
 
 -- ---------------------------------------------------------------------------
--- PT BOOKINGS (only for scheduled private lessons)
+-- PT BOOKINGS
 -- ---------------------------------------------------------------------------
 
 INSERT INTO pt_bookings (lesson_id, member_id)
 VALUES
-  ((SELECT id FROM lessons WHERE kind = 'private' AND status = 'scheduled' LIMIT 1),
-   (SELECT id FROM users WHERE username = 'diogo_m'));
+  ((SELECT id FROM lessons WHERE kind = 'private' AND status = 'scheduled' LIMIT 1), 8);
 
 -- ---------------------------------------------------------------------------
 -- EQUIPMENT (types + items)
@@ -322,12 +255,12 @@ VALUES
 INSERT INTO equipment_items (equipment_type_id, zone_id, status, purchased_at)
 VALUES
   ((SELECT id FROM equipment_types WHERE name='Treadmill'),     (SELECT id FROM zones WHERE code='cardio'),       'available',   datetime('now','-200 day')),
-  ((SELECT id FROM equipment_types WHERE name='Treadmill'),     (SELECT id FROM zones WHERE code='cardio'),       'reserved', datetime('now','-180 day')),
+  ((SELECT id FROM equipment_types WHERE name='Treadmill'),     (SELECT id FROM zones WHERE code='cardio'),       'reserved',    datetime('now','-180 day')),
   ((SELECT id FROM equipment_types WHERE name='Exercise Bike'), (SELECT id FROM zones WHERE code='cardio'),       'available',   datetime('now','-150 day')),
   ((SELECT id FROM equipment_types WHERE name='Bench'),         (SELECT id FROM zones WHERE code='free_weights'), 'available',   datetime('now','-100 day')),
   ((SELECT id FROM equipment_types WHERE name='Bench'),         (SELECT id FROM zones WHERE code='free_weights'), 'broken',      datetime('now','-90 day'));
 
--- Link equipment types needed for a lesson (example)
+-- Link equipment types needed for a lesson
 INSERT INTO lesson_equipment (lesson_id, equipment_type_id, duration_minutes, quantity_needed)
 VALUES
   ((SELECT id FROM lessons WHERE title='HIIT Blast' AND status='scheduled'),
@@ -335,7 +268,7 @@ VALUES
    30, 4);
 
 -- ---------------------------------------------------------------------------
--- EQUIPMENT RESERVATIONS (future, no overlap)
+-- EQUIPMENT RESERVATIONS
 -- ---------------------------------------------------------------------------
 
 INSERT INTO equipment_reservations (item_id, member_id, starts_at, ends_at)
@@ -345,10 +278,9 @@ VALUES
     JOIN equipment_types et ON et.id = ei.equipment_type_id
     WHERE et.name='Bench' AND ei.status='available'
     LIMIT 1),
-   (SELECT id FROM users WHERE username='diogo_m'),
+   8,
    datetime('now','+1 day','12:00:00'), datetime('now','+1 day','12:30:00'));
 
--- Trainer can also reserve equipment (as per your rule)
 INSERT INTO equipment_reservations (item_id, member_id, starts_at, ends_at)
 VALUES
   ((SELECT ei.id
@@ -356,29 +288,21 @@ VALUES
     JOIN equipment_types et ON et.id = ei.equipment_type_id
     WHERE et.name='Treadmill' AND ei.status='available'
     LIMIT 1),
-   (SELECT id FROM users WHERE username='ana_t'),
+   3,
    datetime('now','+1 day','13:00:00'), datetime('now','+1 day','13:30:00'));
 
 -- ---------------------------------------------------------------------------
--- ARTICLES + COMMENTS (optional content feature)
+-- ARTICLES + COMMENTS
 -- ---------------------------------------------------------------------------
 
 INSERT INTO articles (title, text, author_id)
 VALUES
-  ('Welcome to the Gym', 'We are excited to have you here!', (SELECT id FROM users WHERE username='admin1')),
-  ('New Class Schedule', 'Check out the new classes added this week.', (SELECT id FROM users WHERE username='admin1'));
+  ('Welcome to the Gym', 'We are excited to have you here!', 1),
+  ('New Class Schedule', 'Check out the new classes added this week.', 1);
 
 INSERT INTO comments (article_id, member_id, text)
 VALUES
-  ((SELECT id FROM articles WHERE title='Welcome to the Gym'),
-   (SELECT id FROM users WHERE username='carla_m'),
-   'Happy to be a member!'),
-  ((SELECT id FROM articles WHERE title='New Class Schedule'),
-   (SELECT id FROM users WHERE username='eva_m'),
-   'Can you add more morning classes?');
+  ((SELECT id FROM articles WHERE title='Welcome to the Gym'), 7, 'Happy to be a member!'),
+  ((SELECT id FROM articles WHERE title='New Class Schedule'), 9, 'Can you add more morning classes?');
 
 COMMIT;
-
-
-BEGIN TRANSACTION;
-
