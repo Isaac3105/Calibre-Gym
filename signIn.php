@@ -6,23 +6,9 @@ if (isset($_SESSION["user_id"])) {
     exit();
 }
 
-?>
+require_once __DIR__ . '/templates/common.tpl.php';
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="stylesheet" href="./css/reset.css">
-    <link rel="stylesheet" href="./css/base.css">
-    <link rel="stylesheet" href="./css/components.css">
-    <link rel="stylesheet" href="./css/pages/signIn.css">
-    <link rel="stylesheet" href="./css/responsive.css">
-
-    <script src="./js/components.js" defer></script>
-    
-    <title>Calibre Gymnasium</title>
-
+drawHtmlHead('Calibre Gymnasium', ['css/pages/signIn.css'], 'en', static function (): void { ?>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const roleSelect = document.getElementById('roles');
@@ -35,14 +21,13 @@ if (isset($_SESSION["user_id"])) {
                     trainerFields.style.display = 'none';
                 }
             });
-            
+
             roleSelect.dispatchEvent(new Event('change'));
         });
     </script>
-</head>
-
-<body>
-    <c-header></c-header>
+<?php });
+drawPageStart('', '', '');
+?>
 
     <main id="signin-main">
         <h1> Sign Up </h1>
@@ -78,7 +63,7 @@ if (isset($_SESSION["user_id"])) {
                         <option value="admin">Admin</option>
                     </select>
                 </div>
-                
+
                 <div id="trainer-fields" style="display: none;">
                     <div class="form-group">
                         <label for="bio">Bio</label>
@@ -106,10 +91,11 @@ if (isset($_SESSION["user_id"])) {
             </form>
             <p id="link-log-in">Already have an account? <a href="logIn.php">Log In!</a></p>
         </section>
-        
+
     </main>
 
-    <c-footer> </c-footer>
+<?php
+drawPageEnd(static function (): void { ?>
     <script type="module">
         import { REGEX } from './js/validationRegex.js';
         import { setupValidation } from './js/formValidation.js';
@@ -121,5 +107,4 @@ if (isset($_SESSION["user_id"])) {
             { id: 'phone', regex: REGEX.PHONE, message: 'Please enter a valid phone number.' }
         ]);
     </script>
-</body>
-</html>
+<?php });

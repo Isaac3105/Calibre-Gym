@@ -4,6 +4,7 @@
     require_once(__DIR__ . '/api/dbConnection.php');
     require_once(__DIR__ . '/api/user.php');
     require_once(__DIR__ . '/includes/config.php');
+    require_once(__DIR__ . '/templates/common.tpl.php');
     
     session_start();
     
@@ -32,27 +33,11 @@
         ORDER BY u.name ASC
     ');
     $users = $stmt->fetchAll();
-    
+
+    drawHtmlHead('Calibre Gymnasium - Users', ['css/pages/userOverview.css']);
+    drawPageStart('', $profilePicture, $userRole);
 ?>
 
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <link rel="stylesheet" href="./css/reset.css">
-        <link rel="stylesheet" href="./css/base.css">
-        <link rel="stylesheet" href="./css/components.css">
-        <link rel="stylesheet" href="./css/pages/userOverview.css">
-        <link rel="stylesheet" href="./css/responsive.css">
-
-        <script src="./js/components.js" defer></script>
-        
-        <title>Calibre Gymnasium - Users</title>
-    </head>
-
-    <body>
-        <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
         <main id="users-list-main">
             <h1>Users</h1>
 
@@ -98,8 +83,9 @@
                 <?php endforeach; ?>
             </section>
         </main>
-        <c-footer></c-footer>
 
+<?php
+drawPageEnd(static function (): void { ?>
         <script>
             const searchBar = document.getElementById("user-search");
             const results = document.getElementById("users-list");
@@ -118,11 +104,11 @@
                                 const userCard = document.createElement("article");
                                 userCard.className = "user-overview-card";
                                 userCard.onclick = () => window.location.href = `profile.php?id=${us.id}`;
-                                
+
                                 const roleCapitalized = us.role.charAt(0).toUpperCase() + us.role.slice(1);
                                 const planHtml = us.role === 'member' ? `<p><strong>Plan:</strong> ${us.plan_name || 'None'}</p>` : '';
                                 const statusText = parseInt(us.active) ? 'Active' : 'Inactive';
-                                
+
                                 let actionsHtml = '';
                                 if (us.role !== 'admin') {
                                     actionsHtml += `
@@ -131,7 +117,7 @@
                                             <button type="submit" class="button2">Elevate to Admin</button>
                                         </form>`;
                                 }
-                                
+
                                 actionsHtml += `
                                     <form action="php/${parseInt(us.active) ? 'deactivate' : 'activate'}_user_action.php" method="POST" onclick="event.stopPropagation();">
                                         <input type="hidden" name="user_id" value="${us.id}">
@@ -160,8 +146,7 @@
                         })
                         .catch(error => console.error("Error searching for users:", error));
                 }, 300)
-                
+
             });
         </script>
-    </body>
-</html>
+<?php });

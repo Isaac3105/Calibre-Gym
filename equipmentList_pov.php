@@ -76,7 +76,7 @@ $viewer = [
   'plan_info' => $planInfo,
 ];
 
-drawHtmlHead('Equipment List', $profilePicture);
+drawHtmlHead('Equipment List', ['css/pages/equipment.css']);
 drawPageStart('equip-body', $profilePicture, $userRole);
 drawEquipmentList($zones, $viewer, $currentReservations, $myReservations);
 drawPageEnd();

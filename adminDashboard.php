@@ -5,6 +5,7 @@ require_once(__DIR__ . '/api/dbConnection.php');
 require_once(__DIR__ . '/api/user.php');
 require_once(__DIR__ . '/api/request.php');
 require_once(__DIR__ . '/includes/config.php');
+require_once(__DIR__ . '/templates/common.tpl.php');
 
 session_start();
 
@@ -32,25 +33,9 @@ $profilePicture = !empty($user['photo_path'])
 
 $pendingRequests = getPendingRequests($db);
 
+drawHtmlHead('Admin Dashboard', ['css/pages/adminDashboard.css']);
+drawPageStart('', $profilePicture, $user['role'] ?? '');
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="./css/reset.css">
-  <link rel="stylesheet" href="./css/base.css">
-  <link rel="stylesheet" href="./css/components.css" />
-  <link rel="stylesheet" href="./css/pages/adminDashboard.css" />
-  <link rel="stylesheet" href="./css/responsive.css" />
-  <script src="./js/components.js" defer></script>
-  <title>Admin Dashboard</title>
-</head>
-
-<body>
-  <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$user['role']?>"></c-header>
 
   <main id="admin-dashboard-main">
     <h1>Dashboard</h1>
@@ -104,8 +89,5 @@ $pendingRequests = getPendingRequests($db);
         </div>
     </section>
   </main>
-  
-  <c-footer></c-footer>
-</body>
 
-</html>
+<?php drawPageEnd(); ?>

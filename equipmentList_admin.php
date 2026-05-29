@@ -40,7 +40,7 @@ foreach ($zones as $i => $zone) {
 
 $currentReservations = EquipmentRepository::getCurrentReservationsByItem($db, null);
 
-drawHtmlHead('Equipment List', $profilePicture);
+drawHtmlHead('Equipment List', ['css/pages/equipment.css']);
 drawPageStart('equip-body', $profilePicture, $userRole);
 drawEquipmentList($zones, $currentReservations);
 drawPageEnd();

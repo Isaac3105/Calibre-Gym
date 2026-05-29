@@ -6,6 +6,7 @@
     require_once(__DIR__ . '/api/trainer.php');
     require_once(__DIR__ . '/api/member.php');
     require_once(__DIR__ . '/includes/config.php');
+    require_once(__DIR__ . '/templates/common.tpl.php');
 
     function lessonRenderStars(int $rating): string
     {
@@ -118,23 +119,7 @@
     $showReviewsSection = $lesson !== null
         && ($lesson['kind'] ?? '') === 'group'
         && (($lesson['status'] ?? '') === 'completed' || count($lessonReviews) > 0);
-?>
-
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <link rel="stylesheet" href="./css/reset.css">
-        <link rel="stylesheet" href="./css/base.css">
-        <link rel="stylesheet" href="./css/components.css">
-        <link rel="stylesheet" href="./css/pages/lesson.css">
-        <link rel="stylesheet" href="./css/responsive.css">
-
-        <script src="./js/components.js" defer></script>
-
-        <title>Lesson</title>
-        
+    drawHtmlHead('Lesson', ['css/pages/lesson.css'], 'en', static function (): void { ?>
         <script>
             document.addEventListener("DOMContentLoaded", () => {
                 const popUp = document.getElementById("enroll-popup");
@@ -285,11 +270,9 @@
                 }
             });
         </script>
-
-    </head>
-    <body>
-
-        <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
+    <?php });
+    drawPageStart('', $profilePicture, $userRole);
+?>
 
         <main id="lesson-main">
             <c-back-button onclick="window.history.back();"></c-back-button>
@@ -585,7 +568,4 @@
             </div>
         </main>
 
-        <c-footer></c-footer>
-        
-    </body>
-</html>
+<?php drawPageEnd(); ?>

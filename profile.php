@@ -3,6 +3,7 @@
     require_once(__DIR__ . '/api/user.php');
     require_once(__DIR__ . '/includes/config.php');
     require_once(__DIR__ . '/api/lesson.php');
+    require_once(__DIR__ . '/templates/common.tpl.php');
     
     session_start();
 
@@ -59,30 +60,15 @@
         $plansStmt->execute();
         $allPlans = $plansStmt->fetchAll();
     }
-?>
 
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="./css/reset.css">
-  <link rel="stylesheet" href="./css/base.css">
-  <link rel="stylesheet" href="./css/components.css" />
-  <link rel="stylesheet" href="css/pages/profile.css" />
-  <link rel="stylesheet" href="./css/pages/groupCalendar.css">
-  <link rel="stylesheet" href="./css/responsive.css" />
-  <script src="./js/components.js" defer></script>
-  <title>Profile</title>
-
-    <script>
+    drawHtmlHead('Profile', ['css/pages/profile.css', 'css/pages/groupCalendar.css'], 'en', function () use ($permission): void { ?>
+  <script>
       document.addEventListener("DOMContentLoaded", () => {
         const editButton = document.getElementById("edit-profile-button");
         const cancelButton = document.getElementById("cancel-pop-up");
         const popUp = document.getElementById("edit-pop-up");
-      
+
+        if (editButton && cancelButton && popUp) {
         editButton.addEventListener('click', () => {
           popUp.showModal();
         });
@@ -100,25 +86,28 @@
         <?php if (isset($_GET['error']) && ($_GET['error'] === 'email_taken' || $_GET['error'] === 'username_taken')): ?>
         popUp.showModal();
         <?php endif; ?>
+        }
 
         <?php if ($permission): ?>
         const userPhoto = document.getElementById("user-photo");
         const profilePhotoInput = document.getElementById("profile_photo");
 
+        if (userPhoto && profilePhotoInput) {
         userPhoto.style.cursor = 'pointer';
         userPhoto.title = 'Click to update profile photo';
-        
+
         userPhoto.addEventListener('click', () => {
           profilePhotoInput.click();
-          popUp.showModal();
+          const dialog = document.getElementById("edit-pop-up");
+          if (dialog) dialog.showModal();
         });
+        }
         <?php endif; ?>
       });
     </script>
-</head>
-
-<body>
-  <c-header profilePhoto="<?=$loggedInProfilePicture?>" userRole="<?=$loggedInUser['role']?>"></c-header>
+<?php });
+    drawPageStart('', $loggedInProfilePicture, $loggedInUser['role']);
+?>
 
   <main id="profile-main">
     <h1>Profile</h1>
@@ -263,8 +252,9 @@
       <?php endif; ?>
     </section>
   </main>
-  
-  <c-footer></c-footer>
+
+<?php
+drawPageEnd(static function (): void { ?>
   <script type="module">
       import { REGEX } from './js/validationRegex.js';
       import { setupValidation } from './js/formValidation.js';
@@ -276,6 +266,4 @@
           { id: 'phone', regex: REGEX.PHONE, message: 'Please enter a valid phone number.' }
       ]);
   </script>
-</body>
-
-</html>
+<?php });

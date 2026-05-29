@@ -1,30 +1,15 @@
 <?php
 session_start();
-if (isset($_SESSION["user_id"])) {    
+if (isset($_SESSION["user_id"])) {
     header('Location: ./index.php');
     exit();
 }
 
+require_once __DIR__ . '/templates/common.tpl.php';
+
+drawHtmlHead('Calibre Gymnasium', ['css/pages/logIn.css']);
+drawPageStart('', '', '');
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="stylesheet" href="./css/reset.css">
-    <link rel="stylesheet" href="./css/base.css">
-    <link rel="stylesheet" href="./css/components.css">
-    <link rel="stylesheet" href="./css/pages/logIn.css">
-    <link rel="stylesheet" href="./css/responsive.css">
-
-    <script src="./js/components.js" defer></script>
-    
-    <title>Calibre Gymnasium</title>
-</head>
-
-<body>
-    <c-header></c-header>
 
     <main id="login-main">
         <h1> Login </h1>
@@ -36,7 +21,7 @@ if (isset($_SESSION["user_id"])) {
                 <?php elseif (isset($_GET['error']) && $_GET['error'] == 2): ?>
                     <div class="error-message">Your account in under review. Please try again later.</div>
                 <?php endif; ?>
-                
+
                 <div class="form-group">
                     <label for="username">Username</label>
                     <input type="text" id="username" name="username" placeholder="Enter your username" required>
@@ -49,10 +34,11 @@ if (isset($_SESSION["user_id"])) {
             </form>
             <p id="link-sign-up">Don't have an account yet? <a href="signIn.php">Sign Up!</a></p>
         </section>
-        
+
     </main>
 
-    <c-footer> </c-footer>
+<?php
+drawPageEnd(static function (): void { ?>
     <script type="module">
         import { REGEX } from './js/validationRegex.js';
         import { setupValidation } from './js/formValidation.js';
@@ -61,5 +47,4 @@ if (isset($_SESSION["user_id"])) {
             { id: 'username', regex: REGEX.USERNAME, message: 'Username must be 3-16 characters and contain only letters, numbers, and underscores.' }
         ]);
     </script>
-</body>
-</html>
+<?php });

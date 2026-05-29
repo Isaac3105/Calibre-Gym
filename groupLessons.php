@@ -3,6 +3,7 @@
     require_once(__DIR__ . '/api/user.php');
     require_once(__DIR__ . '/includes/config.php');
     require_once(__DIR__ . '/api/lesson.php');
+    require_once(__DIR__ . '/templates/common.tpl.php');
     
     session_start();
 
@@ -22,25 +23,10 @@
     }
 ?>
 
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <link rel="stylesheet" href="./css/reset.css">
-        <link rel="stylesheet" href="./css/base.css">
-        <link rel="stylesheet" href="./css/components.css">
-        <link rel="stylesheet" href="./css/pages/groupLessons.css">
-        <link rel="stylesheet" href="./css/responsive.css">
-
-        <script src="./js/components.js" defer></script>
-
-        <title>Classes - Calibre Gymnasium</title>
-
-    </head>
-    <body>
-
-        <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
+<?php
+drawHtmlHead('Classes - Calibre Gymnasium', ['css/pages/groupLessons.css']);
+drawPageStart('', $profilePicture, $userRole);
+?>
 
         <main id="grouplessons-main">
             <c-back-button onclick="window.history.back();"></c-back-button>
@@ -74,9 +60,4 @@
             </section>
         </main>
 
-    <c-footer></c-footer>
-
-        
-    </body>
-    
-</html>
+<?php drawPageEnd(); ?>

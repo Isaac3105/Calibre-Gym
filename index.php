@@ -2,7 +2,8 @@
     require_once(__DIR__ . '/api/dbConnection.php');
     require_once(__DIR__ . '/api/user.php');
     require_once(__DIR__ . '/includes/config.php');
-    
+    require_once(__DIR__ . '/templates/common.tpl.php');
+
     session_start();
 
     $db = getDatabaseConnection();    
@@ -15,24 +16,8 @@
         $profilePicture = !empty($user["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($user["photo_path"], '/') : "./images/profilePlaceholder.png";
         $userRole = $user["role"] ?? "";
     }
-    
-?>
 
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="stylesheet" href="./css/reset.css">
-    <link rel="stylesheet" href="./css/base.css">
-    <link rel="stylesheet" href="./css/components.css">
-    <link rel="stylesheet" href="./css/pages/homepage.css">
-    <link rel="stylesheet" href="./css/responsive.css">
-
-    <script src="./js/components.js" defer></script>
-
-    <title>Calibre Gymnasium</title>
+    drawHtmlHead('Calibre Gymnasium', ['css/pages/homepage.css'], 'en', static function (): void { ?>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
         const popUp = document.getElementById("plan-pop-up");
@@ -67,10 +52,9 @@
         });
     });
     </script>
-</head>
-
-<body>
-    <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
+<?php });
+drawPageStart('', $profilePicture, $userRole);
+?>
 
     <main class="homepage-main">
 
@@ -205,6 +189,4 @@
         
     </main>
 
-    <c-footer> </c-footer>
-</body>
-</html>
+<?php drawPageEnd(); ?>

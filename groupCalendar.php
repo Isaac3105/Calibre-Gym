@@ -2,8 +2,8 @@
     require_once(__DIR__ . '/api/dbConnection.php');
     require_once(__DIR__ . '/api/user.php');
     require_once(__DIR__ . '/api/lesson.php');
-    
-    session_start();
+    require_once(__DIR__ . '/includes/config.php');
+    require_once(__DIR__ . '/templates/common.tpl.php');
 
     $db = getDatabaseConnection();
 
@@ -14,7 +14,9 @@
         $userId = (int)$_SESSION['user_id'];
         $user = getUserById($db, $userId);
         if (is_array($user)) {
-            $profilePicture = $user['photo_path'] ?? './images/profilePlaceholder.png';
+            $profilePicture = !empty($user['photo_path'])
+                ? USER_PHOTOS_WEB_DIR . ltrim((string)$user['photo_path'], '/')
+                : './images/profilePlaceholder.png';
             $userRole = $user['role'] ?? '';
         }
     }
@@ -38,23 +40,40 @@
     $nextWeekObj = clone $currentDateTime;
     $nextWeekObj->modify('+7 days');
     $nextWeekDateString = $nextWeekObj->format('Y-m-d');
-?>
 
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <link rel="stylesheet" href="./css/reset.css">
-        <link rel="stylesheet" href="./css/base.css">
-        <link rel="stylesheet" href="./css/components.css">
-        <link rel="stylesheet" href="./css/pages/groupCalendar.css">
-        <link rel="stylesheet" href="./css/responsive.css">
+    $selectedTrainerId = isset($_GET['trainer_id']) ? $_GET['trainer_id'] : '';
+    $selectedType = isset($_GET['type']) ? $_GET['type'] : 'All';
 
-        <script src="./js/components.js" defer></script>
+    if ($selectedTrainerId !== '') {
+        if ($selectedType !== 'All') {
+            $stmt = getGroupLessonsByFilterAndTrainer($db, $selectedType, 'group', $date, $selectedTrainerId);
+        } else {
+            $stmt = getGroupLessonsByTrainerInWeek($db, $selectedTrainerId, $date);
+        }
+    } else {
+        if ($selectedType !== 'All') {
+            $stmt = getGroupLessonsByTypeByKindInWeek($db, $selectedType, 'group', $date);
+        } else {
+            $stmt = getGroupLessonsInWeek($db, $date);
+        }
+    }
 
-        <title>Calendar</title>
+    $trainerStmt = getTrainersWithLessonsInWeek($db, $date);
+    $trainers = $trainerStmt->fetchAll(PDO::FETCH_ASSOC);
 
+    $jsonData = json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
+
+    $popupInfo = '';
+    if (isset($_SESSION['scheduleError'])) {
+        $popupInfo = $_SESSION['scheduleError'];
+        unset($_SESSION['scheduleError']);
+    }
+    if (isset($_SESSION['scheduleSuccess'])) {
+        $popupInfo = $_SESSION['scheduleSuccess'];
+        unset($_SESSION['scheduleSuccess']);
+    }
+
+    drawHtmlHead('Calendar', ['css/pages/groupCalendar.css'], 'en', function () use ($prevWeekDateString, $nextWeekDateString): void { ?>
         <script>
             document.addEventListener("DOMContentLoaded", () => {
                 const popUp = document.getElementById("create-class-popup");
@@ -116,56 +135,20 @@
 
                 if (leftArrow) {
                     leftArrow.addEventListener('click', () => {
-                        changeCalendarWeek("<?= $prevWeekDateString ?>");
+                        changeCalendarWeek("<?= htmlspecialchars($prevWeekDateString, ENT_QUOTES, 'UTF-8') ?>");
                     });
                 }
 
                 if (rightArrow) {
                     rightArrow.addEventListener('click', () => {
-                        changeCalendarWeek("<?= $nextWeekDateString ?>");
+                        changeCalendarWeek("<?= htmlspecialchars($nextWeekDateString, ENT_QUOTES, 'UTF-8') ?>");
                     });
                 }
             });
         </script>
-
-    </head>
-    <body>
-        
-        <?php
-            $selectedTrainerId = isset($_GET['trainer_id']) ? $_GET['trainer_id'] : '';
-            $selectedType = isset($_GET['type']) ? $_GET['type'] : 'All';
-
-            if ($selectedTrainerId !== '') {
-                if ($selectedType !== 'All') {
-                    $stmt = getGroupLessonsByFilterAndTrainer($db, $selectedType, 'group', $date, $selectedTrainerId);
-                } else {
-                    $stmt = getGroupLessonsByTrainerInWeek($db, $selectedTrainerId, $date);
-                }
-            } else {
-                if ($selectedType !== 'All') {
-                    $stmt = getGroupLessonsByTypeByKindInWeek($db, $selectedType, 'group', $date);
-                } else {
-                    $stmt = getGroupLessonsInWeek($db, $date);
-                }
-            }
-
-            $trainerStmt = getTrainersWithLessonsInWeek($db, $date);
-            $trainers = $trainerStmt->fetchAll(PDO::FETCH_ASSOC);
-
-            $jsonData = json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
-
-            $popupInfo = '';
-            if (isset($_SESSION['scheduleError'])) {
-                $popupInfo = $_SESSION['scheduleError'];
-                unset($_SESSION['scheduleError']);
-            }
-            if (isset($_SESSION['scheduleSuccess'])) {
-                $popupInfo = $_SESSION['scheduleSuccess'];
-                unset($_SESSION['scheduleSuccess']);
-            }
-        ?>
-
-        <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
+    <?php });
+    drawPageStart('', $profilePicture, $userRole);
+?>
 
         <main id="groupcalendar-main">
             <c-back-button onclick="window.history.back();"></c-back-button>
@@ -306,6 +289,4 @@
             ?>
         </main>
 
-        <c-footer></c-footer>
-    </body>
-</html>
+<?php drawPageEnd(); ?>

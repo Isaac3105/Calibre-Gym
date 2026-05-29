@@ -2,7 +2,8 @@
     require_once(__DIR__ . '/api/dbConnection.php');
     require_once(__DIR__ . '/api/user.php');
     require_once(__DIR__ . '/includes/config.php');
-    
+    require_once(__DIR__ . '/templates/common.tpl.php');
+
     session_start();
     
     $user;
@@ -15,23 +16,10 @@
         $profilePicture = !empty($user["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($user["photo_path"], '/') : "./images/profilePlaceholder.png";
         $userRole = $user["role"] ?? "";
     }
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="stylesheet" href="./css/reset.css">
-    <link rel="stylesheet" href="./css/base.css">
-    <link rel="stylesheet" href="./css/components.css">
-    <link rel="stylesheet" href="./css/pages/aboutUs.css">
-    <link rel="stylesheet" href="./css/responsive.css">
 
-    <script src="./js/components.js" defer></script>
-    <title>About Us - Calibre Gymnasium</title>
-</head>
-<body>
-    <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
+    drawHtmlHead('About Us - Calibre Gymnasium', ['css/pages/aboutUs.css']);
+    drawPageStart('', $profilePicture, $userRole);
+?>
 
     <main id="about-us-main">
         <section class="hero-section">
@@ -102,6 +90,4 @@
 
     </main>
 
-    <c-footer></c-footer>
-</body>
-</html>
+<?php drawPageEnd(); ?>
