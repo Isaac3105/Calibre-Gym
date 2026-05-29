@@ -1,6 +1,6 @@
 /* Header Component */
 
-c-header header {
+c-header nav {
     background: linear-gradient(180deg, color-mix(in srgb, var(--card-bg) 92%, transparent) 0%, color-mix(in srgb, var(--card-bg-dim) 92%, transparent) 100%);
     padding: 1rem 5%;
     display: flex;
@@ -17,17 +17,17 @@ c-header header {
     box-shadow: var(--shadow-card);
 }
 
-header a:hover {
+nav a:hover {
     color: var(--accent);
 }
 
-header #plan {
+nav #plan {
     padding: 0.5em;
     border-radius: 6px;
     background: linear-gradient(120deg, var(--accent-dim), var(--border-accent), var(--accent-dim));
 }
 
-header a {
+nav a {
     color: var(--text-main);
     text-decoration: none;
     font-weight: 500;
@@ -37,7 +37,7 @@ header a {
     transition: color 0.3s;
 }
 
-header img {
+nav img {
     width: 4em;
     border-radius: 50%;
 }
