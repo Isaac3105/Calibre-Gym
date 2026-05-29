@@ -195,7 +195,7 @@ class Header extends HTMLElement {
               <div id="user-dropdown" class="user-dropdown hidden">
                 <a href="./profile.php" class="dropdown-item">View Profile</a>
                 ${adminOption}
-                <a href="./php/logout_action.php" class="dropdown-item">Logout</a>
+                <a href="./actions/logout_action.php" class="dropdown-item">Logout</a>
               </div>
             </div>
         </nav>

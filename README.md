@@ -1,11 +1,19 @@
 # ltw13g06
 
+## Project layout (Chinook-style)
+
+- **`templates/`** — View layer: `common.tpl.php` (document shell: `drawHtmlHead`, `drawPageStart`, `drawPageEnd`) plus one `*.tpl.php` per screen with a `draw…()` function (same idea as Chinook’s `drawHeader` / page templates).
+- **`actions/`** — POST-only handlers (login, signup, enroll, admin actions, etc.), equivalent to Chinook’s `actions/` folder (formerly `php/`).
+- **Entry scripts** — `*.php` in the project root orchestrate session/DB logic, then call the appropriate `draw…()` from a template.
+
+Pages are kept at the repository root so existing relative URLs (`./css/…`, `./api/…`) continue to work without a `pages/` subfolder migration.
+
 ## Pages and proposed navigation process
 
 **Pages:**
-- [Homepage](/index.html)
-- [Profile](/profile.html)
-- [Equipment](/equipmentList.html)
+- [Homepage](/index.php)
+- [Profile](/profile.php)
+- [Equipment](/equipmentList_pov.php)
 
 **Proposed navigation:**
 1. Start at Homepage and click "Train" at the page header to go to **Equipment** page

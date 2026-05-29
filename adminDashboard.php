@@ -6,6 +6,7 @@ require_once(__DIR__ . '/api/user.php');
 require_once(__DIR__ . '/api/request.php');
 require_once(__DIR__ . '/includes/config.php');
 require_once(__DIR__ . '/templates/common.tpl.php');
+require_once(__DIR__ . '/templates/adminDashboard.tpl.php');
 
 session_start();
 
@@ -37,57 +38,6 @@ drawHtmlHead('Admin Dashboard', ['css/pages/adminDashboard.css']);
 drawPageStart('', $profilePicture, $user['role'] ?? '');
 ?>
 
-  <main id="admin-dashboard-main">
-    <h1>Dashboard</h1>
-    
-    <section id="admin-dashboard-card">
-        <h2>Account Requests</h2>
-        <?php if (empty($pendingRequests)): ?>
-            <section id="no-requests">
-                <p>No pending requests at the moment.</p>
-            </section>
-        <?php else: ?>
-            <section id="requests-container">
-                <table id="requests-table">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Username</th>
-                            <th>Email</th>
-                            <th>Role</th>
-                            <th>Request Type</th>
-                            <th>Requested At</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($pendingRequests as $request): ?>
-                            <tr>
-                                <td><?= htmlspecialchars($request['name']) ?></td>
-                                <td><?= htmlspecialchars($request['username']) ?></td>
-                                <td><?= htmlspecialchars($request['email']) ?></td>
-                                <td><?= htmlspecialchars($request['role']) ?></td>
-                                <td><?= htmlspecialchars($request['request_type']) ?></td>
-                                <td><?= htmlspecialchars($request['requested_at']) ?></td>
-                                <td class="actions">
-                                    <form method="POST" action="./php/request_action.php" style="display: inline;">
-                                        <input type="hidden" name="request_id" value="<?= $request['id'] ?>">
-                                        <input type="hidden" name="user_id" value="<?= $request['user_id'] ?>">
-                                        <button type="submit" name="action" value="approve" class="btn-approve">✔</button>
-                                        <button type="submit" name="action" value="reject" class="btn-reject">✗</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </section>
-        <?php endif; ?>
-
-        <div id="dashboard-actions">
-            <c-button1 textvalue="Back to Profile" onclick="window.location.href='./profile.php';"></c-button1>
-        </div>
-    </section>
-  </main>
+<?php drawAdminDashboard($pendingRequests); ?>
 
 <?php drawPageEnd(); ?>

@@ -7,6 +7,13 @@ if (isset($_SESSION["user_id"])) {
 }
 
 require_once __DIR__ . '/templates/common.tpl.php';
+require_once __DIR__ . '/templates/signIn.tpl.php';
+
+$signInError = isset($_GET['error']) ? (int)$_GET['error'] : null;
+if ($signInError !== 1 && $signInError !== 2 && $signInError !== 3) {
+    $signInError = null;
+}
+$signInSuccess = isset($_GET['success']) && (string)$_GET['success'] === '1';
 
 drawHtmlHead('Calibre Gymnasium', ['css/pages/signIn.css'], 'en', static function (): void { ?>
     <script>
@@ -29,70 +36,7 @@ drawHtmlHead('Calibre Gymnasium', ['css/pages/signIn.css'], 'en', static functio
 drawPageStart('', '', '');
 ?>
 
-    <main id="signin-main">
-        <h1> Sign Up </h1>
-        <section id="signin-card">
-            <h2> Fill your credentials! </h2>
-            <form id="signin-forms" action="./php/signin_action.php" method="POST">
-                <?php if (isset($_GET['error']) && $_GET["error"] == 1): ?>
-                    <div class="error-message">Username or email already in use. Please try again.</div>
-                <?php elseif (isset($_GET['error']) && $_GET["error"] == 2): ?>
-                    <div class="error-message">Invalid role selected. Please try again.</div>
-                <?php elseif (isset($_GET['error']) && $_GET["error"] == 3): ?>
-                    <div class="error-message">Invalid format for username, email, or password. Please try again.</div>
-                <?php elseif (isset($_GET['success']) && $_GET["success"] == 1): ?>
-                    <div class="error-message">We have sent a request for your registration. Please wait until an admin can accept your application.</div>
-                <?php endif; ?>
-                <div class="form-group">
-                    <label for="name">Name</label>
-                    <input type="text" id="name" name="name" placeholder="Enter your full name" required>
-                </div>
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username" placeholder="Enter your username" required>
-                </div>
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="text" id="email" name="email" placeholder="Enter your email" required>
-                </div>
-                <div class="form-group">
-                    <label for="role">Role</label>
-                    <select name="role" id="roles">
-                        <option value="member">Member</option>
-                        <option value="trainer">Trainer</option>
-                        <option value="admin">Admin</option>
-                    </select>
-                </div>
-
-                <div id="trainer-fields" style="display: none;">
-                    <div class="form-group">
-                        <label for="bio">Bio</label>
-                        <textarea id="bio" name="bio" placeholder="Tell us a little bit about yourself"></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label for="specializations">Specializations</label>
-                        <input type="text" id="specializations" name="specializations" placeholder="E.g. Yoga, HIIT, Powerlifting">
-                    </div>
-                    <div class="form-group">
-                        <label for="certifications">Certifications</label>
-                        <input type="text" id="certifications" name="certifications" placeholder="E.g. RKC Level 1, CPR">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="phone">Phone Number</label>
-                    <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
-                </div>
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
-                </div>
-                <button type="submit" class="button1">Submit</button>
-            </form>
-            <p id="link-log-in">Already have an account? <a href="logIn.php">Log In!</a></p>
-        </section>
-
-    </main>
+<?php drawSignInMain($signInError, $signInSuccess); ?>
 
 <?php
 drawPageEnd(static function (): void { ?>

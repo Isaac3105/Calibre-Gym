@@ -4,6 +4,7 @@
     require_once(__DIR__ . '/includes/config.php');
     require_once(__DIR__ . '/api/trainer.php');
     require_once(__DIR__ . '/templates/common.tpl.php');
+    require_once(__DIR__ . '/templates/trainersList.tpl.php');
     
     session_start();
 
@@ -21,35 +22,12 @@
     }
 
     $db = getDatabaseConnection();
-    $trainers = getTrainers($db);
+    $trainers = getTrainers($db)->fetchAll(PDO::FETCH_ASSOC);
 
     drawHtmlHead('Calibre Gymnasium - Trainers', ['css/pages/trainersList.css']);
     drawPageStart('', $profilePicture, $userRole);
 ?>
 
-        <main id="trainerlist-main">
-            <h1 id="page-title">Trainers</h1>
-            <p id="page-desc">Have a look at our experienced trainers</p>
-
-            <section id="trainers-list">
-                <?php
-
-                    foreach( $trainers as $trainer) {
-                        $photoPath = !empty($trainer['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($trainer['photo_path'], '/') : './images/profilePlaceholder.png';
-                        echo '
-                        <a href="profile.php?id=' . $trainer['id'] . '" class="trainer-link">
-                            <c-info-card class="trainer-card" 
-                                title="' . $trainer['name'] . '" 
-                                description="' . $trainer['bio'] . '" 
-                                img="' . $photoPath . '"
-                                status="none">
-                            </c-info-card>
-                        </a>
-                        ';
-                    }
-
-                ?>
-            </section>
-        </main>
+<?php drawTrainersList($trainers); ?>
 
 <?php drawPageEnd(); ?>
