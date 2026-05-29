@@ -94,7 +94,7 @@
         margin-bottom: 1rem;
     }
 
-    #desc {
+    .homepage-main .topic__lead {
         color: var(--text-dim);
         margin-bottom: 2rem;
         font-size: 1.1rem;
@@ -131,7 +131,7 @@
 
     /* Header Component Responsive */
 
-    nav a {
+    c-header .site-nav > a {
         color: var(--text-main);
         text-decoration: none;
         font-weight: 500;
@@ -141,7 +141,7 @@
         transition: color 0.3s;
     }
 
-    nav img {
+    c-header .site-nav > a img {
         border-radius: 50%;
     }
 
@@ -250,7 +250,7 @@
         margin-bottom: 1rem;
     }
 
-    #desc {
+    .homepage-main .topic__lead {
         color: var(--text-dim);
         margin-bottom: 2rem;
         font-size: 1.1rem;
@@ -295,7 +295,7 @@
 
     /* Equipment Responsive */
 
-    #equip-main {
+    .equip-main {
         margin-top: 8rem;
         padding-left: 17em;
         padding-right: 17em;

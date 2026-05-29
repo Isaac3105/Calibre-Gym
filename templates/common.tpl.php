@@ -18,8 +18,8 @@ function drawHtmlHead(string $title, string $profilePicture = ""): void { ?>
 <?php }
 
 function drawPageStart(string $bodyId, string $profilePicture = "", string $userRole = ""): void { ?>
+    <body class="<?=htmlspecialchars($bodyId)?>">
     <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
-    <body id="<?=htmlspecialchars($bodyId)?>">
 <?php }
 
 function drawPageEnd(): void { ?>

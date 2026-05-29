@@ -72,7 +72,7 @@
 <body>
     <c-header profilePhoto="<?=$profilePicture?>" userRole="<?=$userRole?>"></c-header>
 
-    <main id="homepage-main">
+    <main class="homepage-main">
 
         <section id="intro">
             
@@ -118,7 +118,7 @@
         <section id="about-us" class="topic">
             <div class="content">
                 <h2 class="section-title">Check out our gyms</h2>
-                <p id="desc">We have all equipment you might need</p>
+                <p class="topic__lead">We have all equipment you might need</p>
                 <c-button1 textvalue="About Us" onclick="window.location.href='aboutUs.php';"/>
             </div>
             
@@ -132,7 +132,7 @@
         <section id="join-classes" class="topic">
             <div class="content">
                 <h2 class="section-title">Join Classes</h2>
-                <p id="desc">Get together with like-minded people</p>
+                <p class="topic__lead">Get together with like-minded people</p>
                 <c-button1 textvalue="Classes" onclick="window.location.href='groupLessons.php';"/>
             </div>
             <img src="./images/gymPhoto.png" alt="Group of people on treadmills">
@@ -142,10 +142,10 @@
             <h2>Rome wasn't Built in a Day</h2>
         </article>
 
-        <section id="train" class="topic">
+        <section id="homepage-training" class="topic">
             <div class="content">
                 <h2 class="section-title">Start Training</h2>
-                <p id="desc">Ready to pump some iron?</p>
+                <p class="topic__lead">Ready to pump some iron?</p>
                 <c-button1 textvalue="Train" onclick="window.location.href='equipmentList_pov.php';"></c-button1>
                 
             </div>
@@ -158,23 +158,23 @@
         </article>
 
         <section id="plans">
-            <h3>Choose your Plan</h3>
+            <h2>Choose your Plan</h2>
             
             <div id="pricing">
                 <article id="silver" class="price-card">
-                    <h4 class="pricing-title">Silver</h4>
+                    <h3 class="pricing-title">Silver</h3>
                     <ul>
                         <li>Access to facility</li>
                         <li>1 free class per week</li>
                         <li>1 equipment resevation at a time</li>
                     </ul>
-                    <form id="coisa" method="POST" action="/php/update_plan_action.php">
+                    <form method="POST" action="/php/update_plan_action.php">
                         <input type="hidden" name="plan" value="1">
                         <button id="plan1" type="submit" class="button1">XX/mo</button>
                     </form>
                 </article>
                 <article id="gold" class="price-card">
-                    <h4 class="pricing-title">Gold</h4>
+                    <h3 class="pricing-title">Gold</h3>
                     <ul>
                         <li>Access to facility</li>
                         <li>3 free classes per week</li>
@@ -186,7 +186,7 @@
                     </form>
                 </article>
                 <article id="platinum" class="price-card featured">
-                    <h4 class="pricing-title">Platinum</h4>
+                    <h3 class="pricing-title">Platinum</h3>
                     <ul>
                         <li>Access to facility</li>
                         <li>Unlimited free classes per week</li>

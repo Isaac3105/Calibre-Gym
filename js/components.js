@@ -178,12 +178,12 @@ class Header extends HTMLElement {
         : '';
 
       this.innerHTML = `
-        <nav>
-            <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
-            <a href="./index.php"><span id="plan">Plans</span></a> 
-            <a href="./trainersList.php"><span id="trainers">Trainers</span></a> 
-            <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
-            <a href="./equipmentList_pov.php"><span id="train">Equipments</span></a> 
+        <nav class="site-nav" aria-label="Main">
+            <a class="site-nav__brand" href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
+            <a href="./index.php" class="site-nav__link site-nav__link--plans">Plans</a>
+            <a href="./trainersList.php" class="site-nav__link">Trainers</a>
+            <a href="./groupLessons.php" class="site-nav__link">Classes</a>
+            <a href="./equipmentList_pov.php" class="site-nav__link">Equipments</a>
             <div class="user-menu-container">
               <button id="user-menu-btn" class="hamburger-btn" aria-label="User menu">
                 <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -203,13 +203,13 @@ class Header extends HTMLElement {
       this.setupDropdown();
     } else {
       this.innerHTML = `
-        <nav>
-            <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
-            <a href="./index.php"><span id="plan">Plans</span></a> 
-            <a href="./trainersList.php"><span id="trainers">Trainers</span></a> 
-            <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
-            <a href="./equipmentList_pov.php"><span id="train">Equipments</span></a> 
-            <a href="./logIn.php"><span class="about-us">Login</span></a> 
+        <nav class="site-nav" aria-label="Main">
+            <a class="site-nav__brand" href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
+            <a href="./index.php" class="site-nav__link site-nav__link--plans">Plans</a>
+            <a href="./trainersList.php" class="site-nav__link">Trainers</a>
+            <a href="./groupLessons.php" class="site-nav__link">Classes</a>
+            <a href="./equipmentList_pov.php" class="site-nav__link">Equipments</a>
+            <a href="./logIn.php" class="site-nav__link site-nav__link--login">Login</a>
         </nav>
       `;
     }

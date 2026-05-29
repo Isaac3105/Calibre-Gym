@@ -21,11 +21,11 @@ function drawEquipmentList(array $zones, array $itemReservations = []): void {
         );
         ?>
 
-    <main id="equip-main">
+    <main class="equip-main">
         <h1 class="page-title">Equipment List</h1>
-        <h3 class="page-description">Find all of our equipments here!</h3>
-        <section class="section-status">
-            <h3>Status: </h3>
+        <p class="page-description">Find all of our equipments here!</p>
+        <section class="section-status" aria-labelledby="equip-status-label">
+            <p class="section-status__label" id="equip-status-label">Status</p>
             <c-status status="available"></c-status>
             <c-status status="broken"></c-status>
             <c-status status="reserved"></c-status>
