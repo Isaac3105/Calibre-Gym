@@ -338,7 +338,7 @@ c-day-timeline {
     flex-grow: 1;
     justify-content: space-between;
     padding: 0 4px; 
-    color: var(--text-muted);
+    color: var(--text-on-dark);
     font-family: sans-serif;
     font-size: 12px;
 }
