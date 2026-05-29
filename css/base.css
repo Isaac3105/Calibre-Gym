@@ -100,3 +100,7 @@ select:hover {
     border-color: var(--accent);
     box-shadow: var(--shadow-accent);
 }
+
+.hidden-elements {
+    display: none !important;
+}

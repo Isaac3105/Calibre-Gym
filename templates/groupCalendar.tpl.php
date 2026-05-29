@@ -59,9 +59,8 @@ function drawGroupCalendar(
                 <div id="calendar-arrows">
                     <button id="left-arrow" class="button2"> < </button>
                     <span id="date-displayer"><?php
-                    $endWeekDateTime = clone $currentDateTime;
-                    $endWeekDateTime->modify('+6 days');
-                    $endWeek = $endWeekDateTime->format('Y-m-d');
+                    $weekStart = new \DateTimeImmutable($currentDateTime->format('Y-m-d'));
+                    $endWeek = $weekStart->modify('+6 days')->format('Y-m-d');
                     echo $date . ' - ' . $endWeek;
                     ?></span>
                     <button id="right-arrow" class="button2"> > </button>
