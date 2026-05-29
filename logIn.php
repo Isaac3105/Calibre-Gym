@@ -53,5 +53,13 @@ if (isset($_SESSION["user_id"])) {
     </main>
 
     <c-footer> </c-footer>
+    <script type="module">
+        import { REGEX } from './js/validationRegex.js';
+        import { setupValidation } from './js/formValidation.js';
+
+        setupValidation('login-forms', [
+            { id: 'username', regex: REGEX.USERNAME, message: 'Username must be 3-16 characters and contain only letters, numbers, and underscores.' }
+        ]);
+    </script>
 </body>
 </html>

@@ -98,12 +98,26 @@
     color: var(--text-main, #303133);
 }
 
-#enroll-forms, #cancel-class-forms {
+.action-row {
     display: flex;
-    justify-content: right;
+    flex-direction: row;
+    gap: 1rem;
+    justify-content: flex-end;
+    align-items: center;
     width: 100%;
     max-width: 800px;
-    padding: 2.5rem 0rem; 
+    padding: 2.5rem 0rem;
+}
+
+.action-row #enroll-forms,
+.action-row #cancel-class-forms {
+    width: auto;
+    padding: 0;
+}
+
+.action-row #open-edit-class-popup {
+    margin: 0;
+    width: auto;
 }
 
 #enroll-popup, #cancel-class-popup {
@@ -361,4 +375,110 @@
     cursor: not-allowed;
 }
 
+#edit-class-popup {
+    position: fixed;
+    margin: auto;
+    width: min(90%, 400px);
+    background: linear-gradient(120deg, var(--card-bg), var(--card-bg-dim), var(--card-bg));
+    border: 1px solid var(--border-subtle);
+    border-radius: 1em;
+    box-shadow: var(--shadow-card);
+    padding: 2.5rem;
+    color: var(--text-main);
+}
 
+#edit-class-popup::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+}
+
+#edit-class-form{
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+#edit-class-form h2 {
+    font-size: 1.5rem;
+    font-family: 'Times New Roman', Times, serif;
+    color: var(--accent);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin: 0 0 0.5rem 0;
+    text-align: center;
+}
+
+#edit-class-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+#edit-class-form .form-group label {
+    color: var(--text-dim);
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#edit-class-form input,
+#edit-class-form select {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 1rem;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+#edit-class-form input:focus,
+#edit-class-form select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+}
+
+.dialog-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.dialog-actions > button {
+    flex: 1;
+}
+
+#info-popup {
+    position: fixed;
+    margin: auto;
+    width: min(90%, 400px);
+    background: linear-gradient(120deg, var(--card-bg), var(--card-bg-dim), var(--card-bg));
+    border: 1px solid var(--border-subtle);
+    border-radius: 1em;
+    box-shadow: var(--shadow-card);
+    padding: 2.5rem;
+    color: var(--text-main);
+    gap: 0.5rem;
+}
+
+#info-popup::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+}
+
+#info-popup p {
+    margin-bottom: 2em;
+    font-weight: 400;
+}
+
+#close-info-popup {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    justify-self: center;
+    margin-left: auto;
+    margin-right: auto;
+    align-self: center;
+}

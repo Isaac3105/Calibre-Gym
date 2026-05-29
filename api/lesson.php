@@ -233,11 +233,46 @@ function createLesson($db, $kind, $title, $description, $type_id, $trainer_id, $
     ]);
 }
 
-function updateLesson($db, $id, $title, $description, $kind, $trainer_id) {
-  $stmt = $db->prepare('UPDATE lessons
-                        SET title = ?, description = ?, kind = ?, trainer_id = ?
-                        WHERE id = ?');
-  return $stmt->execute(array($title, $description, $kind, $trainer_id, $id));
+function updateLesson($db, $kind, $title, $description, $type_id, $trainer_id, $starts_at, $ends_at, $capacity, $location, $status, $id) {
+    
+    if ($kind === 'private') {
+        $capacity = null; 
+    } else {
+        $capacity = (empty($capacity) || $capacity < 1) ? null : (int)$capacity;
+    }
+
+    $description = empty($description) ? null : $description;
+    $location = empty($location) ? null : $location;
+
+    $stmt = $db->prepare('
+        UPDATE lessons 
+        SET 
+            kind = ?, 
+            title = ?, 
+            description = ?, 
+            type_id = ?, 
+            trainer_id = ?, 
+            starts_at = ?, 
+            ends_at = ?, 
+            capacity = ?, 
+            location = ?,
+            status = ?
+        WHERE id = ?
+    ');
+
+    return $stmt->execute([
+        $kind,
+        $title,
+        $description,
+        $type_id,
+        $trainer_id,
+        $starts_at,
+        $ends_at,
+        $capacity,
+        $location,
+        $status,
+        $id
+    ]);
 }
 
 function cancelLesson($db, $id) {

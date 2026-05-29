@@ -199,6 +199,8 @@
                 <div class="error-message">This email is already in use by another account.</div>
             <?php elseif (isset($_GET['error']) && $_GET['error'] === 'username_taken'): ?>
                 <div class="error-message">This username is already in use by another account.</div>
+            <?php elseif (isset($_GET['error']) && $_GET['error'] === 'invalid_format'): ?>
+                <div class="error-message">Invalid format for username, email, or password. Please try again.</div>
             <?php endif; ?>
             <div class="form-group">
                 <label for="username">Username</label>
@@ -263,6 +265,17 @@
   </main>
   
   <c-footer></c-footer>
+  <script type="module">
+      import { REGEX } from './js/validationRegex.js';
+      import { setupValidation } from './js/formValidation.js';
+
+      setupValidation('edit-profile-form', [
+          { id: 'username', regex: REGEX.USERNAME, message: 'Username must be 3-16 characters and contain only letters, numbers, and underscores.' },
+          { id: 'email', regex: REGEX.EMAIL, message: 'Please enter a valid email address.' },
+          { id: 'password', regex: REGEX.PASSWORD_SIMPLE, message: 'Password must be at least 8 characters long and contain at least one letter and one number.' },
+          { id: 'phone', regex: REGEX.PHONE, message: 'Please enter a valid phone number.' }
+      ]);
+  </script>
 </body>
 
 </html>

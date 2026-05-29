@@ -181,7 +181,7 @@ class Header extends HTMLElement {
             <a href="./index.php"><span id="plan">Plans</span></a> 
             <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
             <a href="./equipmentList_pov.php"><span id="train">Train</span></a> 
-            <a href="#about-us"><span class="about-us">About Us</span></a> 
+            <a href="./aboutUs.php"><span class="about-us">About Us</span></a> 
             <div class="user-menu-container">
               <button id="user-menu-btn" class="hamburger-btn" aria-label="User menu">
                 <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -206,7 +206,7 @@ class Header extends HTMLElement {
             <a href="./index.php"><span id="plan">Plans</span></a> 
             <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
             <a href="./equipmentList_pov.php"><span id="train">Train</span></a> 
-            <a href="#about-us"><span class="about-us">About Us</span></a> 
+            <a href="./aboutUs.php"><span class="about-us">About Us</span></a> 
             <a href="./logIn.php"><span class="about-us">Login</span></a> 
         </header>
       `;
