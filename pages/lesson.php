@@ -1,12 +1,18 @@
 <?php
-    require_once(__DIR__ . '/api/dbConnection.php');
-    require_once(__DIR__ . '/api/user.php');
-    require_once(__DIR__ . '/api/lesson.php');
-    require_once(__DIR__ . '/api/review.php');
-    require_once(__DIR__ . '/api/trainer.php');
-    require_once(__DIR__ . '/api/member.php');
-    require_once(__DIR__ . '/includes/config.php');
-    require_once(__DIR__ . '/templates/common.tpl.php');
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../includes/bootstrap_pages.php';
+$session = new Session();
+
+    require_once(__DIR__ . '/../api/dbConnection.php');
+    require_once(__DIR__ . '/../api/user.php');
+    require_once(__DIR__ . '/../api/lesson.php');
+    require_once(__DIR__ . '/../api/review.php');
+    require_once(__DIR__ . '/../api/trainer.php');
+    require_once(__DIR__ . '/../api/member.php');
+    require_once(__DIR__ . '/../includes/config.php');
+    require_once(__DIR__ . '/../templates/common.tpl.php');
 
     function lessonRenderStars(int $rating): string
     {
@@ -19,11 +25,9 @@
         return $html;
     }
 
-    require_once(__DIR__ . '/templates/lesson.tpl.php');
+    require_once(__DIR__ . '/../templates/lesson.tpl.php');
 
-    session_start();
-
-    $db = getDatabaseConnection();
+        $db = getDatabaseConnection();
 
     $selectedId = $_GET['lesson'] ?? '0';
     $stmt = getLessonById($db, $selectedId);
@@ -41,7 +45,7 @@
     if ($userId !== null) {
         $user = getUserById($db, $userId);
         if (is_array($user)) {
-            $profilePicture = !empty($user['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($user['photo_path'], '/') : './images/profilePlaceholder.png';
+            $profilePicture = !empty($user['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($user['photo_path'], '/') : ltw_web_asset('images/profilePlaceholder.png');
             $userRole = $user['role'] ?? '';
         }
     }
@@ -239,7 +243,7 @@
                         }
 
                         try {
-                            const res = await fetch('./api/review_create.php', {
+                            const res = await fetch(<?= json_encode(ltw_web_asset('api/review_create.php'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>, {
                                 method: 'POST',
                                 credentials: 'same-origin',
                                 headers: { 'Content-Type': 'application/json' },

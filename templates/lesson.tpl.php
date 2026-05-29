@@ -47,7 +47,7 @@ function drawLessonPage(
                                 <div id="members-container">
                                 <?php
                                     foreach ($members as $m) {
-                                        $mPhoto = !empty($m['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($m['photo_path'], '/') : './images/profilePlaceholder.png';
+                                        $mPhoto = !empty($m['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($m['photo_path'], '/') : ltw_web_asset('images/profilePlaceholder.png');
                                        
                                         echo "<a href='./profile.php?id={$m['id']}'><img width='40em' src='{$mPhoto}' alt='{$m['name']}'> </a>";
 
@@ -104,7 +104,7 @@ function drawLessonPage(
                     if ($role == 'member' && $lesson['status'] === 'scheduled') {
                         ?>
                         <div class="action-row">
-                            <form id="enroll-forms" action="./actions/enroll_action.php" method="POST">
+                            <form id="enroll-forms" action="<?= htmlspecialchars(ltw_web_asset('actions/enroll_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST">
                                 <input type="hidden" name="userId" value="<?= $_SESSION['user_id']?>">
                                 <input type="hidden" name="lessonId" value="<?= $lesson['id'] ?>">
                                 <input type="hidden" name="isEnrolled" value="<?= $isEnrolled ?>">
@@ -129,7 +129,7 @@ function drawLessonPage(
                     <?php
                     if ($role === 'admin' || ($role === 'trainer' && (int)$_SESSION['user_id'] === (int)$lesson['trainer_id'])){ ?>
 
-                        <form id="cancel-class-forms" action="./actions/cancel_class_action.php" method="POST">
+                        <form id="cancel-class-forms" action="<?= htmlspecialchars(ltw_web_asset('actions/cancel_class_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST">
                             <input type="hidden" name="userId" value="<?= $_SESSION['user_id']?>">
                             <input type="hidden" name="lessonId" value="<?= $lesson['id'] ?>">
                             <button id="cancel-class-button" class="button1" type="submit">Cancel</button>
@@ -139,7 +139,7 @@ function drawLessonPage(
                 </div>
                 
                 <dialog id="edit-class-popup">
-                    <form id="edit-class-form" action="./actions/edit_class_action.php" method="POST">
+                    <form id="edit-class-form" action="<?= htmlspecialchars(ltw_web_asset('actions/edit_class_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST">
                         <h2>Edit Class</h2>
                         <input type="hidden" name="userId" value="<?= $_SESSION['user_id']?>">
                         <input type="hidden" name="lessonId" value="<?= $lesson['id'] ?>">

@@ -1,5 +1,9 @@
 <?php
-session_start();
+
+require_once __DIR__ . '/../utils/Session.php';
+$session = new Session();
+
+
 
 require_once(__DIR__ . '/../api/dbConnection.php');
 require_once(__DIR__ . '/../api/user.php');
@@ -10,7 +14,7 @@ require_once(__DIR__ . '/../includes/config.php');
 require_once(__DIR__ . '/../includes/validationRegex.php');
 
 if (!isset($_SESSION["user_id"])) {
-    header('Location: ../logIn.php');
+    header('Location: ../pages/logIn.php');
     exit();
 }
 
@@ -25,7 +29,7 @@ if (isset($_POST['user_id']) && $loggedInUser['role'] === 'admin') {
 
 $user = getUserById($db, $targetUserId);
 if (!$user) {
-    header('Location: ../index.php');
+    header('Location: ../pages/index.php');
     exit();
 }
 
@@ -41,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         (!empty($password) && !preg_match(REGEX_PASSWORD_SIMPLE, $password))) {
         
         $queryString = ($targetUserId === $loggedInUserId) ? '?error=invalid_format' : '?id=' . $targetUserId . '&error=invalid_format';
-        header('Location: ../profile.php' . $queryString);
+        header('Location: ../pages/profile.php' . $queryString);
         exit();
     }
     
@@ -49,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([$email, $user['id']]);
     if ($stmt->fetch()) {
         $queryString = ($targetUserId === $loggedInUserId) ? '?error=email_taken' : '?id=' . $targetUserId . '&error=email_taken';
-        header('Location: ../profile.php' . $queryString);
+        header('Location: ../pages/profile.php' . $queryString);
         exit();
     }
     
@@ -57,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([$username, $user['id']]);
     if ($stmt->fetch()) {
         $queryString = ($targetUserId === $loggedInUserId) ? '?error=username_taken' : '?id=' . $targetUserId . '&error=username_taken';
-        header('Location: ../profile.php' . $queryString);
+        header('Location: ../pages/profile.php' . $queryString);
         exit();
     }
     
@@ -80,9 +84,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if ($targetUserId === $loggedInUserId) {
-    header('Location: ../profile.php');
+    header('Location: ../pages/profile.php');
 } else {
-    header('Location: ../profile.php?id=' . $targetUserId);
+    header('Location: ../pages/profile.php?id=' . $targetUserId);
 }
 exit();
 ?>

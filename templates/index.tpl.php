@@ -19,7 +19,7 @@ function drawHomepage(): void
             </section>
 
             <section id="expo-image-frame">
-                <img id="expo-image" src="./images/MainPhoto.png" alt="Calibre Gymnasium Logo">
+                <img id="expo-image" src="<?= htmlspecialchars(ltw_web_asset('images/MainPhoto.png'), ENT_QUOTES, 'UTF-8') ?>" alt="Calibre Gymnasium Logo">
             </section>
 
         </section>
@@ -54,7 +54,7 @@ function drawHomepage(): void
                 <c-button1 textvalue="About Us" onclick="window.location.href='aboutUs.php';"/>
             </div>
 
-            <img src="./images/gymPhoto.png" alt="Gym Interior">
+            <img src="<?= htmlspecialchars(ltw_web_asset('images/gymPhoto.png'), ENT_QUOTES, 'UTF-8') ?>" alt="Gym Interior">
         </section>
 
         <article class="quote mid-topic unessential">
@@ -67,7 +67,7 @@ function drawHomepage(): void
                 <p class="topic__lead">Get together with like-minded people</p>
                 <c-button1 textvalue="Classes" onclick="window.location.href='groupLessons.php';"/>
             </div>
-            <img src="./images/gymPhoto.png" alt="Group of people on treadmills">
+            <img src="<?= htmlspecialchars(ltw_web_asset('images/gymPhoto.png'), ENT_QUOTES, 'UTF-8') ?>" alt="Group of people on treadmills">
         </section>
 
         <article class="quote mid-topic unessential">
@@ -81,7 +81,7 @@ function drawHomepage(): void
                 <c-button1 textvalue="Train" onclick="window.location.href='equipmentList_pov.php';"></c-button1>
 
             </div>
-            <img src="./images/gymPhoto.png" alt="Exercise machines section">
+            <img src="<?= htmlspecialchars(ltw_web_asset('images/gymPhoto.png'), ENT_QUOTES, 'UTF-8') ?>" alt="Exercise machines section">
 
         </section>
 
@@ -100,7 +100,7 @@ function drawHomepage(): void
                         <li>1 free class per week</li>
                         <li>1 equipment resevation at a time</li>
                     </ul>
-                    <form method="POST" action="./actions/update_plan_action.php">
+                    <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/update_plan_action.php'), ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="plan" value="1">
                         <button id="plan1" type="submit" class="button1">XX/mo</button>
                     </form>
@@ -112,7 +112,7 @@ function drawHomepage(): void
                         <li>3 free classes per week</li>
                         <li>5 equipment resevations at a time</li>
                     </ul>
-                    <form method="POST" action="./actions/update_plan_action.php">
+                    <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/update_plan_action.php'), ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="plan" value="2">
                         <button id="plan2" type="submit" class="button1">XX/mo</button>
                     </form>
@@ -124,7 +124,7 @@ function drawHomepage(): void
                         <li>Unlimited free classes per week</li>
                         <li>Unlimited equipment resevations at a time</li>
                     </ul>
-                    <form method="POST" action="./actions/update_plan_action.php">
+                    <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/update_plan_action.php'), ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="plan" value="3">
                         <button id="plan3" type="submit" class="button1">XX/mo</button>
                     </form>

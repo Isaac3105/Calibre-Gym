@@ -79,7 +79,7 @@ function drawGroupCalendar(
                     <button id="open-popup" class="button1">Schedule Class</button>
 
                     <dialog id="create-class-popup">
-                        <form id="create-class-form" action="./actions/schedule_class_action.php" method="POST">
+                        <form id="create-class-form" action="<?= htmlspecialchars(ltw_web_asset('actions/schedule_class_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST">
                             <h2>Schedule new Class</h2>
                             <input name="page_type" type="hidden" value="<?= $selectedType ?>">
                             <input name="kind" type="hidden" value="group">

@@ -4,16 +4,15 @@
 
 - **`templates/`** — View layer: `common.tpl.php` (document shell: `drawHtmlHead`, `drawPageStart`, `drawPageEnd`) plus one `*.tpl.php` per screen with a `draw…()` function (same idea as Chinook’s `drawHeader` / page templates).
 - **`actions/`** — POST-only handlers (login, signup, enroll, admin actions, etc.), equivalent to Chinook’s `actions/` folder (formerly `php/`).
-- **Entry scripts** — `*.php` in the project root orchestrate session/DB logic, then call the appropriate `draw…()` from a template.
-
-Pages are kept at the repository root so existing relative URLs (`./css/…`, `./api/…`) continue to work without a `pages/` subfolder migration.
+- **`pages/`** — Public entry scripts (Chinook-style). The repository root [`index.php`](index.php) only redirects to `pages/index.php`.
+- **Entry scripts** — Each `pages/*.php` file loads [`includes/bootstrap_pages.php`](includes/bootstrap_pages.php) (sets `LTW_WEB_PREFIX` and loads [`utils/Session.php`](utils/Session.php)), then orchestrates DB/session logic and calls the appropriate `draw…()` from a template. URLs in HTML use `ltw_web_prefix()` / `ltw_web_asset()` from [`templates/common.tpl.php`](templates/common.tpl.php) so links to `actions/`, `api/`, `css/`, and `js/` resolve correctly from under `pages/`.
 
 ## Pages and proposed navigation process
 
 **Pages:**
-- [Homepage](/index.php)
-- [Profile](/profile.php)
-- [Equipment](/equipmentList_pov.php)
+- [Homepage](/pages/index.php) (or open `/` — redirects to the homepage)
+- [Profile](/pages/profile.php)
+- [Equipment](/pages/equipmentList_pov.php)
 
 **Proposed navigation:**
 1. Start at Homepage and click "Train" at the page header to go to **Equipment** page

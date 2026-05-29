@@ -17,7 +17,7 @@ function drawTrainersList(array $trainers): void
                 <?php foreach ($trainers as $trainer) {
                     $photoPath = !empty($trainer['photo_path'])
                         ? USER_PHOTOS_WEB_DIR . ltrim((string)$trainer['photo_path'], '/')
-                        : './images/profilePlaceholder.png';
+                        : ltw_web_asset('images/profilePlaceholder.png');
                     $name = htmlspecialchars((string)$trainer['name'], ENT_QUOTES, 'UTF-8');
                     $bio = htmlspecialchars((string)($trainer['bio'] ?? ''), ENT_QUOTES, 'UTF-8');
                     $photoEsc = htmlspecialchars($photoPath, ENT_QUOTES, 'UTF-8');

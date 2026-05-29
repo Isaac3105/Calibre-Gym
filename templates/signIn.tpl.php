@@ -8,7 +8,7 @@ function drawSignInMain(?int $error = null, bool $success = false): void
         <h1> Sign Up </h1>
         <section id="signin-card">
             <h2> Fill your credentials! </h2>
-            <form id="signin-forms" action="./actions/signin_action.php" method="POST">
+            <form id="signin-forms" action="<?= htmlspecialchars(ltw_web_asset('actions/signin_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST">
                 <?php if ($error === 1) { ?>
                     <div class="error-message">Username or email already in use. Please try again.</div>
                 <?php } elseif ($error === 2) { ?>

@@ -1,12 +1,16 @@
 <?php
-session_start();
+
+require_once __DIR__ . '/../utils/Session.php';
+$session = new Session();
+
+
 
 require_once(__DIR__ . '/../api/dbConnection.php');
 require_once(__DIR__ . '/../api/user.php');
 require_once(__DIR__ . '/../api/lesson.php');
 
 if (!isset($_SESSION["user_id"])) {
-    header('Location: ../logIn.php');
+    header('Location: ../pages/logIn.php');
     exit();
 }
 
@@ -31,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$lesson) {
         $_SESSION['cancel_message'] = "Error: Target lesson could not be identified.";
-        header('Location: ../groupCalendar.php');
+        header('Location: ../pages/groupCalendar.php');
         exit();
     }
 
@@ -57,6 +61,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
 }
 
-header('Location: ../lesson.php?lesson=' . urlencode($lesson_id));
+header('Location: ../pages/lesson.php?lesson=' . urlencode($lesson_id));
 exit();
 ?>

@@ -51,7 +51,7 @@ function drawEquipmentList(
             </section>
         <?php } elseif (!$loggedIn) { ?>
             <section class="reserve-eligibility">
-                <p><a href="./logIn.php">Sign in</a> to reserve equipment.</p>
+                <p><a href="logIn.php">Sign in</a> to reserve equipment.</p>
             </section>
         <?php } ?>
 

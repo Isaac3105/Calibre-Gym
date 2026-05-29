@@ -1,14 +1,18 @@
 <?php
-    require_once(__DIR__ . '/api/dbConnection.php');
-    require_once(__DIR__ . '/api/user.php');
-    require_once(__DIR__ . '/api/lesson.php');
-    require_once(__DIR__ . '/includes/config.php');
-    require_once(__DIR__ . '/templates/common.tpl.php');
-    require_once(__DIR__ . '/templates/groupCalendar.tpl.php');
 
-    session_start();
+declare(strict_types=1);
 
-    $db = getDatabaseConnection();
+require_once __DIR__ . '/../includes/bootstrap_pages.php';
+$session = new Session();
+
+    require_once(__DIR__ . '/../api/dbConnection.php');
+    require_once(__DIR__ . '/../api/user.php');
+    require_once(__DIR__ . '/../api/lesson.php');
+    require_once(__DIR__ . '/../includes/config.php');
+    require_once(__DIR__ . '/../templates/common.tpl.php');
+    require_once(__DIR__ . '/../templates/groupCalendar.tpl.php');
+
+        $db = getDatabaseConnection();
 
     $user = null;
     $profilePicture = '';
@@ -19,7 +23,7 @@
         if (is_array($user)) {
             $profilePicture = !empty($user['photo_path'])
                 ? USER_PHOTOS_WEB_DIR . ltrim((string)$user['photo_path'], '/')
-                : './images/profilePlaceholder.png';
+                : ltw_web_asset('images/profilePlaceholder.png');
             $userRole = $user['role'] ?? '';
         }
     }

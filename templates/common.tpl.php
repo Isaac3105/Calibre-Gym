@@ -1,6 +1,18 @@
 <?php
 declare(strict_types=1);
 
+/** @return non-empty-string Prefix for URLs in HTML (./ at project root, ../ under pages/) */
+function ltw_web_prefix(): string
+{
+    return defined('LTW_WEB_PREFIX') ? LTW_WEB_PREFIX : './';
+}
+
+/** Path relative to web root segment (e.g. css/base.css), with correct prefix for current entry script. */
+function ltw_web_asset(string $path): string
+{
+    return ltw_web_prefix() . ltrim($path, '/');
+}
+
 /**
  * Page shell aligned with the course pattern (cf. Chinook): logic in the PHP file,
  * then drawHtmlHead → drawPageStart → content → drawPageEnd.
@@ -20,14 +32,17 @@ function drawHtmlHead(
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="./css/reset.css">
-    <link rel="stylesheet" href="./css/base.css">
-    <link rel="stylesheet" href="./css/components.css" />
+    <script>
+        window.LTW_WEB_PREFIX = <?= json_encode(ltw_web_prefix(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    </script>
+    <link rel="stylesheet" href="<?= htmlspecialchars(ltw_web_asset('css/reset.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(ltw_web_asset('css/base.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(ltw_web_asset('css/components.css'), ENT_QUOTES, 'UTF-8') ?>" />
     <?php foreach ($pageCss as $href): ?>
-    <link rel="stylesheet" href="<?= htmlspecialchars($href, ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(ltw_web_asset($href), ENT_QUOTES, 'UTF-8') ?>">
     <?php endforeach; ?>
-    <link rel="stylesheet" href="./css/responsive.css" />
-    <script src="./js/components.js" defer></script>
+    <link rel="stylesheet" href="<?= htmlspecialchars(ltw_web_asset('css/responsive.css'), ENT_QUOTES, 'UTF-8') ?>" />
+    <script src="<?= htmlspecialchars(ltw_web_asset('js/components.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></title>
     <?php
     if ($extraHead !== null) {

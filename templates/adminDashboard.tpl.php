@@ -40,7 +40,7 @@ function drawAdminDashboard(array $pendingRequests): void
                                 <td><?= htmlspecialchars((string)$request['request_type'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars((string)$request['requested_at'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td class="actions">
-                                    <form method="POST" action="./actions/request_action.php" style="display: inline;">
+                                    <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/request_action.php'), ENT_QUOTES, 'UTF-8') ?>" style="display: inline;">
                                         <input type="hidden" name="request_id" value="<?= (int)$request['id'] ?>">
                                         <input type="hidden" name="user_id" value="<?= (int)$request['user_id'] ?>">
                                         <button type="submit" name="action" value="approve" class="btn-approve">✔</button>
@@ -55,7 +55,7 @@ function drawAdminDashboard(array $pendingRequests): void
         <?php } ?>
 
         <div id="dashboard-actions">
-            <c-button1 textvalue="Back to Profile" onclick="window.location.href='./profile.php';"></c-button1>
+            <c-button1 textvalue="Back to Profile" onclick="window.location.href='profile.php';"></c-button1>
         </div>
     </section>
   </main>

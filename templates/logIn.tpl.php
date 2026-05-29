@@ -8,7 +8,7 @@ function drawLogInMain(?int $error = null): void
         <h1> Login </h1>
         <section id="login-card">
             <h2> Check out our gym! </h2>
-            <form id="login-forms" action="./actions/login_action.php" method="POST">
+            <form id="login-forms" action="<?= htmlspecialchars(ltw_web_asset('actions/login_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST">
                 <?php if ($error === 1) { ?>
                     <div class="error-message">Invalid username or password. Please try again.</div>
                 <?php } elseif ($error === 2) { ?>

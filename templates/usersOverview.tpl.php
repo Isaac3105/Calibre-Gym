@@ -18,7 +18,7 @@ function drawUsersOverview(array $users): void
 
             <section id="users-list">
                 <?php foreach ($users as $us) {
-                    $photoUrl = !empty($us['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim((string)$us['photo_path'], '/') : './images/profilePlaceholder.png';
+                    $photoUrl = !empty($us['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim((string)$us['photo_path'], '/') : ltw_web_asset('images/profilePlaceholder.png');
                     $roleCapitalized = ucfirst((string)$us['role']);
                     $statusText = $us['active'] ? 'Active' : 'Inactive';
                     ?>
@@ -35,16 +35,16 @@ function drawUsersOverview(array $users): void
                         </div>
                         <div class="user-actions">
                             <?php if ($us['role'] !== 'admin') { ?>
-                                <form action="./actions/elevate_user_action.php" method="POST" onclick="event.stopPropagation();">
+                                <form action="<?= htmlspecialchars(ltw_web_asset('actions/elevate_user_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST" onclick="event.stopPropagation();">
                                     <input type="hidden" name="user_id" value="<?= (int)$us['id'] ?>">
                                     <button type="submit" class="button2">Elevate to Admin</button>
                                 </form>
                             <?php } ?>
-                            <form action="./actions/<?= $us['active'] ? 'deactivate' : 'activate' ?>_user_action.php" method="POST" onclick="event.stopPropagation();">
+                            <form action="<?= htmlspecialchars(ltw_web_asset('actions/' . ($us['active'] ? 'deactivate' : 'activate') . '_user_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST" onclick="event.stopPropagation();">
                                 <input type="hidden" name="user_id" value="<?= (int)$us['id'] ?>">
                                 <button type="submit" class="button2"><?= $us['active'] ? 'Deactivate' : 'Activate' ?></button>
                             </form>
-                            <form action="./actions/delete_user_action.php" method="POST" onclick="event.stopPropagation();">
+                            <form action="<?= htmlspecialchars(ltw_web_asset('actions/delete_user_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST" onclick="event.stopPropagation();">
                                 <input type="hidden" name="user_id" value="<?= (int)$us['id'] ?>">
                                 <button type="submit" class="button2">Delete</button>
                             </form>
@@ -60,6 +60,7 @@ function drawUsersOverviewSearchScript(): void
 {
     ?>
         <script>
+            const LTW_PREFIX = <?= json_encode(ltw_web_prefix(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
             const searchBar = document.getElementById("user-search");
             const results = document.getElementById("users-list");
             let timeoutId;
@@ -69,7 +70,7 @@ function drawUsersOverviewSearchScript(): void
                 clearTimeout(timeoutId);
 
                 timeoutId = setTimeout(() => {
-                    fetch(`./api/searchUsers.php?query=${encodeURIComponent(current)}`)
+                    fetch(`${LTW_PREFIX}api/searchUsers.php?query=${encodeURIComponent(current)}`)
                         .then(response => response.json())
                         .then(data => {
                             results.innerHTML = '';
@@ -85,18 +86,18 @@ function drawUsersOverviewSearchScript(): void
                                 let actionsHtml = '';
                                 if (us.role !== 'admin') {
                                     actionsHtml += `
-                                        <form action="./actions/elevate_user_action.php" method="POST" onclick="event.stopPropagation();">
+                                        <form action="${LTW_PREFIX}actions/elevate_user_action.php" method="POST" onclick="event.stopPropagation();">
                                             <input type="hidden" name="user_id" value="${us.id}">
                                             <button type="submit" class="button2">Elevate to Admin</button>
                                         </form>`;
                                 }
 
                                 actionsHtml += `
-                                    <form action="./actions/${parseInt(us.active) ? 'deactivate' : 'activate'}_user_action.php" method="POST" onclick="event.stopPropagation();">
+                                    <form action="${LTW_PREFIX}actions/${parseInt(us.active) ? 'deactivate' : 'activate'}_user_action.php" method="POST" onclick="event.stopPropagation();">
                                         <input type="hidden" name="user_id" value="${us.id}">
                                         <button type="submit" class="button2">${parseInt(us.active) ? 'Deactivate' : 'Activate'}</button>
                                     </form>
-                                    <form action="./actions/delete_user_action.php" method="POST" onclick="event.stopPropagation();">
+                                    <form action="${LTW_PREFIX}actions/delete_user_action.php" method="POST" onclick="event.stopPropagation();">
                                         <input type="hidden" name="user_id" value="${us.id}">
                                         <button type="submit" class="button2">Delete</button>
                                     </form>`;

@@ -1,14 +1,16 @@
 <?php
+
 declare(strict_types=1);
 
-require_once(__DIR__ . '/api/dbConnection.php');
-require_once(__DIR__ . '/api/user.php');
-require_once(__DIR__ . '/api/equipment.class.php');
-require_once(__DIR__ . '/includes/config.php');
-require_once(__DIR__ . '/templates/common.tpl.php');
-require_once(__DIR__ . '/templates/equipmentList_pov.tpl.php');
+require_once __DIR__ . '/../includes/bootstrap_pages.php';
+$session = new Session();
 
-session_start();
+require_once(__DIR__ . '/../api/dbConnection.php');
+require_once(__DIR__ . '/../api/user.php');
+require_once(__DIR__ . '/../api/equipment.class.php');
+require_once(__DIR__ . '/../includes/config.php');
+require_once(__DIR__ . '/../templates/common.tpl.php');
+require_once(__DIR__ . '/../templates/equipmentList_pov.tpl.php');
 
 $db = getDatabaseConnection();
 $user = null;
@@ -18,7 +20,7 @@ $userRole = '';
 if (isset($_SESSION['user_id'])) {
   $user = getUserById($db, (int)$_SESSION['user_id']);
   if (is_array($user)) {
-    $profilePicture = !empty($user['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($user['photo_path'], '/') : './images/profilePlaceholder.png';
+    $profilePicture = !empty($user['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($user['photo_path'], '/') : ltw_web_asset('images/profilePlaceholder.png');
     $userRole = $user['role'] ?? '';
   }
 }

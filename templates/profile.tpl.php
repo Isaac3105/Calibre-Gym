@@ -94,7 +94,7 @@ function drawProfile(
       <div id="edit-profile">
         <button id="edit-profile-button" class="button1">Edit</button>
         <dialog id="edit-pop-up">
-          <form action="./actions/edit_profile_action.php" id="edit-profile-form" method="POST" enctype="multipart/form-data">
+          <form action="<?= htmlspecialchars(ltw_web_asset('actions/edit_profile_action.php'), ENT_QUOTES, 'UTF-8') ?>" id="edit-profile-form" method="POST" enctype="multipart/form-data">
             <input type="hidden" name="user_id" value="<?=$targetUserId?>">
             <h2>Edit Profile</h2>
             <?php if (isset($_GET['error']) && $_GET['error'] === 'email_taken'): ?>
