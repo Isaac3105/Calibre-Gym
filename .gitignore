@@ -1,2 +1,4 @@
 # Local SQLite database (generated / environment-specific; do not commit)
 **/gym.sqlite
+**/gym.sqlite-shm
+**/gym.sqlite-wal
