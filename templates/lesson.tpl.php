@@ -43,7 +43,8 @@ function drawLessonPage(
                         <h1><?= htmlspecialchars($lesson['title'], ENT_QUOTES, 'UTF-8') ?></h1>
                         <span class="lesson-badge"><?= htmlspecialchars($lesson['type'] ?? 'Private', ENT_QUOTES, 'UTF-8') ?></span>
                         <?php
-                            if (($userRole === "trainer" && (int)$_SESSION['user_id'] === (int)$lesson['trainer_id']) || $userRole === "admin") { ?>
+                            $viewerId = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0;
+                            if (($userRole === "trainer" && $viewerId === (int)$lesson['trainer_id']) || $userRole === "admin") { ?>
                                 <div id="members-container">
                                 <?php
                                     foreach ($members as $m) {
@@ -70,7 +71,7 @@ function drawLessonPage(
                         </article>
                         <article class="meta-item">
                             <span class="meta-label">Available Slots</span>
-                            <span class="meta-value"><?= $lesson['capacity'] - count($enrollments) ?> / <?= htmlspecialchars($lesson['capacity'] ?? 'Unlimited', ENT_QUOTES, 'UTF-8') ?></span>
+                            <span class="meta-value"><?= (int)$lesson['capacity'] - count($enrollments) ?> / <?= htmlspecialchars((string)($lesson['capacity'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>
                         </article>
                         <article class="meta-item">
                             <span class="meta-label">Time</span>
@@ -105,8 +106,8 @@ function drawLessonPage(
                         ?>
                         <div class="action-row">
                             <form id="enroll-forms" action="<?= htmlspecialchars(ltw_web_asset('actions/enroll_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST">
-                                <input type="hidden" name="userId" value="<?= $_SESSION['user_id']?>">
-                                <input type="hidden" name="lessonId" value="<?= $lesson['id'] ?>">
+                                <input type="hidden" name="userId" value="<?= isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0 ?>">
+                                <input type="hidden" name="lessonId" value="<?= (int)$lesson['id'] ?>">
                                 <input type="hidden" name="isEnrolled" value="<?= $isEnrolled ?>">
                                 <button id="enroll-button" class="button1" type="submit"><?=$isEnrolled?></button>
                             </form>
@@ -127,11 +128,11 @@ function drawLessonPage(
                     <?php } ?>
 
                     <?php
-                    if ($role === 'admin' || ($role === 'trainer' && (int)$_SESSION['user_id'] === (int)$lesson['trainer_id'])){ ?>
+                    if ($role === 'admin' || ($role === 'trainer' && $viewerId === (int)$lesson['trainer_id'])){ ?>
 
                         <form id="cancel-class-forms" action="<?= htmlspecialchars(ltw_web_asset('actions/cancel_class_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST">
-                            <input type="hidden" name="userId" value="<?= $_SESSION['user_id']?>">
-                            <input type="hidden" name="lessonId" value="<?= $lesson['id'] ?>">
+                            <input type="hidden" name="userId" value="<?= isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0 ?>">
+                            <input type="hidden" name="lessonId" value="<?= (int)$lesson['id'] ?>">
                             <button id="cancel-class-button" class="button1" type="submit">Cancel</button>
                         </form>
                 
@@ -141,8 +142,8 @@ function drawLessonPage(
                 <dialog id="edit-class-popup">
                     <form id="edit-class-form" action="<?= htmlspecialchars(ltw_web_asset('actions/edit_class_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST">
                         <h2>Edit Class</h2>
-                        <input type="hidden" name="userId" value="<?= $_SESSION['user_id']?>">
-                        <input type="hidden" name="lessonId" value="<?= $lesson['id'] ?>">
+                        <input type="hidden" name="userId" value="<?= isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0 ?>">
+                        <input type="hidden" name="lessonId" value="<?= (int)$lesson['id'] ?>">
                         <input name="kind" type="hidden" value="group">
 
                         <?php [$lessonDate, $lessonTime] = explode(' ', $lesson['starts_at']); ?>
@@ -163,7 +164,7 @@ function drawLessonPage(
                                 <option value="Other">Select Type</option>
                                 
                                 <?php foreach($lessonTypes as $lessonType): ?>
-                                    <option value="<?= htmlspecialchars($lessonType['id'], ENT_QUOTES, 'UTF-8') ?>"
+                                    <option value="<?= htmlspecialchars((string)$lessonType['id'], ENT_QUOTES, 'UTF-8') ?>"
                                         <?php 
                                         $isSelected = ($lesson['type'] === $lessonType['type']) ? 'selected' : '';
                                         echo $isSelected;
@@ -182,7 +183,7 @@ function drawLessonPage(
                                 <option value="">Select a Trainer</option>
                                 
                                 <?php foreach ($trainers as $trainer): ?>
-                                    <option value="<?= htmlspecialchars($trainer['id'], ENT_QUOTES, 'UTF-8') ?>"
+                                    <option value="<?= htmlspecialchars((string)$trainer['id'], ENT_QUOTES, 'UTF-8') ?>"
                                         <?php 
                                         $isSelected = ($lesson['name'] === $trainer['name']) ? 'selected' : '';
                                         echo $isSelected;
