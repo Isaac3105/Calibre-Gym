@@ -3,15 +3,15 @@
     padding-bottom: 5%;
 }
 
-#grouplessons-main #page-title {
-    font-size: 8vw;
+#grouplessons-main > h1 {
+    font-size: 2rem;
     font-weight: 600;
     color: var(--accent);
     text-align: center;
 }
 
-#grouplessons-main #page-desc {
-    font-size: 5vw;
+#grouplessons-main > p {
+    font-size: 1.2rem;
     color: var(--text-main);
     text-align: center;
     margin-bottom: 3rem;
@@ -20,17 +20,17 @@
 #class-sections {
     display: flex;
     flex-direction: column;
-    gap: 16px;
     justify-content: center;
-    justify-self: center;
+    align-items: center;
+    gap: 2rem;
     width: 90%;
+    margin: 0 auto;
     box-sizing: border-box;
 }
 
 c-class-section {
-    flex: 1 1 300px; 
+    flex: 1 1 300px;
     max-width: 100%;
     box-sizing: border-box;
     margin: 1em;
 }
-
