@@ -617,3 +617,40 @@ c-week-calendar {
   box-shadow: var(--shadow-none);
   color: rgba(255, 255, 255, 0.7);
 }
+
+input.form-file-input[type="file"] {
+  padding: 0.5rem;
+  color: var(--text-dim);
+  cursor: pointer;
+  background-color: var(--bg-dark);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+}
+
+input.form-file-input[type="file"]::file-selector-button {
+  margin-right: 1rem;
+  border: none;
+  background: var(--accent);
+  color: var(--text-main);
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all 0.3s ease;
+}
+
+input.form-file-input[type="file"]::file-selector-button:hover {
+  background: var(--accent-bright);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-accent);
+}
+
+input.form-file-input[type="file"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+}

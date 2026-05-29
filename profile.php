@@ -212,7 +212,7 @@
             </div>
             <div class="form-group">
                 <label for="profile_photo">Profile Photo</label>
-                <input type="file" id="profile_photo" name="profile_photo" accept="image/png, image/jpeg, image/gif">
+                <input type="file" id="profile_photo" name="profile_photo" class="form-file-input" accept="image/png, image/jpeg, image/gif">
             </div>
             <?php if($role === "trainer") : ?>
               <div id="trainer-fields" style="display: flex">

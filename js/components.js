@@ -560,7 +560,7 @@ class addCustomEquipment extends HTMLElement {
             </label>
             <label class="add-custom-equipment__field">
               <span>Image (optional)</span>
-              <input type="file" name="equipment_image" accept="image/png,image/jpeg,image/gif" />
+              <input type="file" name="equipment_image" class="form-file-input" accept="image/png,image/jpeg,image/gif" />
             </label>
             <label class="add-custom-equipment__field">
               <span>Image alt</span>

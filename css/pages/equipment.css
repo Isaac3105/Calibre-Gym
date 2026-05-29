@@ -182,7 +182,7 @@
 }
 
 .add-custom-equipment__field select,
-.add-custom-equipment__field input,
+.add-custom-equipment__field input:not([type="file"]),
 .add-custom-equipment__field textarea {
     padding: 0.45rem 0.55rem;
     border-radius: 8px;
