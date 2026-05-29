@@ -10,7 +10,7 @@ function uploadImage(?array $file, string $absoluteTargetDir, string $fileNamePr
         return null;
     }
     
-    // Ensure trailing slash
+    
     $absoluteTargetDir = rtrim($absoluteTargetDir, '/') . '/';
     
     if (!is_dir($absoluteTargetDir)) {

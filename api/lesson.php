@@ -1,6 +1,6 @@
 <?php
 
-function getLessons($db) { //returns all lessons
+function getLessons($db) { 
   $stmt = $db->prepare('SELECT l.*
                         FROM lessons l
                         ORDER BY l.title ASC');
@@ -19,7 +19,7 @@ function getLessonById($db, $id) {
   return $stmt;
 }
 
-function getGroupLessons($db) { //returns only group lessons
+function getGroupLessons($db) { 
   $stmt = $db->prepare('SELECT l.*
                         FROM lessons l
                         WHERE l.kind = "group"
@@ -28,7 +28,7 @@ function getGroupLessons($db) { //returns only group lessons
   return $stmt;
 }
 
-function getGroupLessonsInWeek($db, $date){ //returns all group lessons in the next 7 days
+function getGroupLessonsInWeek($db, $date){ 
   $startDate = date('Y-m-d', strtotime($date));
   $endDate = date('Y-m-d', strtotime($date . ' +6 days'));
 
@@ -55,7 +55,7 @@ function getGroupLessonsByTrainerInWeek($db, $trainer_id, $date){
   return $stmt;
 }
 
-function getTypesOfLessons($db){ //returns all types of lessons
+function getTypesOfLessons($db){ 
   $stmt = $db->prepare('SELECT lt.*
                         FROM lesson_types lt
                         ORDER BY lt.type ASC');
@@ -63,7 +63,7 @@ function getTypesOfLessons($db){ //returns all types of lessons
   return $stmt;
 }
 
-function getTypeOfLessonsByType($db, $type){ //returns one type of lessons
+function getTypeOfLessonsByType($db, $type){ 
   $stmt = $db->prepare('SELECT lt.*
                         FROM lesson_types lt
                         WHERE lt.type = ?
@@ -72,7 +72,7 @@ function getTypeOfLessonsByType($db, $type){ //returns one type of lessons
   return $stmt;
 }
 
-function getTypeOfLessonsById($db, $type_id){ //returns one type of lessons
+function getTypeOfLessonsById($db, $type_id){ 
   $stmt = $db->prepare('SELECT lt.*
                         FROM lesson_types lt
                         WHERE lt.id = ?
@@ -81,7 +81,7 @@ function getTypeOfLessonsById($db, $type_id){ //returns one type of lessons
   return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
-function getGroupLessonsByTypeByKindInWeek($db, $type, $kind, $date) { //returns all lessons of one type and one kind in the next 7 days
+function getGroupLessonsByTypeByKindInWeek($db, $type, $kind, $date) { 
   $startDate = date('Y-m-d', strtotime($date));
   $endDate = date('Y-m-d', strtotime($date . ' +6 days'));
   $stmt = $db->prepare('SELECT l.*, lt.type AS type, lt.short AS short
@@ -93,7 +93,7 @@ function getGroupLessonsByTypeByKindInWeek($db, $type, $kind, $date) { //returns
   return $stmt;
 }
 
-function getLessonByKind($db, $kind) { //returns lessons that are either private or group
+function getLessonByKind($db, $kind) { 
   $stmt = $db->prepare('SELECT l.*
                         FROM lessons l
                         WHERE l.kind = ? 
@@ -102,7 +102,7 @@ function getLessonByKind($db, $kind) { //returns lessons that are either private
   return $stmt;
 }
 
-function getPrivateLessons($db) { //returns all private lessons
+function getPrivateLessons($db) { 
   $stmt = $db->prepare('SELECT l.*
                         FROM lessons l
                         WHERE l.kind = "private"
@@ -111,7 +111,7 @@ function getPrivateLessons($db) { //returns all private lessons
   return $stmt;
 }
 
-function getGroupLessonByDate($db, $date){ //returns all group lessons that start on date
+function getGroupLessonByDate($db, $date){ 
   $stmt = $db->prepare('SELECT l.* 
                         FROM lessons l
                         WHERE l.starts_at = ? AND l.kind = "group"

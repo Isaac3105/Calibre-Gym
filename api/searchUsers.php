@@ -3,17 +3,18 @@ require_once(__DIR__ . "/dbConnection.php");
 require_once(__DIR__ . "/user.php");
 require_once(__DIR__ . "/../includes/config.php");
 
-session_start();
-if(!isset($_SESSION["user_id"])) {
-  header("Location: ../logIn.php");
+require_once __DIR__ . '/../utils/Session.php';
+$session = new Session();
+if (!$session->isLoggedIn()) {
+  header("Location: ../pages/logIn.php");
   exit();
 }
 
 $db = getDatabaseConnection();
-$user = getUserById($db, $_SESSION["user_id"]);
+$user = getUserById($db, $session->getUserId());
 
-if ($user["role"] != "admin") {
-  header("Location: ../index.php");
+if (!is_array($user) || $user["role"] != "admin") {
+  header("Location: ../pages/index.php");
   exit();
 }
 
@@ -34,7 +35,7 @@ $stmt->execute(['%' . $query . '%']);
 $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 foreach ($users as &$us) {
-    $us['photo_url'] = !empty($us['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($us['photo_path'], '/') : './images/profilePlaceholder.png';
+    $us['photo_url'] = !empty($us['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($us['photo_path'], '/') : '/images/profilePlaceholder.png';
 }
 
 header('Content-Type: application/json');

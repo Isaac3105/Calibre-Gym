@@ -1,7 +1,11 @@
-/** Match PHP `equipment_type_image_web_url` in includes/config.php (legacy DB paths). */
+function ltwWp() {
+  const p = typeof window !== 'undefined' && window.LTW_WEB_PREFIX;
+  return typeof p === 'string' && p.length ? p : './';
+}
+
 function equipmentTypeImageWebUrl(imagePath) {
   let p = String(imagePath ?? '').trim().replace(/^\/+/, '');
-  if (!p) return './images/imagePath.png';
+  if (!p) return `${ltwWp()}images/imagePath.png`;
   if (/^https?:\/\//i.test(p)) return p;
   if (p.startsWith('images/equipment/')) return `/${p}`;
   if (p.startsWith('images/')) p = p.slice('images/'.length);
@@ -178,12 +182,12 @@ class Header extends HTMLElement {
         : '';
 
       this.innerHTML = `
-        <nav>
-            <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
-            <a href="./index.php"><span id="plan">Plans</span></a> 
-            <a href="./trainersList.php"><span id="trainers">Trainers</span></a> 
-            <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
-            <a href="./equipmentList_pov.php"><span id="train">Equipments</span></a> 
+        <nav class="site-nav" aria-label="Main">
+            <a class="site-nav__brand" href="./index.php"><img src="${ltwWp()}images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
+            <a href="./index.php" class="site-nav__link site-nav__link--plans">Plans</a>
+            <a href="./trainersList.php" class="site-nav__link">Trainers</a>
+            <a href="./groupLessons.php" class="site-nav__link">Classes</a>
+            <a href="./equipmentList_pov.php" class="site-nav__link">Equipments</a>
             <div class="user-menu-container">
               <button id="user-menu-btn" class="hamburger-btn" aria-label="User menu">
                 <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -195,7 +199,7 @@ class Header extends HTMLElement {
               <div id="user-dropdown" class="user-dropdown hidden">
                 <a href="./profile.php" class="dropdown-item">View Profile</a>
                 ${adminOption}
-                <a href="./php/logout_action.php" class="dropdown-item">Logout</a>
+                <a href="${ltwWp()}actions/logout_action.php" class="dropdown-item">Logout</a>
               </div>
             </div>
         </nav>
@@ -203,13 +207,13 @@ class Header extends HTMLElement {
       this.setupDropdown();
     } else {
       this.innerHTML = `
-        <nav>
-            <a href="./index.php"><img src="./images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
-            <a href="./index.php"><span id="plan">Plans</span></a> 
-            <a href="./trainersList.php"><span id="trainers">Trainers</span></a> 
-            <a href="./groupLessons.php"><span id="classes">Classes</span></a> 
-            <a href="./equipmentList_pov.php"><span id="train">Equipments</span></a> 
-            <a href="./logIn.php"><span class="about-us">Login</span></a> 
+        <nav class="site-nav" aria-label="Main">
+            <a class="site-nav__brand" href="./index.php"><img src="${ltwWp()}images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
+            <a href="./index.php" class="site-nav__link site-nav__link--plans">Plans</a>
+            <a href="./trainersList.php" class="site-nav__link">Trainers</a>
+            <a href="./groupLessons.php" class="site-nav__link">Classes</a>
+            <a href="./equipmentList_pov.php" class="site-nav__link">Equipments</a>
+            <a href="./logIn.php" class="site-nav__link site-nav__link--login">Login</a>
         </nav>
       `;
     }
@@ -454,7 +458,7 @@ class addEquipment extends HTMLElement {
     if (submitBtn) submitBtn.disabled = true;
 
     try {
-      const response = await fetch('./api/equipment_add_item.php', {
+      const response = await fetch(`${ltwWp()}api/equipment_add_item.php`, {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
@@ -631,7 +635,7 @@ class addCustomEquipment extends HTMLElement {
         formData.append('equipment_image', imageFile);
       }
 
-      const response = await fetch('./api/equipment_add_custom_item.php', {
+      const response = await fetch(`${ltwWp()}api/equipment_add_custom_item.php`, {
         method: 'POST',
         credentials: 'same-origin',
         body: formData,
@@ -660,7 +664,7 @@ class InfoCard extends HTMLElement {
   constructor() {
     super();
     this.customProperty = {
-      img: "./images/imagePath.png",
+      img: `${ltwWp()}images/imagePath.png`,
       alt: "image description",
       title: "Title",
       status: "Reserved",
@@ -831,7 +835,7 @@ class InfoCard extends HTMLElement {
       setErr('');
       confirm.disabled = true;
       try {
-        const res = await fetch('./api/equipment_delete_item.php', {
+        const res = await fetch(`${ltwWp()}api/equipment_delete_item.php`, {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
@@ -883,7 +887,7 @@ class InfoCard extends HTMLElement {
       setErr('');
       select.disabled = true;
       try {
-        const res = await fetch('./api/equipment_admin_item_status.php', {
+        const res = await fetch(`${ltwWp()}api/equipment_admin_item_status.php`, {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
@@ -967,7 +971,7 @@ class InfoCard extends HTMLElement {
         }
         if (submitBtn) submitBtn.disabled = true;
         try {
-          const res = await fetch('./api/equipment_reservation_create.php', {
+          const res = await fetch(`${ltwWp()}api/equipment_reservation_create.php`, {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
@@ -1032,7 +1036,7 @@ class ClassSection extends HTMLElement {
   constructor() {
     super();
     this.customProperty = {
-      img: "./images/imagePath.png",
+      img: `${ltwWp()}images/imagePath.png`,
       alt: "this is an image",
       title: "Lesson",
       description: "description description description",
@@ -1485,7 +1489,7 @@ class MyReservations extends HTMLElement {
         setErr('');
         btn.disabled = true;
         try {
-          const res = await fetch('./api/equipment_reservation_cancel.php', {
+          const res = await fetch(`${ltwWp()}api/equipment_reservation_cancel.php`, {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },

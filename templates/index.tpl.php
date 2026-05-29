@@ -1,0 +1,140 @@
+<?php
+declare(strict_types=1);
+
+function drawHomepage(): void
+{
+    ?>
+    <main class="homepage-main">
+
+        <section id="intro">
+
+            <section id="intro-text">
+                <h1 id="slogan">
+                    A gymnasium you can <span id="trust">Trust</span>
+                </h1>
+
+                <p id="intro-desc">
+                    Welcome to the world's greatest gym, home to the best equipment and training environment.
+                </p>
+            </section>
+
+            <section id="expo-image-frame">
+                <img id="expo-image" src="<?= htmlspecialchars(ltw_web_asset('images/MainPhoto.png'), ENT_QUOTES, 'UTF-8') ?>" alt="Calibre Gymnasium Logo">
+            </section>
+
+        </section>
+
+        <section id="show-statistics" class="unessential">
+            <h2>Proof of Merit</h2>
+            <section id="stats">
+                <article class="stat">
+                    <span class="stat-value">5.0</span>
+                    <span class="stat-text">
+                    Rating</span>
+                </article>
+                <article class="stat">
+                    <span class="stat-value"> 100,000+</span>
+                    <span class="stat-text">Subscribers</span>
+                </article>
+                <article class="stat">
+                    <span class="stat-value"> 500+</span>
+                    <span class="stat-text">Locations</span>
+                </article>
+            </section>
+        </section>
+
+        <article class="quote mid-topic ">
+            <h2>It's About Power</h2>
+        </article>
+
+        <section id="about-us" class="topic">
+            <div class="content">
+                <h2 class="section-title">Check out our gyms</h2>
+                <p class="topic__lead">We have all equipment you might need</p>
+                <c-button1 textvalue="About Us" onclick="window.location.href='aboutUs.php';"/>
+            </div>
+
+            <img src="<?= htmlspecialchars(ltw_web_asset('images/gymPhoto.png'), ENT_QUOTES, 'UTF-8') ?>" alt="Gym Interior">
+        </section>
+
+        <article class="quote mid-topic unessential">
+            <h2>Discipline is the Best Teacher</h2>
+        </article>
+
+        <section id="join-classes" class="topic">
+            <div class="content">
+                <h2 class="section-title">Join Classes</h2>
+                <p class="topic__lead">Get together with like-minded people</p>
+                <c-button1 textvalue="Classes" onclick="window.location.href='groupLessons.php';"/>
+            </div>
+            <img src="<?= htmlspecialchars(ltw_web_asset('images/gymPhoto.png'), ENT_QUOTES, 'UTF-8') ?>" alt="Group of people on treadmills">
+        </section>
+
+        <article class="quote mid-topic unessential">
+            <h2>Rome wasn't Built in a Day</h2>
+        </article>
+
+        <section id="homepage-training" class="topic">
+            <div class="content">
+                <h2 class="section-title">Start Training</h2>
+                <p class="topic__lead">Ready to pump some iron?</p>
+                <c-button1 textvalue="Train" onclick="window.location.href='equipmentList_pov.php';"></c-button1>
+
+            </div>
+            <img src="<?= htmlspecialchars(ltw_web_asset('images/gymPhoto.png'), ENT_QUOTES, 'UTF-8') ?>" alt="Exercise machines section">
+
+        </section>
+
+        <article class="quote  mid-topic unessential">
+            <h2>Fight Today, Win Tomorrow</h2>
+        </article>
+
+        <section id="plans">
+            <h2>Choose your Plan</h2>
+
+            <div id="pricing">
+                <article id="silver" class="price-card">
+                    <h3 class="pricing-title">Silver</h3>
+                    <ul>
+                        <li>Access to facility</li>
+                        <li>1 free class per week</li>
+                        <li>1 equipment resevation at a time</li>
+                    </ul>
+                    <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/update_plan_action.php'), ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="plan" value="1">
+                        <button id="plan1" type="submit" class="button1">XX/mo</button>
+                    </form>
+                </article>
+                <article id="gold" class="price-card">
+                    <h3 class="pricing-title">Gold</h3>
+                    <ul>
+                        <li>Access to facility</li>
+                        <li>3 free classes per week</li>
+                        <li>5 equipment resevations at a time</li>
+                    </ul>
+                    <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/update_plan_action.php'), ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="plan" value="2">
+                        <button id="plan2" type="submit" class="button1">XX/mo</button>
+                    </form>
+                </article>
+                <article id="platinum" class="price-card featured">
+                    <h3 class="pricing-title">Platinum</h3>
+                    <ul>
+                        <li>Access to facility</li>
+                        <li>Unlimited free classes per week</li>
+                        <li>Unlimited equipment resevations at a time</li>
+                    </ul>
+                    <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/update_plan_action.php'), ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="plan" value="3">
+                        <button id="plan3" type="submit" class="button1">XX/mo</button>
+                    </form>
+                </article>
+                <dialog class="" id="plan-pop-up">
+                    <p>Plan changed successfully</p>
+                </dialog>
+            </div>
+        </section>
+
+    </main>
+    <?php
+}

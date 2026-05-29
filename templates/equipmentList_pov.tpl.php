@@ -24,11 +24,11 @@ function drawEquipmentList(
   );
 ?>
 
-    <main id="equip-main">
+    <main class="equip-main">
         <h1 class="page-title">Equipment List</h1>
-        <h3 class="page-description">Find all of our equipments here!</h3>
-        <section class="section-status">
-            <h3>Status: </h3>
+        <p class="page-description">Find all of our equipments here!</p>
+        <section class="section-status" aria-labelledby="equip-status-label">
+            <p class="section-status__label" id="equip-status-label">Status</p>
             <c-status status="available"></c-status>
             <c-status status="broken"></c-status>
             <c-status status="reserved"></c-status>
@@ -51,7 +51,7 @@ function drawEquipmentList(
             </section>
         <?php } elseif (!$loggedIn) { ?>
             <section class="reserve-eligibility">
-                <p><a href="./logIn.php">Sign in</a> to reserve equipment.</p>
+                <p><a href="logIn.php">Sign in</a> to reserve equipment.</p>
             </section>
         <?php } ?>
 
@@ -64,7 +64,7 @@ function drawEquipmentList(
             <?php if (count($items) === 0) { ?>
               <div class="section-cards"></div>
             <?php } else { ?>
-            <section class="section-cards">
+            <div class="section-cards">
                 <?php foreach ($items as $item) {
                   $type = is_array($item['type'] ?? null) ? $item['type'] : [];
                   $img = equipment_type_image_web_url($type['image_path'] ?? null);
@@ -100,7 +100,7 @@ function drawEquipmentList(
                   <?php if ($reservedByOther) { ?>reserved-by-other="true"<?php } ?>
                 ></c-info-card>
                 <?php } ?>
-            </section>
+            </div>
             <?php } ?>
         </section>
         <?php } ?>

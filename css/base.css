@@ -1,5 +1,3 @@
-/* Variables used in the homepage and body styling */
-
 :root {
     --bg-dark: #121212;
     --card-bg: #1c1c1c;
@@ -34,7 +32,6 @@ body {
     margin-bottom: 1rem;
 }
 
-/* User Menu Dropdown */
 .user-menu-container {
     position: relative;
     display: inline-flex;
