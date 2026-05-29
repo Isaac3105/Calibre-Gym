@@ -1433,13 +1433,13 @@ class MyReservations extends HTMLElement {
     const items = active.length === 0
       ? `<li class="my-reservations__empty">No active equipment reservations.</li>`
       : active.map((r) => {
-          const type = r.type || {};
-          const name = this.escapeHtml(type.name || 'Equipment');
-          const range = this.formatRange(r.starts_at, r.ends_at);
-          const state = this.computeState(r);
-          const resId = Number(r.id);
-          const idAttr = Number.isFinite(resId) && resId > 0 ? resId : '';
-          return `
+        const type = r.type || {};
+        const name = this.escapeHtml(type.name || 'Equipment');
+        const range = this.formatRange(r.starts_at, r.ends_at);
+        const state = this.computeState(r);
+        const resId = Number(r.id);
+        const idAttr = Number.isFinite(resId) && resId > 0 ? resId : '';
+        return `
             <li class="my-reservations__item" data-reservation-id="${this.escapeHtml(String(idAttr))}">
               <div class="my-reservations__info">
                 <p class="my-reservations__name">${name}</p>
@@ -1450,7 +1450,7 @@ class MyReservations extends HTMLElement {
               <p class="my-reservations__error" hidden></p>
             </li>
           `;
-        }).join('');
+      }).join('');
 
     const counter = max > 0
       ? `<span class="my-reservations__counter">${count} / ${max} active</span>`
