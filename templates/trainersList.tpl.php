@@ -19,15 +19,17 @@ function drawTrainersList(array $trainers): void
                     $bio = htmlspecialchars((string)($trainer['bio'] ?? ''), ENT_QUOTES, 'UTF-8');
                     $photoEsc = htmlspecialchars($photoPath, ENT_QUOTES, 'UTF-8');
                     $id = (int)$trainer['id'];
+                    $profileUrl = 'profile.php?id=' . $id;
+                    $profileUrlEsc = htmlspecialchars($profileUrl, ENT_QUOTES, 'UTF-8');
                     ?>
-                        <a href="profile.php?id=<?= $id ?>" class="trainer-link">
-                            <c-info-card class="trainer-card"
-                                title="<?= $name ?>"
-                                description="<?= $bio ?>"
-                                img="<?= $photoEsc ?>"
-                                status="none">
-                            </c-info-card>
-                        </a>
+                        <c-info-card class="trainer-card"
+                            title="<?= $name ?>"
+                            description="<?= $bio ?>"
+                            img="<?= $photoEsc ?>"
+                            status="none"
+                            profile-href="<?= $profileUrlEsc ?>"
+                            profile-label="View profile">
+                        </c-info-card>
                 <?php } ?>
             </section>
         </main>
