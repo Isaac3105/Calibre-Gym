@@ -8,24 +8,41 @@ require_once(__DIR__ . '/../api/member.php');
 $db = getDatabaseConnection();
 
 if (!isset($_SESSION['user_id'])) {
-    header('Location: ../logIn.php');
+    echo json_encode([
+        'status' => 'redirect',
+        'message' => 'You must be logged in to select a plan.'
+    ]);
     exit();
 }
 
 $user = getUserById($db, $_SESSION['user_id']);
 if ($user['role'] !== 'member') {
-    header('Location: ../index.php');
+    echo json_encode([
+        'status' => 'success',
+        'message' => 'Only members can have a plan.'
+    ]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($_POST['plan'])) {
-        header('Location: ../index.php');
         exit();
     }
-    updateMemberPlan($db, $user['id'], $_POST['plan']);
+    $success = updateMemberPlan($db, $user['id'], $_POST['plan']);
+    if ($success) {
+    echo json_encode([
+        'status' => 'success',
+        'message' => 'Plan updated successfully!.'
+    ]);
+} else {
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Something went wrong. Please try again.'
+    ]);
+}
+} else {
+    $_SESSION['updatePlanError'] = 'Something went wrong. Please try again.';
 }
 
-header('Location: ../index.php');
 exit();
 ?>

@@ -15,6 +15,16 @@
         $profilePicture = !empty($user["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($user["photo_path"], '/') : "./images/profilePlaceholder.png";
         $userRole = $user["role"] ?? "";
     }
+
+    $popupInfo = '';
+    if (isset($_SESSION['updatePlanError'])) {
+        $popupInfo = $_SESSION['updatePlanError'];
+        unset($_SESSION['updatePlanError']);
+    }
+    if (isset($_SESSION['updatePlanSuccess'])) {
+        $popupInfo = $_SESSION['updatePlanSuccess'];
+        unset($_SESSION['updatePlanSuccess']);
+    }
     
 ?>
 
@@ -50,14 +60,23 @@
                     body: formData
                 })
                 .then(response => {
-                    if (response.ok) {
-                        popUp.showModal();
-                    } else {
-                        console.error("Server error during submission.");
+                    if (!response.ok) {
+                        throw new Error("Network error occurred");
                     }
+                    return response.json(); 
+                })
+                .then(data => {
+                    console.log(data);
+                    if (data.status === 'redirect'){
+                        window.location.href = './logIn.php';
+                        return;
+                    }
+                    const popupText = document.querySelector("#plan-pop-up p");
+                    popupText.textContent = data.message; 
+                    popUp.showModal();
                 })
                 .catch(error => {
-                    console.error("Fetch error:", error);
+                    console.error("Error:", error);
                 });
             });
         });
@@ -157,7 +176,7 @@
             <h2>Fight Today, Win Tomorrow</h2>
         </article>
 
-        <section id="plans">
+        <section id="plans" class="<?= ($userRole === 'admin' || $userRole === 'trainer') ? 'hidden-elements' : '' ?>">
             <h3>Choose your Plan</h3>
             
             <div id="pricing">
@@ -168,7 +187,7 @@
                         <li>1 free class per week</li>
                         <li>1 equipment resevation at a time</li>
                     </ul>
-                    <form id="coisa" method="POST" action="/php/update_plan_action.php">
+                    <form id="coisa" method="POST" action="./php/update_plan_action.php">
                         <input type="hidden" name="plan" value="1">
                         <button id="plan1" type="submit" class="button1">XX/mo</button>
                     </form>
@@ -180,7 +199,7 @@
                         <li>3 free classes per week</li>
                         <li>5 equipment resevations at a time</li>
                     </ul>
-                    <form method="POST" action="/php/update_plan_action.php">
+                    <form method="POST" action="./php/update_plan_action.php">
                         <input type="hidden" name="plan" value="2">
                         <button id="plan2" type="submit" class="button1">XX/mo</button>
                     </form>
@@ -192,13 +211,13 @@
                         <li>Unlimited free classes per week</li>
                         <li>Unlimited equipment resevations at a time</li>
                     </ul>
-                    <form method="POST" action="/php/update_plan_action.php">
+                    <form method="POST" action="./php/update_plan_action.php">
                         <input type="hidden" name="plan" value="3">
                         <button id="plan3" type="submit" class="button1">XX/mo</button>
                     </form>
                 </article>
                 <dialog class="" id="plan-pop-up">
-                    <p>Plan changed successfully</p>
+                    <p><?= htmlspecialchars($popupInfo, ENT_QUOTES, 'UTF-8') ?></p>
                 </dialog>
             </div>
         </section>
