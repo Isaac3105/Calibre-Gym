@@ -161,15 +161,11 @@ function elevateUserToAdmin($db, $id) {
   return $stmt->execute(array($id));
 }
 
-/** Hash a plain-text password for storage (bcrypt via PASSWORD_DEFAULT). */
 function hashUserPassword(string $plain): string {
   return password_hash($plain, PASSWORD_DEFAULT);
 }
 
-/**
- * Validates credentials. Returns user row on success, 1 on auth failure, 2 if account inactive.
- * Migrates legacy plain-text password_hash values to bcrypt on successful login.
- */
+
 function authenticateUser($db, $username, $password) {
   $stmt = $db->prepare('SELECT * FROM users WHERE (username = ? )');
   $stmt->execute(array($username));

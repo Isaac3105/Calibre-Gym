@@ -216,7 +216,7 @@ class Header extends HTMLElement {
       this.innerHTML = `
         <nav class="site-nav" aria-label="Main">
             <a class="site-nav__brand" href="./index.php"><img src="${ltwWp()}images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
-            <a href="./index.php#plans" class="site-nav__link site-nav__link--plans">Planos</a>
+            <a href="./index.php#plans" class="site-nav__link site-nav__link--plans">Plans</a>
             <a href="./trainersList.php" class="site-nav__link">Trainers</a>
             <a href="./groupLessons.php" class="site-nav__link">Classes</a>
             <a href="./equipmentList_pov.php" class="site-nav__link">Equipments</a>
@@ -709,13 +709,13 @@ class InfoCard extends HTMLElement {
       title: "Title",
       status: "Reserved",
       description: "description description description",
-      purchasedDate: "2030/05/31"
+      purchaseddate: "2030/05/31"
     };
   }
 
   static get observedAttributes() {
     return [
-      'img', 'alt', 'title', 'status', 'description', 'purchasedDate',
+      'img', 'alt', 'title', 'status', 'description', 'purchaseddate',
       'item-id', 'mode', 'can-reserve', 'reserved-by-other',
       'profile-href', 'profile-label',
     ];
@@ -850,7 +850,7 @@ class InfoCard extends HTMLElement {
                       ${this.escapeAttr(p.description)}
                   </p>
                   ${this.buildProfileBackActions()}
-                  ${showsPurchased ? `<p class="purchase-date"><strong>Purchased:</strong> ${this.escapeAttr(p.purchasedDate)}</p>` : ''}
+                  ${showsPurchased ? `<p class="purchase-date"><strong>Purchased:</strong> ${this.escapeAttr(p.purchaseddate)}</p>` : ''}
                   ${adminStatusBlock}
                   ${reserveActions ? `<div class="flip-card__actions">${reserveActions}</div>` : ''}
               </div>
@@ -1089,8 +1089,8 @@ class InfoCard extends HTMLElement {
       this.customProperty.status = newValue;
     } else if (name === "description") {
       this.customProperty.description = newValue;
-    } else if (name === "purchasedDate") {
-      this.customProperty.purchasedDate = newValue;
+    } else if (name === "purchaseddate") {
+      this.customProperty.purchaseddate = newValue;
     }
     this.render();
   }
