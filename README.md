@@ -48,7 +48,7 @@
 **Extra:**
 - [x] Membership plans subscription and update.
 - [x] Equipment reservation system (with concurrent reservation limits based on user plan).
-- [x] Account creation request queue (requires admin approval/rejection for new signups).
+- [x] Account creation request queue (requires admin approval/rejection for new signups if trainer or admin).
 
 ## Security & Hardening
 
