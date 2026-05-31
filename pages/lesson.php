@@ -51,6 +51,12 @@ $session = new Session();
     }
     $role = $userRole;
 
+    $navUserBadge = '';
+    if (is_array($user)) {
+        require_once __DIR__ . '/../includes/header_session.php';
+        $navUserBadge = ltw_header_nav_badge($db, $user);
+    }
+
     $trainerData = null;
     $memberData = [];
     $planName = '';
@@ -277,7 +283,7 @@ $session = new Session();
             });
         </script>
     <?php });
-    drawPageStart('', $profilePicture, $userRole);
+    drawPageStart('', $profilePicture, $userRole, $navUserBadge);
 ?>
 
         <?php drawLessonPage(

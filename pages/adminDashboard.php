@@ -34,10 +34,13 @@ $profilePicture = !empty($user['photo_path'])
   ? USER_PHOTOS_WEB_DIR . ltrim($user['photo_path'], '/')
   : ltw_web_asset('images/profilePlaceholder.png');
 
+require_once __DIR__ . '/../includes/header_session.php';
+$navUserBadge = ltw_header_nav_badge($db, $user);
+
 $pendingRequests = getPendingRequests($db);
 
 drawHtmlHead('Admin Dashboard', ['css/pages/adminDashboard.css']);
-drawPageStart('', $profilePicture, $user['role'] ?? '');
+drawPageStart('', $profilePicture, $user['role'] ?? '', $navUserBadge);
 ?>
 
 <?php drawAdminDashboard($pendingRequests); ?>
