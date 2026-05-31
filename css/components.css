@@ -709,6 +709,11 @@ c-header .site-nav__link {
 
 c-header .site-nav__link-icon {
   display: block;
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-url) no-repeat center / contain;
+  mask: var(--icon-url) no-repeat center / contain;
 }
 
 c-header .site-nav__link-text {
