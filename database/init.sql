@@ -45,7 +45,7 @@ CREATE TABLE requests (
 
 CREATE TABLE plans (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
-  code            TEXT NOT NULL UNIQUE,          -- 'cabo' | 'sargento' | 'almirante'
+  code            TEXT NOT NULL UNIQUE,          -- 'silver' | 'gold' | 'platinum'
   name            TEXT NOT NULL,
   monthly_fee_cents INTEGER NOT NULL CHECK (monthly_fee_cents >= 0),
   max_active_bookings INTEGER NOT NULL,          -- 1 | 5 | -1 (ou use NULL) para ilimitado
@@ -389,7 +389,7 @@ BEGIN
     END;
 END;
 
--- Equipment reservations: only active trainers, or active members on Sargento/Almirante plans
+-- Equipment reservations: only active trainers, or active members on Gold/Platinum plans
 CREATE TRIGGER trg_equipment_reservation_actor_eligible
 BEFORE INSERT ON equipment_reservations
 BEGIN
@@ -409,7 +409,7 @@ BEGIN
                 FROM members m
                 JOIN plans p ON p.id = m.plan_id
                 WHERE m.user_id = u.id
-                  AND p.code IN ('sargento', 'almirante')
+                  AND p.code IN ('gold', 'platinum')
               )
             )
           )

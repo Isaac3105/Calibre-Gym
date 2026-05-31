@@ -6,30 +6,32 @@ BEGIN TRANSACTION;
 -- PLANS
 -- ---------------------------------------------------------------------------
 
+-- Plan codes must match init.sql triggers (e.g. equipment eligibility uses gold, platinum).
 INSERT INTO plans (code, name, monthly_fee_cents, max_active_bookings, max_classes_per_week, max_concurrent_equipment_reservations)
 VALUES
-  ('cabo',      'Cabo',      1999, 1,  3, 0),
-  ('sargento',  'Sargento',  2999, 5,  7, 2),
-  ('almirante', 'Almirante', 3999, 999999, 999999, 5);
+  ('silver',   'Silver',   1999, 1,  3, 0),
+  ('gold',     'Gold',     2999, 5,  7, 2),
+  ('platinum', 'Platinum', 3999, 999999, 999999, 5);
 
 -- ---------------------------------------------------------------------------
 -- USERS (12 Users: 2 Admins, 4 Trainers, 6 Members)
 -- ---------------------------------------------------------------------------
 
+-- password_hash: bcrypt (PASSWORD_DEFAULT). Plain passwords unchanged for dev logins (admin123, trainer1, member12, etc.).
 INSERT INTO users (id, role, name, username, email, phone, password_hash, photo_path, active)
 VALUES
-  (1, 'admin',   'Admin One',       'admin1',    'admin1@gym.test',   '+351900000001', 'admin123', 'user_1_1717000000.jpeg', 1),
-  (2, 'admin',   'Admin Two',       'admin2',    'admin2@gym.test',   '+351900000002', 'admin234', 'user_2_1717000000.jpeg', 1),
-  (3, 'trainer', 'Matilde Dias e Monteiro',       'matildemonteiroo_',     'matildediasmonteiro94@gmail.com', '+351900000003', 'trainer1', 'user_3_1717000000.png', 1),
-  (4, 'trainer', 'Lucas Jacinto Mitt',     'lucas_j',   'lucas@gym.test',    '+351900000004', 'trainer2', 'user_4_1717000000.png', 1),
-  (5, 'trainer', 'Miguel Pereira',   'miguel_t',  'miguel@gym.test',   '+351900000005', 'trainer3', 'user_5_1717000000.jpeg', 1),
-  (6, 'trainer', 'Sofia Costa',      'sofia_t',   'sofia@gym.test',    '+351900000006', 'trainer4', 'user_6_1717000000.jpeg', 1),
-  (7, 'member',  'Carla Costa',      'carla_m',   'carla@gym.test',    '+351900000007', 'member12', 'user_7_1717000000.jpeg', 1),
-  (8, 'member',  'Diogo Ferreira',   'diogo_m',   'diogo@gym.test',    '+351900000008', 'member34', 'user_8_1717000000.jpeg', 1),
-  (9, 'member',  'Eva Martins',      'eva_m',     'eva@gym.test',      '+351900000009', 'member56', 'user_9_1717000000.jpeg', 1),
-  (10, 'member', 'Fabio Rocha',      'fabio_m',   'fabio@gym.test',    '+351900000010', 'member78', 'user_10_1717000000.jpeg', 1),
-  (11, 'member', 'Gina Sousa',       'gina_m',    'gina@gym.test',     '+351900000011', 'member90', 'user_11_1717000000.jpeg', 1),
-  (12, 'member', 'Hugo Lima',        'hugo_m',    'hugo@gym.test',     '+351900000012', 'member99', 'user_12_1717000000.jpeg', 1);
+  (1, 'admin',   'Admin One',       'admin1',    'admin1@gym.test',   '+351900000001', '$2y$10$E4okgI.g.rJ/jo2Oc/LUcOy8E6jgOL7ZA1xoyx.uDfFFxKMOMKiF2', 'user_1_1717000000.jpeg', 1),
+  (2, 'admin',   'Admin Two',       'admin2',    'admin2@gym.test',   '+351900000002', '$2y$10$PDJTCrSOdzCSo2IbNH6FbOKFJyZOeel6Ms69OWLa8ICtKAST9lyce', 'user_2_1717000000.jpeg', 1),
+  (3, 'trainer', 'Matilde Dias e Monteiro',       'matildemonteiroo_',     'matildediasmonteiro94@gmail.com', '+351900000003', '$2y$10$jB4rXyaIoEYaDURgSPhPoOwwqpIWEuMAL6qVr1YwozWx7WgUt6FZu', 'user_3_1717000000.png', 1),
+  (4, 'trainer', 'Lucas Jacinto Mitt',     'lucas_j',   'lucas@gym.test',    '+351900000004', '$2y$10$UMJ0MUwNddTfAxMIERHES.jHet/q74oXuxX5A1IrmhVwE3CSXTBzS', 'user_4_1717000000.png', 1),
+  (5, 'trainer', 'Miguel Pereira',   'miguel_t',  'miguel@gym.test',   '+351900000005', '$2y$10$3C5H6g8sQ1IxBSvsITfez.Lp3WkHEDK8g0eZFJSonQE658riCWy7W', 'user_5_1717000000.jpeg', 1),
+  (6, 'trainer', 'Sofia Costa',      'sofia_t',   'sofia@gym.test',    '+351900000006', '$2y$10$9W.GcO/hBLFp7MKO71ExRe2gfVFhEtl8PUJie3rWyxF7BlfqzWY62', 'user_6_1717000000.jpeg', 1),
+  (7, 'member',  'Carla Costa',      'carla_m',   'carla@gym.test',    '+351900000007', '$2y$10$c7HlChknG/ALoi/dOJWbqedPiXXJ8oY1W0sv7QLZsU/d/KTQl0MvK', 'user_7_1717000000.jpeg', 1),
+  (8, 'member',  'Diogo Ferreira',   'diogo_m',   'diogo@gym.test',    '+351900000008', '$2y$10$VVnx90rXdCV73USgQQPod.GLMGEEZWaO.WYylmtIppINtRr44qPCe', 'user_8_1717000000.jpeg', 1),
+  (9, 'member',  'Eva Martins',      'eva_m',     'eva@gym.test',      '+351900000009', '$2y$10$LEtSEgPzR1s2m.l9ORICG.8UBNluOpW0jLQU9MuDbNSSXCtAIlpJ2', 'user_9_1717000000.jpeg', 1),
+  (10, 'member', 'Fabio Rocha',      'fabio_m',   'fabio@gym.test',    '+351900000010', '$2y$10$tuU7fceKzLMOnahypBxH7.tqNRmI.VaTuIXhrF9U8SiQ0FbIhlRvG', 'user_10_1717000000.jpeg', 1),
+  (11, 'member', 'Gina Sousa',       'gina_m',    'gina@gym.test',     '+351900000011', '$2y$10$cD83ApSPG1pwVj0cz32f5OjGQ9KG0pnEBXcBESwPyVw7cVLhq2kr.', 'user_11_1717000000.jpeg', 1),
+  (12, 'member', 'Hugo Lima',        'hugo_m',    'hugo@gym.test',     '+351900000012', '$2y$10$uCd5Wm5dpBLbI5N3sd1cpe5PRlhpNY5Hpj9qgjh06/5N1Rkx4oAyK', 'user_12_1717000000.jpeg', 1);
 
 -- ---------------------------------------------------------------------------
 -- TRAINERS / MEMBERS (role-specific tables)
@@ -44,12 +46,12 @@ VALUES
 
 INSERT INTO members (user_id, plan_id)
 VALUES
-  (7, (SELECT id FROM plans WHERE code = 'cabo')),
-  (8, (SELECT id FROM plans WHERE code = 'sargento')),
-  (9, (SELECT id FROM plans WHERE code = 'almirante')),
-  (10, (SELECT id FROM plans WHERE code = 'cabo')),
-  (11, (SELECT id FROM plans WHERE code = 'sargento')),
-  (12, (SELECT id FROM plans WHERE code = 'almirante'));
+  (7, (SELECT id FROM plans WHERE code = 'silver')),
+  (8, (SELECT id FROM plans WHERE code = 'gold')),
+  (9, (SELECT id FROM plans WHERE code = 'platinum')),
+  (10, (SELECT id FROM plans WHERE code = 'silver')),
+  (11, (SELECT id FROM plans WHERE code = 'gold')),
+  (12, (SELECT id FROM plans WHERE code = 'platinum'));
 
 -- ---------------------------------------------------------------------------
 -- LESSONS (group/private)

@@ -12,7 +12,7 @@ class Member {
 }
 
 class Plan {
-    String type Cabo|Sargento|Almirante
+    String type Silver|Gold|Platinum
     Integer Bookings 1|5|*
     Integer MaxClasses 
     Integer Fee
