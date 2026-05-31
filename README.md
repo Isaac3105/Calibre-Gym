@@ -47,6 +47,8 @@
 
 **Extra:**
 - [x] Membership plans subscription and update.
+- [x] Equipment reservation system (with concurrent reservation limits based on user plan).
+- [x] Account creation request queue (requires admin approval/rejection for new signups).
 
 ## Security & Hardening
 
@@ -76,6 +78,6 @@ Then start the built-in server from the project root:
 
 ## Credentials
 
-- admin/p4s5w0rd
-- member/1234
-- trainer/1234
+- **Admin:** `admin1` / `admin123`
+- **Trainer:** `lucas_j` / `trainer2` (or `matildemonteiroo_` / `trainer1`)
+- **Member:** `carla_m` / `member12` (or `diogo_m` / `member34`)
