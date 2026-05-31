@@ -129,18 +129,45 @@ function elevateUserToAdmin($db, $id) {
   return $stmt->execute(array($id));
 }
 
+/** Hash a plain-text password for storage (bcrypt via PASSWORD_DEFAULT). */
+function hashUserPassword(string $plain): string {
+  return password_hash($plain, PASSWORD_DEFAULT);
+}
+
+/**
+ * Validates credentials. Returns user row on success, 1 on auth failure, 2 if account inactive.
+ * Migrates legacy plain-text password_hash values to bcrypt on successful login.
+ */
 function authenticateUser($db, $username, $password) {
   $stmt = $db->prepare('SELECT * FROM users WHERE (username = ? )');
   $stmt->execute(array($username));
-  $user = $stmt->fetch();
-  if ($user && $password === $user['password_hash']) {
-    if ($user["active"]) {
-      return $user;
-    } else {
-      return 2;
-    }
-    
+  $user = $stmt->fetch(PDO::FETCH_ASSOC);
+  if (!is_array($user)) {
+    return 1;
   }
-  return 1;
+
+  $stored = (string)($user['password_hash'] ?? '');
+  $valid = false;
+
+  if ($stored !== '' && password_verify($password, $stored)) {
+    $valid = true;
+    if (password_needs_rehash($stored, PASSWORD_DEFAULT)) {
+      updateUserPassword($db, (int)$user['id'], hashUserPassword($password));
+    }
+  } else {
+    $info = password_get_info($stored);
+    if (($info['algo'] ?? 0) === 0 && $stored !== '' && hash_equals($stored, $password)) {
+      $valid = true;
+      updateUserPassword($db, (int)$user['id'], hashUserPassword($password));
+    }
+  }
+
+  if (!$valid) {
+    return 1;
+  }
+  if (empty($user['active'])) {
+    return 2;
+  }
+  return $user;
 }
 ?>

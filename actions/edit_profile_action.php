@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     
     if (!empty($_POST['password'])) {
-        updateUserPassword($db, $user['id'], $_POST['password']);
+        updateUserPassword($db, $user['id'], hashUserPassword($_POST['password']));
     }
     
     if ($user['role'] === 'trainer') {
