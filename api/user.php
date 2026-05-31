@@ -13,10 +13,41 @@ function getUserById($db, $id) {
   return $stmt->fetch();
 }
 
+function validateCSRFTokenJson(): void {
+  if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $token = null;
+    if (isset($_SERVER['HTTP_X_CSRF_TOKEN'])) {
+      $token = $_SERVER['HTTP_X_CSRF_TOKEN'];
+    } else {
+      if (function_exists('apache_request_headers')) {
+        $headers = apache_request_headers();
+        if (isset($headers['X-CSRF-Token'])) {
+          $token = $headers['X-CSRF-Token'];
+        }
+      }
+      if ($token === null) {
+        $raw = @file_get_contents('php://input');
+        $data = json_decode(is_string($raw) && $raw !== '' ? $raw : '{}', true);
+        if (is_array($data) && isset($data['csrf_token'])) {
+          $token = $data['csrf_token'];
+        }
+      }
+    }
+
+    if (!isset($_SESSION['csrf_token']) || $token === null || !hash_equals($_SESSION['csrf_token'], $token)) {
+      http_response_code(403);
+      header('Content-Type: application/json; charset=utf-8');
+      echo json_encode(['error' => 'Forbidden: Invalid or missing CSRF token']);
+      exit;
+    }
+  }
+}
+
 function requireAdminJson(PDO $db): void {
   if (session_status() === PHP_SESSION_NONE) {
     session_start();
   }
+  validateCSRFTokenJson();
   if (!isset($_SESSION['user_id'])) {
     http_response_code(403);
     header('Content-Type: application/json; charset=utf-8');
@@ -36,6 +67,7 @@ function requireSessionUserJson(PDO $db): array {
   if (session_status() === PHP_SESSION_NONE) {
     session_start();
   }
+  validateCSRFTokenJson();
   if (!isset($_SESSION['user_id'])) {
     http_response_code(403);
     header('Content-Type: application/json; charset=utf-8');
