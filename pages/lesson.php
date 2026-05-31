@@ -252,7 +252,10 @@ $session = new Session();
                             const res = await fetch(<?= json_encode(ltw_web_asset('api/review_create.php'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>, {
                                 method: 'POST',
                                 credentials: 'same-origin',
-                                headers: { 'Content-Type': 'application/json' },
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                                },
                                 body: JSON.stringify({
                                     lesson_id: lessonId,
                                     rating,
