@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../utils/Session.php';
 $session = new Session();
+$session->validateCSRFTokenFromRequest();
 
 require_once __DIR__ . '/../api/dbConnection.php';
 require_once __DIR__ . '/../api/user.php';

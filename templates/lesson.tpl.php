@@ -40,9 +40,10 @@ function drawLessonPage(
                                 <?php
                                     foreach ($members as $m) {
                                         $mPhoto = !empty($m['photo_path']) ? USER_PHOTOS_WEB_DIR . ltrim($m['photo_path'], '/') : ltw_web_asset('images/profilePlaceholder.png');
-                                       
-                                        echo "<a href='./profile.php?id={$m['id']}'><img width='40em' src='{$mPhoto}' alt='{$m['name']}'> </a>";
-
+                                        $escapedUrl = htmlspecialchars('./profile.php?id=' . (int)$m['id'], ENT_QUOTES, 'UTF-8');
+                                        $escapedPhoto = htmlspecialchars($mPhoto, ENT_QUOTES, 'UTF-8');
+                                        $escapedName = htmlspecialchars($m['name'], ENT_QUOTES, 'UTF-8');
+                                        echo "<a href='{$escapedUrl}'><img width='40em' src='{$escapedPhoto}' alt='{$escapedName}'> </a>";
                                     }
                                 ?>
                             </div>
@@ -97,6 +98,7 @@ function drawLessonPage(
                         ?>
                         <div class="action-row">
                             <form id="enroll-forms" action="<?= htmlspecialchars(ltw_web_asset('actions/enroll_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                                 <input type="hidden" name="userId" value="<?= isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0 ?>">
                                 <input type="hidden" name="lessonId" value="<?= (int)$lesson['id'] ?>">
                                 <input type="hidden" name="isEnrolled" value="<?= $isEnrolled ?>">
@@ -122,6 +124,7 @@ function drawLessonPage(
                     if ($role === 'admin' || ($role === 'trainer' && $viewerId === (int)$lesson['trainer_id'])){ ?>
 
                         <form id="cancel-class-forms" action="<?= htmlspecialchars(ltw_web_asset('actions/cancel_class_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="userId" value="<?= isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0 ?>">
                             <input type="hidden" name="lessonId" value="<?= (int)$lesson['id'] ?>">
                             <button id="cancel-class-button" class="button1" type="submit">Cancel</button>
@@ -132,6 +135,7 @@ function drawLessonPage(
                 
                 <dialog id="edit-class-popup">
                     <form id="edit-class-form" action="<?= htmlspecialchars(ltw_web_asset('actions/edit_class_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         <h2>Edit Class</h2>
                         <input type="hidden" name="userId" value="<?= isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0 ?>">
                         <input type="hidden" name="lessonId" value="<?= (int)$lesson['id'] ?>">
@@ -141,12 +145,12 @@ function drawLessonPage(
 
                         <div class="form-group">
                             <label for="date">Date</label>
-                            <input name="date" type="date" min="<?php echo date('Y-m-d')?>" max="<?php echo date('Y-m-d', strtotime('+1 year')) ?>" value="<?= $lessonDate?>" required>
+                            <input name="date" type="date" min="<?php echo date('Y-m-d')?>" max="<?php echo date('Y-m-d', strtotime('+1 year')) ?>" value="<?= htmlspecialchars($lessonDate, ENT_QUOTES, 'UTF-8') ?>" required>
                         </div>
 
                         <div class="form-group">
                             <label for="time">Time</label>
-                            <input name="time" type="time" step="3600" value="<?= $lessonTime?>">
+                            <input name="time" type="time" step="3600" value="<?= htmlspecialchars($lessonTime, ENT_QUOTES, 'UTF-8') ?>">
                         </div>
 
                         <div class="form-group">
@@ -188,22 +192,22 @@ function drawLessonPage(
                         
                         <div class="form-group">
                             <label for="title">Title</label>
-                            <input name="title" type="text" value="<?= $lesson['title']?>" required>
+                            <input name="title" type="text" value="<?= htmlspecialchars($lesson['title'], ENT_QUOTES, 'UTF-8') ?>" required>
                         </div>
 
                         <div class="form-group">
                             <label for="description">Description</label>
-                            <input name="description" type="text" value="<?= $lesson['description']?>">
+                            <input name="description" type="text" value="<?= htmlspecialchars($lesson['description'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         </div>
 
                         <div class="form-group">
                             <label for="capacity">Capacity</label>
-                            <input name="capacity" type="number" min="2" step="1" value="<?= $lesson['capacity']?>" required>
+                            <input name="capacity" type="number" min="2" step="1" value="<?= htmlspecialchars((string)$lesson['capacity'], ENT_QUOTES, 'UTF-8') ?>" required>
                         </div>
 
                         <div class="form-group">
                             <label for="location">Location</label>
-                            <input name="location" type="text" value="<?= $lesson['location']?>" required>
+                            <input name="location" type="text" value="<?= htmlspecialchars($lesson['location'], ENT_QUOTES, 'UTF-8') ?>" required>
                         </div>
 
                         <div class="dialog-actions">

@@ -25,6 +25,12 @@ if (isset($_SESSION['user_id'])) {
   }
 }
 
+$navUserBadge = '';
+if (is_array($user)) {
+  require_once __DIR__ . '/../includes/header_session.php';
+  $navUserBadge = ltw_header_nav_badge($db, $user);
+}
+
 
 if (isset($_SESSION['user_id']) && is_array($user) && (($user['role'] ?? '') === 'admin')) {
   header('Location: equipmentList_admin.php', true, 302);
@@ -79,6 +85,6 @@ $viewer = [
 ];
 
 drawHtmlHead('Equipment List', ['css/pages/equipment.css']);
-drawPageStart('equip-body', $profilePicture, $userRole);
+drawPageStart('equip-body', $profilePicture, $userRole, $navUserBadge);
 drawEquipmentList($zones, $viewer, $currentReservations, $myReservations);
 drawPageEnd();

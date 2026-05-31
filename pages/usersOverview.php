@@ -28,17 +28,21 @@ $session = new Session();
     $profilePicture = !empty($user["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($user["photo_path"], '/') : ltw_web_asset('images/profilePlaceholder.png');
     $userRole = $user["role"] ?? "";
 
-    $stmt = $db->query('
+    require_once __DIR__ . '/../includes/header_session.php';
+    $navUserBadge = ltw_header_nav_badge($db, $user);
+
+    $stmt = $db->prepare('
         SELECT u.*, p.name as plan_name 
         FROM users u 
         LEFT JOIN members m ON u.id = m.user_id 
         LEFT JOIN plans p ON m.plan_id = p.id 
         ORDER BY u.name ASC
     ');
+    $stmt->execute();
     $users = $stmt->fetchAll();
 
     drawHtmlHead('Calibre Gymnasium - Users', ['css/pages/userOverview.css']);
-    drawPageStart('', $profilePicture, $userRole);
+    drawPageStart('', $profilePicture, $userRole, $navUserBadge);
 ?>
 
 <?php drawUsersOverview($users); ?>

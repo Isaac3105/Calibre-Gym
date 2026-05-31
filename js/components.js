@@ -3,6 +3,20 @@ function ltwWp() {
   return typeof p === 'string' && p.length ? p : './';
 }
 
+function getCsrfToken() {
+  const meta = document.querySelector('meta[name="csrf-token"]');
+  return meta ? meta.getAttribute('content') : '';
+}
+
+function escapeHtml(text) {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function equipmentTypeImageWebUrl(imagePath) {
   let p = String(imagePath ?? '').trim().replace(/^\/+/, '');
   if (!p) return `${ltwWp()}images/imagePath.png`;
@@ -143,23 +157,33 @@ class BackButton extends HTMLElement {
 
 
 
+function ltwEscapeHtmlNavBadge(text) {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 class Header extends HTMLElement {
   constructor() {
     super();
     this.properties = {
       profilePhoto: "",
       userRole: "",
+      userBadge: "",
       options: [],
     };
   }
 
   static get observedAttributes() {
-    return ['profilePhoto', 'userRole'];
+    return ['profilePhoto', 'userRole', 'userBadge'];
   }
 
   connectedCallback() {
     this.properties.profilePhoto = this.getAttribute('profilePhoto') || "";
     this.properties.userRole = this.getAttribute('userRole') || "";
+    this.properties.userBadge = this.getAttribute('userBadge') || "";
     this.render();
   }
 
@@ -170,10 +194,18 @@ class Header extends HTMLElement {
     } else if (name === 'userRole') {
       this.properties.userRole = newValue || "";
       this.render();
+    } else if (name === 'userBadge') {
+      this.properties.userBadge = newValue || "";
+      this.render();
     }
   }
 
   render() {
+    const badgeHtml =
+      this.properties.profilePhoto !== '' && this.properties.userBadge
+        ? `<span class="site-nav__user-badge">${ltwEscapeHtmlNavBadge(this.properties.userBadge)}</span>`
+        : '';
+
     if (this.properties.profilePhoto !== "") {
       const adminOption = this.properties.userRole === 'admin'
         ? `<a href="./usersOverview.php" class="dropdown-item">Manage Users</a>
@@ -184,10 +216,11 @@ class Header extends HTMLElement {
       this.innerHTML = `
         <nav class="site-nav" aria-label="Main">
             <a class="site-nav__brand" href="./index.php"><img src="${ltwWp()}images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
-            <a href="./index.php" class="site-nav__link site-nav__link--plans">Plans</a>
+            <a href="./index.php#plans" class="site-nav__link site-nav__link--plans">Planos</a>
             <a href="./trainersList.php" class="site-nav__link">Trainers</a>
             <a href="./groupLessons.php" class="site-nav__link">Classes</a>
             <a href="./equipmentList_pov.php" class="site-nav__link">Equipments</a>
+            ${badgeHtml}
             <div class="user-menu-container">
               <button id="user-menu-btn" class="hamburger-btn" aria-label="User menu">
                 <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -209,10 +242,11 @@ class Header extends HTMLElement {
       this.innerHTML = `
         <nav class="site-nav" aria-label="Main">
             <a class="site-nav__brand" href="./index.php"><img src="${ltwWp()}images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
-            <a href="./index.php" class="site-nav__link site-nav__link--plans">Plans</a>
+            <a href="./index.php#plans" class="site-nav__link site-nav__link--plans">Planos</a>
             <a href="./trainersList.php" class="site-nav__link">Trainers</a>
             <a href="./groupLessons.php" class="site-nav__link">Classes</a>
             <a href="./equipmentList_pov.php" class="site-nav__link">Equipments</a>
+            ${badgeHtml}
             <a href="./logIn.php" class="site-nav__link site-nav__link--login">Login</a>
         </nav>
       `;
@@ -461,7 +495,10 @@ class addEquipment extends HTMLElement {
       const response = await fetch(`${ltwWp()}api/equipment_add_item.php`, {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': getCsrfToken()
+        },
         body: JSON.stringify({
           zone_id: Number(this.zoneId),
           equipment_type_id: equipmentTypeId,
@@ -638,6 +675,9 @@ class addCustomEquipment extends HTMLElement {
       const response = await fetch(`${ltwWp()}api/equipment_add_custom_item.php`, {
         method: 'POST',
         credentials: 'same-origin',
+        headers: {
+          'X-CSRF-Token': getCsrfToken()
+        },
         body: formData,
       });
 
@@ -853,7 +893,10 @@ class InfoCard extends HTMLElement {
         const res = await fetch(`${ltwWp()}api/equipment_delete_item.php`, {
           method: 'POST',
           credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': getCsrfToken()
+          },
           body: JSON.stringify({ item_id: id }),
         });
         const data = await res.json().catch(() => ({}));
@@ -905,7 +948,10 @@ class InfoCard extends HTMLElement {
         const res = await fetch(`${ltwWp()}api/equipment_admin_item_status.php`, {
           method: 'POST',
           credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': getCsrfToken()
+          },
           body: JSON.stringify({ item_id: id, action }),
         });
         const data = await res.json().catch(() => ({}));
@@ -989,7 +1035,10 @@ class InfoCard extends HTMLElement {
           const res = await fetch(`${ltwWp()}api/equipment_reservation_create.php`, {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-Token': getCsrfToken()
+            },
             body: JSON.stringify({
               item_id: itemId,
               starts_at: startsAt,
@@ -1093,13 +1142,13 @@ class ClassSection extends HTMLElement {
   render() {
     this.innerHTML = `<section class="class-section">
             <div class="class-section-img-div">
-                <img src="${this.customProperty.img}" alt="${this.customProperty.alt}">
+                <img src="${escapeHtml(this.customProperty.img)}" alt="${escapeHtml(this.customProperty.alt)}">
             </div>
             <div class="class-section-text">
-                <h1>${this.customProperty.title}</h1>
-                <p>${this.customProperty.description}</p>
+                <h1>${escapeHtml(this.customProperty.title)}</h1>
+                <p>${escapeHtml(this.customProperty.description)}</p>
             </div>
-            <c-button1 class="class-section-button" textvalue="${this.customProperty.buttontext}" onclick="${this.customProperty.onclick}"></c-button1>
+            <c-button1 class="class-section-button" textvalue="${escapeHtml(this.customProperty.buttontext)}" onclick="${escapeHtml(this.customProperty.onclick)}"></c-button1>
         </section>`
   }
 
@@ -1226,8 +1275,8 @@ class DayTimeline extends HTMLElement {
         if (gridRow >= 1 && gridRow <= 7) {
           innerHtml += `
             <a class="lesson-node" href="lesson.php?lesson=${encodeURIComponent(lesson.id)}" style="grid-column: ${startColumn} / span ${columnSpan}; grid-row: ${gridRow};">
-              <strong>${lesson.type}</strong>
-              <span>${lesson.title}</span>
+              <strong>${escapeHtml(lesson.type)}</strong>
+              <span>${escapeHtml(lesson.title)}</span>
             </a>
           `;
         }
@@ -1331,18 +1380,20 @@ class WeekCalendar extends HTMLElement {
 
       const statusClass = lesson.status !== 'scheduled' ? ` wc-lesson--${lesson.status}` : '';
 
-      const meta = [
+      const escapedTitle = escapeHtml(lesson.title);
+      const escapedShort = escapeHtml(lesson.short);
+      const escapedMeta = [
         lesson.title,
         lesson.kind === 'group' && lesson.capacity ? `cap. ${lesson.capacity}` : null,
         lesson.location || null
-      ].filter(Boolean).join(' · ');
+      ].filter(Boolean).map(escapeHtml).join(' · ');
 
       gridHtml += `
           <a class="wc-lesson${statusClass}" href="lesson.php?lesson=${encodeURIComponent(lesson.id)}"
             style="grid-column: ${diffDays + 1}; grid-row: ${(startHour - startH) + 1} / span ${Math.max(1, endHour - startHour)};"
-            title="${lesson.title}${meta ? ' — ' + meta : ''}">
-            <strong>${lesson.short}</strong>
-            ${meta ? `<span>${meta}</span>` : ''}
+            title="${escapedTitle}${escapedMeta ? ' — ' + escapedMeta : ''}">
+            <strong>${escapedShort}</strong>
+            ${escapedMeta ? `<span>${escapedMeta}</span>` : ''}
           </a>`;
     });
 
@@ -1507,7 +1558,10 @@ class MyReservations extends HTMLElement {
           const res = await fetch(`${ltwWp()}api/equipment_reservation_cancel.php`, {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-Token': getCsrfToken()
+            },
             body: JSON.stringify({ reservation_id: id }),
           });
           const data = await res.json().catch(() => ({}));

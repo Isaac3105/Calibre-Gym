@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../utils/Session.php';
 $session = new Session();
+$session->validateCSRFTokenFromRequest();
 
 
 
