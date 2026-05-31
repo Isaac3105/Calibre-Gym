@@ -7,17 +7,6 @@
 - **`pages/`** — Public entry scripts (Chinook-style). The repository root [`index.php`](index.php) only redirects to `pages/index.php`.
 - **Entry scripts** — Each `pages/*.php` file loads [`includes/bootstrap_pages.php`](includes/bootstrap_pages.php) (sets `LTW_WEB_PREFIX` and loads [`utils/Session.php`](utils/Session.php)), then orchestrates DB/session logic and calls the appropriate `draw…()` from a template. URLs in HTML use `ltw_web_prefix()` / `ltw_web_asset()` from [`templates/common.tpl.php`](templates/common.tpl.php) so links to `actions/`, `api/`, `css/`, and `js/` resolve correctly from under `pages/`.
 
-## Pages and proposed navigation process
-
-**Pages:**
-- [Homepage](/pages/index.php) (or open `/` — redirects to the homepage)
-- [Profile](/pages/profile.php)
-- [Equipment](/pages/equipmentList_pov.php)
-
-**Proposed navigation:**
-1. Start at Homepage and click "Train" at the page header to go to **Equipment** page
-2. At **Equipment** page click the user photo at the page header to go to **Profile** page
-3. **Profile**
 
 ## Features
 
