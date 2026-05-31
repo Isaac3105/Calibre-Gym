@@ -53,6 +53,42 @@ c-header .site-nav > a img {
     border-radius: 50%;
 }
 
+c-header .site-nav .site-nav__brand {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+c-header .site-nav > a img {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+}
+
+.user-menu-container {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.hamburger-btn {
+    background: none;
+    border: none;
+    color: var(--text-main);
+    cursor: pointer;
+    padding: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+
+.hamburger-btn svg {
+    width: 32px;
+    height: 32px;
+}
+
 footer {
     padding: 1rem 10%;
     display: flex;

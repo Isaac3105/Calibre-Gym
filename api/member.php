@@ -52,7 +52,13 @@ function getMemberPlanDetails($db, $user_id) {
 }
 
 function getAllPlans($db) {
-  $stmt = $db->prepare('SELECT id, name FROM plans');
+  $stmt = $db->prepare('SELECT id, name, monthly_fee_cents FROM plans');
   $stmt->execute();
   return $stmt->fetchAll();
+}
+
+function getPlanByName($db, $name) {
+  $stmt = $db->prepare('SELECT id, name, monthly_fee_cents FROM plans WHERE name = ?');
+  $stmt->execute([$name]);
+  return $stmt->fetch();
 }

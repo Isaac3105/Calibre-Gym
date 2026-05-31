@@ -1,7 +1,11 @@
 <?php
 declare(strict_types=1);
 
-function drawHomepage(): void
+function drawHomepage(
+    $silverPlanPrice,
+    $goldPlanPrice,
+    $platinumPlanPrice
+): void
 {
     ?>
     <main class="homepage-main">
@@ -98,12 +102,12 @@ function drawHomepage(): void
                     <ul>
                         <li>Access to facility</li>
                         <li>1 free class per week</li>
-                        <li>1 equipment resevation at a time</li>
+                        <li>1 equipment reservation at a time</li>
                     </ul>
                     <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/update_plan_action.php'), ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="plan" value="1">
-                        <button id="plan1" type="submit" class="button1">XX/mo</button>
+                        <button id="plan1" type="submit" class="button1"><?=$silverPlanPrice?>€/mo</button>
                     </form>
                 </article>
                 <article id="gold" class="price-card">
@@ -111,12 +115,12 @@ function drawHomepage(): void
                     <ul>
                         <li>Access to facility</li>
                         <li>3 free classes per week</li>
-                        <li>5 equipment resevations at a time</li>
+                        <li>5 equipment reservations at a time</li>
                     </ul>
                     <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/update_plan_action.php'), ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="plan" value="2">
-                        <button id="plan2" type="submit" class="button1">XX/mo</button>
+                        <button id="plan2" type="submit" class="button1"><?=$goldPlanPrice?>€/mo</button>
                     </form>
                 </article>
                 <article id="platinum" class="price-card featured">
@@ -124,12 +128,12 @@ function drawHomepage(): void
                     <ul>
                         <li>Access to facility</li>
                         <li>Unlimited free classes per week</li>
-                        <li>Unlimited equipment resevations at a time</li>
+                        <li>Unlimited equipment reservations at a time</li>
                     </ul>
                     <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/update_plan_action.php'), ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="plan" value="3">
-                        <button id="plan3" type="submit" class="button1">XX/mo</button>
+                        <button id="plan3" type="submit" class="button1"><?=$platinumPlanPrice?>€/mo</button>
                     </form>
                 </article>
                 <dialog class="" id="plan-pop-up">

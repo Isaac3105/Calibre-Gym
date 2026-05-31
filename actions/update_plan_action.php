@@ -25,9 +25,10 @@ if (!isset($_SESSION['user_id'])) {
 
 $user = getUserById($db, (int) $_SESSION['user_id']);
 if (!is_array($user) || ($user['role'] ?? '') !== 'member') {
+    http_response_code(403);
     echo json_encode([
         'status' => 'error',
-        'message' => 'Only members can have a plan.',
+        'message' => 'Only gym members can select subscription plans.',
     ]);
     exit();
 }

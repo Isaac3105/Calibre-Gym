@@ -4,6 +4,28 @@
         display: none !important;
     }
 
+    c-header .site-nav > a:not(.site-nav__brand) {
+        display: none;
+    }
+
+    c-header .site-nav__user-badge {
+        display: none;
+    }
+
+    c-header .site-nav > a img {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .hamburger-btn svg {
+        width: 24px;
+        height: 24px;
+    }
+    
+    c-header .site-nav {
+        padding: 0.5rem 4%;
+    }
+
     #login-card {
         padding: 2rem 1.5rem;
         gap: 2rem;
