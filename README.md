@@ -22,31 +22,47 @@
 ## Features
 
 **All users:**
-- [ ] Register a new account.
-- [ ] Log in and out.
-- [ ] Edit their profile, including name, username, password, and profile photo.
+- [x] Register a new account.
+- [x] Log in and out.
+- [x] Edit their profile, including name, username, password, and profile photo.
 
 **Members:**
-- [ ] Browse the schedule of available fitness classes, filtering by type, trainer, day, or time.
-- [ ] Enroll in and cancel enrollment from upcoming classes, subject to capacity limits.
-- [ ] View trainer profiles, including their specializations and the classes they teach.
-- [ ] Check the current availability of equipment in the main training area.
-- [ ] Leave ratings and reviews for classes they have attended.
+- [x] Browse the schedule of available fitness classes, filtering by type, trainer, day, or time.
+- [x] Enroll in and cancel enrollment from upcoming classes, subject to capacity limits.
+- [x] View trainer profiles, including their specializations and the classes they teach.
+- [x] Check the current availability of equipment in the main training area.
+- [x] Leave ratings and reviews for classes they have attended.
 
 **Trainers:**
-- [ ] Manage their public profile, including bio, specializations, and certifications.
-- [ ] View the roster of members enrolled in their classes.
-- [ ] Track and manage their assigned class schedule.
+- [x] Manage their public profile, including bio, specializations, and certifications.
+- [x] View the roster of members enrolled in their classes.
+- [x] Track and manage their assigned class schedule.
 
 **Admins:**
-- [ ] Manage members and trainers (create, update, and deactivate accounts).
-- [ ] Manage the class catalog (create, edit, and remove classes) and assign trainers to them.
-- [ ] Manage equipment in the main training area (add, update availability status, and remove items).
-- [ ] Elevate a user to admin status.
-- [ ] Oversee and ensure the smooth operation of the entire system.
+- [x] Manage members and trainers (create, update, and deactivate accounts).
+- [x] Manage the class catalog (create, edit, and remove classes) and assign trainers to them.
+- [x] Manage equipment in the main training area (add, update availability status, and remove items).
+- [x] Elevate a user to admin status.
+- [x] Oversee and ensure the smooth operation of the entire system.
 
 **Extra:**
-- [ ] Something extra (e.g., personal training bookings, membership plans, waitlist, ...).
+- [x] Membership plans subscription and update.
+
+## Security & Hardening
+
+The application is hardened against major security vulnerabilities:
+
+- **SQL Injection Prevention:** All dynamic queries, including search operations and database mutations, are secured using prepared statements with PDO.
+- **CSRF Protection:**
+  - Anti-forgery tokens are automatically initialized in user sessions.
+  - Exposed via global meta tags to AJAX contexts.
+  - Injected into all state-changing HTML forms.
+  - Sent via `X-CSRF-Token` headers for backend API and dynamic endpoint verification.
+  - Validated inside all state-changing POST handlers (`actions/` and `api/`).
+- **XSS Mitigation:** 
+  - Dynamic client-side components utilize a custom HTML entity escaper (`escapeHtml`) to sanitize dynamic attribute updates and prevent DOM-based XSS.
+  - Server-side templates use `htmlspecialchars` for escaping database outputs.
+- **Secure Password Storage:** Secure hashing using bcrypt (`PASSWORD_BCRYPT`) for user passwords.
 
 ## Running
 
