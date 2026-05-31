@@ -42,9 +42,9 @@ function drawHtmlHead(
 </head>
 <?php }
 
-function drawPageStart(string $bodyClass, string $profilePicture = '', string $userRole = ''): void { ?>
+function drawPageStart(string $bodyClass, string $profilePicture = '', string $userRole = '', string $navUserBadge = ''): void { ?>
     <body<?= $bodyClass !== '' ? ' class="' . htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') . '"' : '' ?>>
-    <c-header profilePhoto="<?= htmlspecialchars($profilePicture, ENT_QUOTES, 'UTF-8') ?>" userRole="<?= htmlspecialchars($userRole, ENT_QUOTES, 'UTF-8') ?>"></c-header>
+    <c-header profilePhoto="<?= htmlspecialchars($profilePicture, ENT_QUOTES, 'UTF-8') ?>" userRole="<?= htmlspecialchars($userRole, ENT_QUOTES, 'UTF-8') ?>" userBadge="<?= htmlspecialchars($navUserBadge, ENT_QUOTES, 'UTF-8') ?>"></c-header>
 <?php }
 
 function drawPageEnd(?callable $beforeCloseBody = null): void { ?>

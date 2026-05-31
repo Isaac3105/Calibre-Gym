@@ -43,7 +43,7 @@ function drawEquipmentList(
             <section class="reserve-eligibility">
                 <p>
                     Equipment reservations are included in the
-                    <strong>Sargento</strong> and <strong>Almirante</strong> plans.
+                    <strong>Gold</strong> and <strong>Platinum</strong> plans.
                     <?php if ($planName !== '') { ?>
                         Your current plan is <strong><?=htmlspecialchars($planName)?></strong>.
                     <?php } ?>

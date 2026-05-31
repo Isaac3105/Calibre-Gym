@@ -29,6 +29,9 @@ if (!is_array($user)) {
 $profilePicture = !empty($user['photo_path']) ? USER_PHOTOS_WEB_DIR . $user['photo_path'] : ltw_web_asset('images/profilePlaceholder.png');
 $userRole = (string)($user['role'] ?? '');
 
+require_once __DIR__ . '/../includes/header_session.php';
+$navUserBadge = ltw_header_nav_badge($db, $user);
+
 if (($user['role'] ?? '') !== 'admin') {
   header('Location: equipmentList_pov.php', true, 302);
   exit;
@@ -43,7 +46,7 @@ foreach ($zones as $i => $zone) {
 $currentReservations = EquipmentRepository::getCurrentReservationsByItem($db, null);
 
 drawHtmlHead('Equipment List', ['css/pages/equipment.css']);
-drawPageStart('equip-body', $profilePicture, $userRole);
+drawPageStart('equip-body', $profilePicture, $userRole, $navUserBadge);
 drawEquipmentList($zones, $currentReservations);
 drawPageEnd();
 ?>

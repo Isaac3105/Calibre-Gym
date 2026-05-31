@@ -14,16 +14,21 @@ $session = new Session();
         $user = null;
     $profilePicture = "";
     $userRole = "";
+    $navUserBadge = '';
     if (isset($_SESSION["user_id"])) {
         $userId = $_SESSION["user_id"];
         $db = getDatabaseConnection();
         $user = getUserById($db, $userId);
-        $profilePicture = !empty($user["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($user["photo_path"], '/') : ltw_web_asset('images/profilePlaceholder.png');
-        $userRole = $user["role"] ?? "";
+        if (is_array($user)) {
+            $profilePicture = !empty($user["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($user["photo_path"], '/') : ltw_web_asset('images/profilePlaceholder.png');
+            $userRole = $user["role"] ?? "";
+            require_once __DIR__ . '/../includes/header_session.php';
+            $navUserBadge = ltw_header_nav_badge($db, $user);
+        }
     }
 
     drawHtmlHead('About Us - Calibre Gymnasium', ['css/pages/aboutUs.css']);
-    drawPageStart('', $profilePicture, $userRole);
+    drawPageStart('', $profilePicture, $userRole, $navUserBadge);
 ?>
 
 <?php drawAboutUs(); ?>

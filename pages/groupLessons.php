@@ -27,13 +27,19 @@ $session = new Session();
         }
     }
 
+    $navUserBadge = '';
+    if (is_array($user)) {
+        require_once __DIR__ . '/../includes/header_session.php';
+        $navUserBadge = ltw_header_nav_badge($db, $user);
+    }
+
     $lessonTypes = getTypesOfLessons($db)->fetchAll(PDO::FETCH_ASSOC);
 
 ?>
 
 <?php
 drawHtmlHead('Classes - Calibre Gymnasium', ['css/pages/groupLessons.css']);
-drawPageStart('', $profilePicture, $userRole);
+drawPageStart('', $profilePicture, $userRole, $navUserBadge);
 ?>
 
 <?php drawGroupLessons($lessonTypes); ?>

@@ -143,23 +143,33 @@ class BackButton extends HTMLElement {
 
 
 
+function ltwEscapeHtmlNavBadge(text) {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 class Header extends HTMLElement {
   constructor() {
     super();
     this.properties = {
       profilePhoto: "",
       userRole: "",
+      userBadge: "",
       options: [],
     };
   }
 
   static get observedAttributes() {
-    return ['profilePhoto', 'userRole'];
+    return ['profilePhoto', 'userRole', 'userBadge'];
   }
 
   connectedCallback() {
     this.properties.profilePhoto = this.getAttribute('profilePhoto') || "";
     this.properties.userRole = this.getAttribute('userRole') || "";
+    this.properties.userBadge = this.getAttribute('userBadge') || "";
     this.render();
   }
 
@@ -170,10 +180,18 @@ class Header extends HTMLElement {
     } else if (name === 'userRole') {
       this.properties.userRole = newValue || "";
       this.render();
+    } else if (name === 'userBadge') {
+      this.properties.userBadge = newValue || "";
+      this.render();
     }
   }
 
   render() {
+    const badgeHtml =
+      this.properties.profilePhoto !== '' && this.properties.userBadge
+        ? `<span class="site-nav__user-badge">${ltwEscapeHtmlNavBadge(this.properties.userBadge)}</span>`
+        : '';
+
     if (this.properties.profilePhoto !== "") {
       const adminOption = this.properties.userRole === 'admin'
         ? `<a href="./usersOverview.php" class="dropdown-item">Manage Users</a>
@@ -184,10 +202,11 @@ class Header extends HTMLElement {
       this.innerHTML = `
         <nav class="site-nav" aria-label="Main">
             <a class="site-nav__brand" href="./index.php"><img src="${ltwWp()}images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
-            <a href="./index.php" class="site-nav__link site-nav__link--plans">Plans</a>
+            <a href="./index.php#plans" class="site-nav__link site-nav__link--plans">Planos</a>
             <a href="./trainersList.php" class="site-nav__link">Trainers</a>
             <a href="./groupLessons.php" class="site-nav__link">Classes</a>
             <a href="./equipmentList_pov.php" class="site-nav__link">Equipments</a>
+            ${badgeHtml}
             <div class="user-menu-container">
               <button id="user-menu-btn" class="hamburger-btn" aria-label="User menu">
                 <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -209,10 +228,11 @@ class Header extends HTMLElement {
       this.innerHTML = `
         <nav class="site-nav" aria-label="Main">
             <a class="site-nav__brand" href="./index.php"><img src="${ltwWp()}images/SimpleLogo.svg" width="70" alt="Calibre Gymnasium logo"></a>
-            <a href="./index.php" class="site-nav__link site-nav__link--plans">Plans</a>
+            <a href="./index.php#plans" class="site-nav__link site-nav__link--plans">Planos</a>
             <a href="./trainersList.php" class="site-nav__link">Trainers</a>
             <a href="./groupLessons.php" class="site-nav__link">Classes</a>
             <a href="./equipmentList_pov.php" class="site-nav__link">Equipments</a>
+            ${badgeHtml}
             <a href="./logIn.php" class="site-nav__link site-nav__link--login">Login</a>
         </nav>
       `;

@@ -26,10 +26,15 @@ $session = new Session();
     }
 
     $db = getDatabaseConnection();
+    $navUserBadge = '';
+    if (is_array($user)) {
+        require_once __DIR__ . '/../includes/header_session.php';
+        $navUserBadge = ltw_header_nav_badge($db, $user);
+    }
     $trainers = getTrainers($db)->fetchAll(PDO::FETCH_ASSOC);
 
     drawHtmlHead('Calibre Gymnasium - Trainers', ['css/pages/trainersList.css']);
-    drawPageStart('', $profilePicture, $userRole);
+    drawPageStart('', $profilePicture, $userRole, $navUserBadge);
 ?>
 
 <?php drawTrainersList($trainers); ?>

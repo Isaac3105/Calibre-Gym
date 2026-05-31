@@ -15,11 +15,16 @@ $session = new Session();
     $user = null;
     $profilePicture = "";
     $userRole = "";
+    $navUserBadge = '';
     if (isset($_SESSION["user_id"])) {
         $userId = $_SESSION["user_id"];
         $user = getUserById($db, $userId);
-        $profilePicture = !empty($user["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($user["photo_path"], '/') : ltw_web_asset('images/profilePlaceholder.png');
-        $userRole = $user["role"] ?? "";
+        if (is_array($user)) {
+            $profilePicture = !empty($user["photo_path"]) ? USER_PHOTOS_WEB_DIR . ltrim($user["photo_path"], '/') : ltw_web_asset('images/profilePlaceholder.png');
+            $userRole = $user["role"] ?? "";
+            require_once __DIR__ . '/../includes/header_session.php';
+            $navUserBadge = ltw_header_nav_badge($db, $user);
+        }
     }
 
     drawHtmlHead('Calibre Gymnasium', ['css/pages/homepage.css'], 'en', static function (): void { ?>
@@ -58,7 +63,7 @@ $session = new Session();
     });
     </script>
 <?php });
-drawPageStart('', $profilePicture, $userRole);
+drawPageStart('', $profilePicture, $userRole, $navUserBadge);
 ?>
 
 <?php drawHomepage(); ?>

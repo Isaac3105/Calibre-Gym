@@ -25,6 +25,19 @@ c-header .site-nav > a:hover {
     background: linear-gradient(120deg, var(--accent-dim), var(--border-accent), var(--accent-dim));
 }
 
+c-header .site-nav__user-badge {
+    margin-left: 0;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    color: var(--text-dim);
+    white-space: nowrap;
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 c-header .site-nav > a {
     color: var(--text-main);
     text-decoration: none;

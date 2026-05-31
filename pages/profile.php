@@ -111,7 +111,9 @@ $session = new Session();
       });
     </script>
 <?php });
-    drawPageStart('', $loggedInProfilePicture, $loggedInUser['role']);
+    require_once __DIR__ . '/../includes/header_session.php';
+    $navUserBadge = ltw_header_nav_badge($db, $loggedInUser);
+    drawPageStart('', $loggedInProfilePicture, $loggedInUser['role'], $navUserBadge);
 ?>
 
   <?php drawProfile(
