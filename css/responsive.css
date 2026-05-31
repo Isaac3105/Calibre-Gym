@@ -5,7 +5,7 @@
     }
 
     c-header .site-nav > a:not(.site-nav__brand) {
-        display: none;
+        /* display: none; */
     }
 
     c-header .site-nav__user-badge {

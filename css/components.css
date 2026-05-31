@@ -698,3 +698,28 @@ input.form-file-input[type="file"]:focus {
   border-color: var(--accent);
   box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
 }
+
+/* Navigation icon responsiveness */
+c-header .site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+c-header .site-nav__link-icon {
+  display: block;
+}
+
+c-header .site-nav__link-text {
+  display: none;
+}
+
+@media (min-width: 48em) {
+  c-header .site-nav__link-icon {
+    display: none;
+  }
+  c-header .site-nav__link-text {
+    display: inline;
+  }
+}
