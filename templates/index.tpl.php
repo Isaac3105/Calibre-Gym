@@ -101,6 +101,7 @@ function drawHomepage(): void
                         <li>1 equipment resevation at a time</li>
                     </ul>
                     <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/update_plan_action.php'), ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="plan" value="1">
                         <button id="plan1" type="submit" class="button1">XX/mo</button>
                     </form>
@@ -113,6 +114,7 @@ function drawHomepage(): void
                         <li>5 equipment resevations at a time</li>
                     </ul>
                     <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/update_plan_action.php'), ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="plan" value="2">
                         <button id="plan2" type="submit" class="button1">XX/mo</button>
                     </form>
@@ -125,6 +127,7 @@ function drawHomepage(): void
                         <li>Unlimited equipment resevations at a time</li>
                     </ul>
                     <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/update_plan_action.php'), ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="plan" value="3">
                         <button id="plan3" type="submit" class="button1">XX/mo</button>
                     </form>

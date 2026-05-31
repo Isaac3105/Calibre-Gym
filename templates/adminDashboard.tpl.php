@@ -38,6 +38,7 @@ function drawAdminDashboard(array $pendingRequests): void
                                 <td><?= htmlspecialchars((string)$request['requested_at'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td class="actions">
                                     <form method="POST" action="<?= htmlspecialchars(ltw_web_asset('actions/request_action.php'), ENT_QUOTES, 'UTF-8') ?>" style="display: inline;">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                                         <input type="hidden" name="request_id" value="<?= (int)$request['id'] ?>">
                                         <input type="hidden" name="user_id" value="<?= (int)$request['user_id'] ?>">
                                         <button type="submit" name="action" value="approve" class="btn-approve">✔</button>

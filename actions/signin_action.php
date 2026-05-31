@@ -33,7 +33,7 @@ if (!preg_match(REGEX_USERNAME, $_POST["username"]) ||
 }
 
 
-createUser($db, $_POST["role"], $_POST["name"], $_POST["username"], $_POST["email"], $_POST["password"], $_POST["phone"]);
+createUser($db, $_POST["role"], $_POST["name"], $_POST["username"], $_POST["email"], hashUserPassword($_POST["password"]), $_POST["phone"]);
 
 $user = getUserByUsername($db, $_POST["username"]);
 

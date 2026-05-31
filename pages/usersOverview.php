@@ -31,13 +31,14 @@ $session = new Session();
     require_once __DIR__ . '/../includes/header_session.php';
     $navUserBadge = ltw_header_nav_badge($db, $user);
 
-    $stmt = $db->query('
+    $stmt = $db->prepare('
         SELECT u.*, p.name as plan_name 
         FROM users u 
         LEFT JOIN members m ON u.id = m.user_id 
         LEFT JOIN plans p ON m.plan_id = p.id 
         ORDER BY u.name ASC
     ');
+    $stmt->execute();
     $users = $stmt->fetchAll();
 
     drawHtmlHead('Calibre Gymnasium - Users', ['css/pages/userOverview.css']);

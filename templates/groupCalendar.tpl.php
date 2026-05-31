@@ -75,8 +75,9 @@ function drawGroupCalendar(
 
                     <dialog id="create-class-popup">
                         <form id="create-class-form" action="<?= htmlspecialchars(ltw_web_asset('actions/schedule_class_action.php'), ENT_QUOTES, 'UTF-8') ?>" method="POST">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                             <h2>Schedule new Class</h2>
-                            <input name="page_type" type="hidden" value="<?= $selectedType ?>">
+                            <input name="page_type" type="hidden" value="<?= htmlspecialchars($selectedType, ENT_QUOTES, 'UTF-8') ?>">
                             <input name="kind" type="hidden" value="group">
 
                             <div class="form-group">

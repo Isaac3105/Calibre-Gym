@@ -9,6 +9,33 @@ final class Session
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
+        if (!isset($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+    }
+
+    public function getCSRFToken(): string
+    {
+        return $_SESSION['csrf_token'] ?? '';
+    }
+
+    public function validateCSRFToken(?string $token): bool
+    {
+        if ($token === null || !isset($_SESSION['csrf_token'])) {
+            return false;
+        }
+        return hash_equals($_SESSION['csrf_token'], $token);
+    }
+
+    public function validateCSRFTokenFromRequest(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $token = $_POST['csrf_token'] ?? null;
+            if ($token === null || !$this->validateCSRFToken($token)) {
+                http_response_code(403);
+                die('Forbidden: Invalid or missing CSRF token.');
+            }
+        }
     }
 
     public function isLoggedIn(): bool

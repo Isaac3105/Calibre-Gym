@@ -13,10 +13,41 @@ function getUserById($db, $id) {
   return $stmt->fetch();
 }
 
+function validateCSRFTokenJson(): void {
+  if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $token = null;
+    if (isset($_SERVER['HTTP_X_CSRF_TOKEN'])) {
+      $token = $_SERVER['HTTP_X_CSRF_TOKEN'];
+    } else {
+      if (function_exists('apache_request_headers')) {
+        $headers = apache_request_headers();
+        if (isset($headers['X-CSRF-Token'])) {
+          $token = $headers['X-CSRF-Token'];
+        }
+      }
+      if ($token === null) {
+        $raw = @file_get_contents('php://input');
+        $data = json_decode(is_string($raw) && $raw !== '' ? $raw : '{}', true);
+        if (is_array($data) && isset($data['csrf_token'])) {
+          $token = $data['csrf_token'];
+        }
+      }
+    }
+
+    if (!isset($_SESSION['csrf_token']) || $token === null || !hash_equals($_SESSION['csrf_token'], $token)) {
+      http_response_code(403);
+      header('Content-Type: application/json; charset=utf-8');
+      echo json_encode(['error' => 'Forbidden: Invalid or missing CSRF token']);
+      exit;
+    }
+  }
+}
+
 function requireAdminJson(PDO $db): void {
   if (session_status() === PHP_SESSION_NONE) {
     session_start();
   }
+  validateCSRFTokenJson();
   if (!isset($_SESSION['user_id'])) {
     http_response_code(403);
     header('Content-Type: application/json; charset=utf-8');
@@ -36,6 +67,7 @@ function requireSessionUserJson(PDO $db): array {
   if (session_status() === PHP_SESSION_NONE) {
     session_start();
   }
+  validateCSRFTokenJson();
   if (!isset($_SESSION['user_id'])) {
     http_response_code(403);
     header('Content-Type: application/json; charset=utf-8');
@@ -129,18 +161,45 @@ function elevateUserToAdmin($db, $id) {
   return $stmt->execute(array($id));
 }
 
+/** Hash a plain-text password for storage (bcrypt via PASSWORD_DEFAULT). */
+function hashUserPassword(string $plain): string {
+  return password_hash($plain, PASSWORD_DEFAULT);
+}
+
+/**
+ * Validates credentials. Returns user row on success, 1 on auth failure, 2 if account inactive.
+ * Migrates legacy plain-text password_hash values to bcrypt on successful login.
+ */
 function authenticateUser($db, $username, $password) {
   $stmt = $db->prepare('SELECT * FROM users WHERE (username = ? )');
   $stmt->execute(array($username));
-  $user = $stmt->fetch();
-  if ($user && $password === $user['password_hash']) {
-    if ($user["active"]) {
-      return $user;
-    } else {
-      return 2;
-    }
-    
+  $user = $stmt->fetch(PDO::FETCH_ASSOC);
+  if (!is_array($user)) {
+    return 1;
   }
-  return 1;
+
+  $stored = (string)($user['password_hash'] ?? '');
+  $valid = false;
+
+  if ($stored !== '' && password_verify($password, $stored)) {
+    $valid = true;
+    if (password_needs_rehash($stored, PASSWORD_DEFAULT)) {
+      updateUserPassword($db, (int)$user['id'], hashUserPassword($password));
+    }
+  } else {
+    $info = password_get_info($stored);
+    if (($info['algo'] ?? 0) === 0 && $stored !== '' && hash_equals($stored, $password)) {
+      $valid = true;
+      updateUserPassword($db, (int)$user['id'], hashUserPassword($password));
+    }
+  }
+
+  if (!$valid) {
+    return 1;
+  }
+  if (empty($user['active'])) {
+    return 2;
+  }
+  return $user;
 }
 ?>
